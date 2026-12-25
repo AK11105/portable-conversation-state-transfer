@@ -87,7 +87,7 @@ Clean held-out cells are the honest ones: **rules-v1 on heldout_v1** and **rules
 | summary-cued | 0.737 | 0.346 | 0.317 | 0.741 | 0.346 | 0.317 | 278 |
 | pcst-rules-v1 | 0.894 | **0.380** | 0.426 | 0.977 | **0.380** | 0.438 | 410 |
 | pcst-rules (v2) | 0.868 | 0.944 | **0.513** | 0.985 | 0.990 | **0.525** | 478 |
-| pcst-rules+fill (v2) | 0.868 | 0.944 | **0.768** | 1.000 | 1.000 | **1.000** | 2,217 |
+| pcst-rules+fill (v2) | 0.868 | 0.944 | **0.768** | 1.000 | 1.000 | **1.000** | 2,216 |
 | pcst-oracle | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 400 |
 
 Transcripts at full budget score below 1.0 only because of governance: they carry the planted secrets and
