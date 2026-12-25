@@ -96,7 +96,7 @@ gold:
       anchors: [[macro], [f1]]
     - id: d3
       text: ConvNeXt-Tiny at 384px is the backbone going forward
-      anchors: [[convnext], ["384"]]
+      anchors: [[convnext], ["384", "384px"]]
       rejected: [ResNet-50]
   superseded:
     - id: d2

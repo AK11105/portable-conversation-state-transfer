@@ -137,7 +137,7 @@ gold:
     - id: p2
       text: RetryLedger is done with 9 tests passing
       status: done
-      anchors: [[ledger], [done, passing, "9"]]
+      anchors: [[ledger, retryledger], [done, passing, "9"]]
     - id: p3
       text: next_attempt_at() is blocked on the timezone question
       status: blocked
