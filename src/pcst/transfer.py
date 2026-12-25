@@ -136,7 +136,26 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
     if events:
         from .coverage import check as coverage_check
 
-        degradation["coverage"] = coverage_check(events, payload.text)
+        cov = coverage_check(events, payload.text)
+        if not cov["complete"] and req.budget is None and plan.residue is not None and req.safety_net:
+            # the promise with no limit is that every sentence you wrote travels. If anything slipped through (a
+            # sentence the state seemed to hold but the final text doesn't), carry those turns word for word too
+            from .coverage import Excerpt, clean
+
+            by_id = {e.event_id: e for e in events}
+            have = {x.event_id for x in plan.residue.excerpts}
+            for eid in dict.fromkeys(m["event"] for m in cov["missing_all"]):
+                ev = by_id.get(eid)
+                if ev is not None and eid not in have:
+                    plan.residue.excerpts.append(Excerpt(eid, ev.index, "user" if ev.role == "user" else ev.role,
+                                                         clean(ev.content or "")[0].strip(), "not otherwise carried", 0))
+            plan.residue.excerpts.sort(key=lambda x: x.index)
+            payload = render(req.target, plan, req.user_message, **kw)
+            degradation = plan.degradation_report()
+            cov = coverage_check(events, payload.text)
+            cov["fallback_used"] = True
+        cov.pop("missing_all", None)
+        degradation["coverage"] = cov
         payload.degradation = degradation
     lost = bool(plan.residue is not None and plan.residue.dropped)
     status = "DELIVERED_WITH_MODIFICATION" if (elig.outcome == "ALLOW_WITH_MODIFICATION" or plan.dropped or lost) else "DELIVERED"

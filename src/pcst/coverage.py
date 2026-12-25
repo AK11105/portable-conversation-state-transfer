@@ -250,4 +250,4 @@ def check(events: Iterable[Event], handover: str) -> dict[str, Any]:
             else:
                 missing.append({"event": ev.event_id, "role": role, "text": s[:160]})
     return {"units": total, "carried": carried, "complete": carried == total, "missing": missing[:50],
-            "missing_count": len(missing)}
+            "missing_count": len(missing), "missing_all": missing}

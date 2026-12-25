@@ -554,7 +554,20 @@ def handoff(store: Store, sid: str, target: str = "claude", budget: Optional[int
     report = plan.degradation_report()
     from .coverage import check as coverage_check
 
-    report["coverage"] = coverage_check(events, text) if events else None
+    cov = coverage_check(events, text) if events else None
+    if cov and not cov["complete"] and budget is None and fill:
+        # with no limit every sentence you wrote travels: add, word for word, any turn the text still misses
+        from .coverage import clean
+
+        by_id = {e.event_id: e for e in events}
+        extra = [clean(by_id[eid].content or "")[0].strip() for eid in dict.fromkeys(m["event"] for m in cov["missing_all"])
+                 if eid in by_id]
+        text = text.rstrip() + "\n\nAlso from the conversation, word for word:\n\n" + "\n\n".join(extra) + "\n"
+        cov = coverage_check(events, text)
+        cov["fallback_used"] = True
+    if cov:
+        cov.pop("missing_all", None)
+    report["coverage"] = cov
     store.record_transfer(sid, doc.session.version, f"paste:{target}", intent, "DELIVERED", {**report, "tokens": plan.tokens})
     protected = [e.id for e in doc.entities() if e.is_current and e.continuity_class == ContinuityClass.PROTECTED]
     report["protected_total"] = len(protected)

@@ -82,3 +82,24 @@ def test_exact_repeats_are_carried_once():
     text = r.render()
     assert text.lower().count("grace prefers the lakeside cottages") == 1
     assert "said 3 times" in text and r.repeats_folded == 2
+
+
+def test_no_limit_handover_falls_back_to_verbatim_when_anything_is_missing(monkeypatch):
+    """Whatever the cause, with no limit every user sentence must end up in the handover."""
+    from pcst import coverage
+    from pcst.events import parse_transcript
+    from pcst.extract.rules import RuleExtractor
+    from pcst.transfer import TransferRequest, transfer
+
+    ev = parse_transcript([{"role": "user", "content": "Plan the launch. The venue is the old mill."},
+                           {"role": "assistant", "content": "Okay."}])
+    doc = RuleExtractor().extract(ev, session_id="t")
+    real = coverage.build_residue
+    monkeypatch.setattr(coverage, "build_residue", lambda *a, **k: coverage.Residue())  # a residue that lost everything
+    import pcst.compile as compile_mod
+
+    monkeypatch.setattr(compile_mod, "build_residue", lambda *a, **k: coverage.Residue(), raising=False)
+    res = transfer(doc, TransferRequest(target="openai"), events=ev)
+    cov = res.payload.degradation["coverage"]
+    assert cov["complete"] and cov.get("fallback_used")
+    monkeypatch.setattr(coverage, "build_residue", real)
