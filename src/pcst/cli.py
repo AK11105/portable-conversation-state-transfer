@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import zipfile
 from pathlib import Path
 from typing import Optional
 
@@ -29,16 +31,10 @@ from .store import Store
 from .transfer import TransferRequest, transfer
 
 
-def _extractor(name: str, provider: Optional[str], model: Optional[str]):  # noqa: ANN202
-    if name == "rules":
-        from .extract.rules import RuleExtractor
+def _extractor(name: Optional[str], provider: Optional[str], model: Optional[str]):  # noqa: ANN202
+    from .config import make_extractor
 
-        return RuleExtractor()
-    if name == "llm":
-        from .extract.llm import LLMExtractor
-
-        return LLMExtractor(provider=provider or "anthropic", model=model)
-    raise SystemExit(f"unknown extractor {name}")
+    return make_extractor(name, provider, model)
 
 
 def _print_state(doc: PCSDocument, show_superseded: bool = False) -> None:
@@ -136,7 +132,7 @@ def cmd_update(a: argparse.Namespace) -> int:
             print("no new turns")
             return 0
         ex = _extractor(a.extractor, a.provider, a.model)
-        if a.extractor == "llm":
+        if ex.name.startswith("llm"):
             doc = ex.extract(st.events(a.session) + fresh, base=doc, session_id=a.session)
         else:
             doc = ex.extract(fresh, base=doc, session_id=a.session)
@@ -321,21 +317,313 @@ def cmd_bench_behavior(a: argparse.Namespace) -> int:
     return 0
 
 
+# ============================================================================ product commands
+
+
+def _store(a: argparse.Namespace) -> Store:
+    return Store(a.db)
+
+
+def cmd_init(a: argparse.Namespace) -> int:
+    from .config import detect, home, recommend
+
+    found = detect()
+    print(f"PCST home: {home()}")
+    print("Found:")
+    print(f"  ANTHROPIC_API_KEY  {'yes' if found['anthropic'] else 'no'}")
+    print(f"  OPENAI_API_KEY     {'yes' if found['openai'] else 'no'}")
+    print(f"  Ollama (local)     {', '.join(found['ollama']) if found['ollama'] else 'not running' if found['ollama'] is None else 'running, no models'}")
+    print(f"  PDF text (pypdf)   {'yes' if found['pdf'] else 'no (pip install pypdf)'}")
+    cfg = recommend(found)
+    if a.provider:
+        cfg.provider, cfg.extractor = a.provider, "llm"
+    if a.model:
+        cfg.model = a.model
+    if a.rules:
+        cfg.extractor, cfg.provider = "rules", None
+    if a.target:
+        cfg.default_target = a.target
+    path = cfg.save()
+    how = f"LLM extraction with {cfg.provider}{' / ' + cfg.model if cfg.model else ''}" if cfg.provider else "offline rule extraction"
+    print(f"\nUsing {how}; falls back to rules if a call fails.")
+    print(f"Default handoff target: {cfg.default_target}, budget {cfg.default_budget} tokens, fill={'on' if cfg.fill else 'off'}")
+    print(f"Saved {path}")
+    if not cfg.provider:
+        print("\nTip: rule extraction works offline but misses things on unfamiliar chats. Set ANTHROPIC_API_KEY or "
+              "OPENAI_API_KEY, or run Ollama (ollama pull qwen2.5:7b-instruct), then run `pcst init` again. "
+              "Or use the MCP server: the model you're chatting with writes the state itself, no key needed.")
+    print("\nNext:\n  pcst demo                          try it on two sample chats\n  pcst capture <export.zip | chat.json | ->   save a real chat\n  pcst handoff <session> --to chatgpt --copy\n  pcst ui                            browse and edit in your browser\n  pcst connect claude-desktop        let Claude save and resume tasks itself")
+    return 0
+
+
+def cmd_capture(a: argparse.Namespace) -> int:
+    from . import ops
+    from .importers import load_conversations
+
+    if a.list:
+        convs = load_conversations(a.file)
+        for i, c in enumerate(convs, 1):
+            print(f"{i:4d}  {c.created or '':25s} {c.turns:4d} turns  {c.title}")
+        print(f"\n{len(convs)} conversations. Capture with --pick <number|title words> or --all.", file=sys.stderr)
+        return 0
+    with _store(a) as st:
+        res = ops.capture(st, a.file, session=a.session, selector=a.pick, take_all=a.all, extractor=a.extractor,
+                          provider=a.provider, model=a.model, media_provider=a.media_provider, replace=a.replace)
+        for r in res:
+            what = ", ".join(f"{n} {k}" for k, n in r["summary"].items())
+            verb = "updated" if "added_turns" in r else "captured"
+            print(f"{verb} {r['session']} v{r['version']}: {what}" + (f"  [{r.get('extractor')}]" if r.get("extractor") else ""))
+        if len(res) == 1 and not a.quiet:
+            print()
+            print(ops.state_markdown(st.load(res[0]["session"])))
+            print(f"\nNext: pcst handoff {res[0]['session']} --to chatgpt --copy", file=sys.stderr)
+    return 0
+
+
+def cmd_list(a: argparse.Namespace) -> int:
+    from . import ops
+
+    with _store(a) as st:
+        rows = ops.list_sessions(st)
+    if a.json:
+        print(json.dumps(rows, indent=2))
+        return 0
+    if not rows:
+        print("No sessions yet. Try: pcst demo, or pcst capture <file>")
+    for r in rows:
+        what = ", ".join(f"{n} {k}" for k, n in r["summary"].items())
+        block = f"  {r['blockers']} blocked" if r["blockers"] else ""
+        print(f"{r['session_id']:32s} v{r['latest_version']:<3d} {r['updated_at'][:16]}  {r['title'] or ''}\n{'':36s}{what}{block}")
+    return 0
+
+
+def cmd_state(a: argparse.Namespace) -> int:
+    from . import ops
+
+    with _store(a) as st:
+        print(ops.state_markdown(st.load(a.session, a.version), a.all))
+    return 0
+
+
+def cmd_handoff(a: argparse.Namespace) -> int:
+    from . import ops
+    from .config import Config
+    from .handoff import HandoffDenied, copy_to_clipboard, export_media
+
+    cfg = Config.load()
+    target = a.to or cfg.default_target
+    with _store(a) as st:
+        try:
+            res = ops.handoff(st, a.session, target, a.budget, None if a.fill is None else a.fill == "on", a.intent)
+        except HandoffDenied as e:
+            print(f"Handoff refused: {e}", file=sys.stderr)
+            print("This session is restricted to local models. Use --to local.", file=sys.stderr)
+            return 3
+        if a.media_dir and res["attach"]:
+            from .media import MediaStore
+
+            ms = MediaStore(st.path.parent / "media")
+            paths = export_media([type("A", (), {"name": x["name"], "checksum": x["sha256"]}) for x in res["attach"]],
+                                 Path(a.media_dir), ms)
+            print(f"copied {len(paths)} media files to {a.media_dir} (attach them to the new chat if you like)", file=sys.stderr)
+    text = res["text"]
+    if a.out:
+        Path(a.out).write_text(text)
+    if a.copy:
+        tool = copy_to_clipboard(text)
+        if tool:
+            print(f"Copied to clipboard ({tool}): {res['tokens']} tokens for {target}. Paste it as the first message of a new chat.", file=sys.stderr)
+        else:
+            print("No clipboard tool found (pbcopy, wl-copy, xclip, xsel, clip); printing instead.", file=sys.stderr)
+            print(text)
+    elif not a.out:
+        print(text)
+    if res["dropped"]:
+        print(f"note: {len(res['dropped'])} lower-priority items left out at this budget (raise with -b)", file=sys.stderr)
+    return 0
+
+
+def cmd_edit(a: argparse.Namespace) -> int:
+    from . import ops
+
+    with _store(a) as st:
+        if a.action == "add":
+            fields = {"strength": a.strength, "status": a.status, "blocking": a.blocking, "supersedes": a.supersedes}
+            r = ops.add_item(st, a.session, a.kind, a.text, **fields)
+            print(f"added {r['id']} -> {a.session} v{r['version']}")
+        elif a.action == "set":
+            changes = {"text": a.text, "status": a.status, "strength": a.strength, "blocking": a.blocking}
+            r = ops.update_item(st, a.session, a.item, confirm=a.confirm, **{k: v for k, v in changes.items() if v is not None})
+            print(f"updated {a.item} -> {a.session} v{r['version']}")
+        elif a.action == "confirm":
+            r = ops.update_item(st, a.session, a.item, confirm=True)
+            print(f"confirmed {a.item} -> {a.session} v{r['version']}")
+        elif a.action == "rm":
+            r = ops.remove_item(st, a.session, a.item)
+            print(f"removed {a.item} -> {a.session} v{r['version']}")
+    return 0
+
+
+def cmd_search(a: argparse.Namespace) -> int:
+    from . import ops
+
+    with _store(a) as st:
+        for h in ops.search(st, a.query):
+            print(f"{h['session']:28s} {h['id']:5s} {h['kind']:10s} {h['text'][:110]}")
+    return 0
+
+
+def cmd_ui(a: argparse.Namespace) -> int:
+    from .webui import serve
+
+    serve(a.db, host=a.host, port=a.port, open_browser=not a.no_browser)
+    return 0
+
+
+def cmd_connect(a: argparse.Namespace) -> int:
+    from . import connect
+
+    if a.write:
+        path = connect.write(a.app, a.db)
+        print(f"Added pcst to {path} (old file kept as {path.name}.bak if there was one).")
+    else:
+        where = connect.config_path(a.app)
+        if a.app == "claude-code":
+            print("Run this once:\n")
+        else:
+            print(f"Add this to {where}" + (" (or run with --write to do it for you):\n" if where else ":\n"))
+        print(connect.snippet(a.app, a.db))
+        print()
+    print(connect.AFTER[a.app])
+    return 0
+
+
+def cmd_mcp(a: argparse.Namespace) -> int:
+    from .mcp_server import main as mcp_main
+
+    mcp_main(a.db)
+    return 0
+
+
+def cmd_demo(a: argparse.Namespace) -> int:
+    from importlib import resources
+
+    from . import ops
+
+    with _store(a) as st:
+        files = resources.files("pcst") / "data"
+        for name, sid in (("demo_billing.chatgpt.json", "demo-billing"), ("demo_launch.claude.json", "demo-launch")):
+            with resources.as_file(files / name) as p:
+                res = ops.capture(st, p, session=sid, take_all=True, extractor="rules", replace=True)
+                for r in res:
+                    print(f"captured {r['session']} from a {r['source']} export: " + ", ".join(f"{n} {k}" for k, n in r["summary"].items()))
+        print("\n" + ops.state_markdown(st.load("demo-billing")))
+        print("\n----- handoff for ChatGPT -----\n")
+        print(ops.handoff(st, "demo-billing", "chatgpt", 1200)["text"])
+    print("Try: pcst ui    (browse and edit)\n     pcst handoff demo-launch --to claude --copy", file=sys.stderr)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="pcst", description="Portable Conversational State Transfer")
     p.add_argument("--version", action="version", version=f"pcst {__version__} (schema {SCHEMA_VERSION})")
-    p.add_argument("--db", default=None, help="SQLite store path (default $PCST_HOME/pcst.sqlite or ./.pcst/)")
+    p.add_argument("--db", default=None, help="SQLite store path (default ~/.pcst/pcst.sqlite, or $PCST_HOME/pcst.sqlite)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def ex_args(sp: argparse.ArgumentParser) -> None:
         sp.add_argument("--media-provider", default=None,
                         help="provider for image captions/OCR and video frames: anthropic | openai (PDF/text need none)")
         sp.add_argument("--media-fixtures", default=None, help="YAML of pre-written derivations keyed by file name")
-        sp.add_argument("--extractor", choices=["rules", "llm"], default="rules")
+        sp.add_argument("--extractor", choices=["auto", "rules", "llm"], default=None,
+                        help="default from `pcst init` (LLM when a provider is configured, else rules)")
         sp.add_argument("--provider", default=None, help="LLM extractor provider: anthropic | openai | local")
         sp.add_argument("--model", default=None)
 
-    sp = sub.add_parser("ingest", help="ingest a transcript into a new session")
+    sp = sub.add_parser("init", help="first-run setup: detect API keys / Ollama and choose the extractor")
+    sp.add_argument("--provider", choices=["anthropic", "openai", "local"])
+    sp.add_argument("--model")
+    sp.add_argument("--rules", action="store_true", help="always use the offline rule extractor")
+    sp.add_argument("--target", choices=["claude", "chatgpt", "gemini", "local", "generic"], help="default handoff target")
+    sp.set_defaults(fn=cmd_init)
+
+    sp = sub.add_parser("capture", help="capture a chat: ChatGPT/Claude/Gemini export, transcript file, or '-' for pasted text")
+    sp.add_argument("file", nargs="?", default="-")
+    sp.add_argument("--session", "-s", help="session name (default: from the conversation title)")
+    sp.add_argument("--list", action="store_true", help="list conversations in an export")
+    sp.add_argument("--pick", help="conversation number (from --list), id, or words from its title")
+    sp.add_argument("--all", action="store_true", help="capture every conversation in the export")
+    sp.add_argument("--replace", action="store_true", help="rebuild an existing session instead of updating it")
+    sp.add_argument("--quiet", "-q", action="store_true")
+    ex_args(sp)
+    sp.set_defaults(fn=cmd_capture)
+
+    sp = sub.add_parser("handoff", help="paste-ready block to continue a session in another chat app")
+    sp.add_argument("session")
+    sp.add_argument("--to", choices=["claude", "chatgpt", "gemini", "local", "generic"], help="default from config")
+    sp.add_argument("--budget", "-b", type=int, default=None, help="token budget (0 = no limit; default from config)")
+    sp.add_argument("--fill", choices=["on", "off"], default=None, help="add recent turns verbatim with leftover budget")
+    sp.add_argument("--intent", default="SESSION_RESUME",
+                    choices=["SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_ESCALATION"])
+    sp.add_argument("--copy", "-c", action="store_true", help="copy to the clipboard")
+    sp.add_argument("--out", "-o", help="also write to a file")
+    sp.add_argument("--media-dir", help="copy the session's images/files here so you can attach them")
+    sp.set_defaults(fn=cmd_handoff)
+
+    sp = sub.add_parser("list", help="sessions with a one-line summary")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(fn=cmd_list)
+
+    sp = sub.add_parser("state", help="a session's state as readable markdown")
+    sp.add_argument("session")
+    sp.add_argument("--version", type=int)
+    sp.add_argument("--all", action="store_true", help="include superseded items")
+    sp.set_defaults(fn=cmd_state)
+
+    sp = sub.add_parser("edit", help="correct the state by hand (your edits outrank extraction)")
+    sp.add_argument("session")
+    esub = sp.add_subparsers(dest="action", required=True)
+    e = esub.add_parser("add", help="add an item")
+    e.add_argument("kind", choices=["goal", "constraint", "decision", "question", "progress", "artifact", "capability", "preference"])
+    e.add_argument("text")
+    e.add_argument("--strength", choices=["hard", "soft"])
+    e.add_argument("--status")
+    e.add_argument("--blocking", action="store_true", default=None)
+    e.add_argument("--supersedes", help="id of the item this replaces")
+    e = esub.add_parser("set", help="change an item")
+    e.add_argument("item")
+    e.add_argument("--text")
+    e.add_argument("--status")
+    e.add_argument("--strength", choices=["hard", "soft"])
+    e.add_argument("--blocking", type=lambda v: v.lower() in ("1", "true", "yes"), default=None)
+    e.add_argument("--confirm", action="store_true")
+    e = esub.add_parser("confirm", help="mark an item as confirmed by you")
+    e.add_argument("item")
+    e = esub.add_parser("rm", help="remove a wrong item")
+    e.add_argument("item")
+    sp.set_defaults(fn=cmd_edit)
+
+    sp = sub.add_parser("search", help="find items across all sessions")
+    sp.add_argument("query")
+    sp.set_defaults(fn=cmd_search)
+
+    sp = sub.add_parser("ui", help="open the local web UI")
+    sp.add_argument("--host", default="127.0.0.1")
+    sp.add_argument("--port", type=int, default=8765)
+    sp.add_argument("--no-browser", action="store_true")
+    sp.set_defaults(fn=cmd_ui)
+
+    sp = sub.add_parser("mcp", help="run the MCP server on stdio (for Claude Desktop, Claude Code, Cursor, ...)")
+    sp.set_defaults(fn=cmd_mcp)
+
+    sp = sub.add_parser("connect", help="show (or --write) the MCP config for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf")
+    sp.add_argument("app", choices=["claude-desktop", "claude-code", "cursor", "vscode", "windsurf"])
+    sp.add_argument("--write", action="store_true", help="merge it into the app's config file (keeps a .bak)")
+    sp.set_defaults(fn=cmd_connect)
+
+    sp = sub.add_parser("demo", help="load two sample sessions and show a handoff")
+    sp.set_defaults(fn=cmd_demo)
+
+    sp = sub.add_parser("ingest", help="(low-level) ingest a transcript into a new session")
     sp.add_argument("file")
     sp.add_argument("--session", "-s", required=True)
     sp.add_argument("--title")
@@ -439,9 +727,29 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _friendly(e: BaseException) -> str:
+    msg = str(e.args[0]) if isinstance(e, KeyError) and e.args else str(e)
+    if isinstance(e, KeyError) and "session" in msg:
+        return f"{msg}. Run `pcst list` to see your sessions."
+    if isinstance(e, FileNotFoundError):
+        return f"file not found: {e.filename or msg}"
+    return msg
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
-    return int(args.fn(args) or 0)
+    try:
+        return int(args.fn(args) or 0)
+    except KeyboardInterrupt:
+        return 130
+    except Exception as e:  # noqa: BLE001 - turn known failures into one readable line
+        from .handoff import HandoffDenied
+
+        known = (KeyError, ValueError, FileNotFoundError, HandoffDenied, PermissionError, zipfile.BadZipFile, json.JSONDecodeError)
+        if isinstance(e, known) and not os.environ.get("PCST_DEBUG"):
+            print(f"pcst: {_friendly(e)}", file=sys.stderr)
+            return 2
+        raise
 
 
 if __name__ == "__main__":

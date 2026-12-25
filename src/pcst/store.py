@@ -7,7 +7,6 @@ Default location: $PCST_HOME/pcst.sqlite, else ./.pcst/pcst.sqlite.
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 from pathlib import Path
 from typing import Any, Iterator, Optional
@@ -53,14 +52,17 @@ CREATE TABLE IF NOT EXISTS transfers (
   report_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sources (
+  source_key TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES sessions(session_id) ON DELETE CASCADE
+);
 """
 
 
 def default_path() -> Path:
-    home = os.environ.get("PCST_HOME")
-    base = Path(home) if home else Path.cwd() / ".pcst"
-    base.mkdir(parents=True, exist_ok=True)
-    return base / "pcst.sqlite"
+    from .config import home
+
+    return home() / "pcst.sqlite"
 
 
 class Store:
@@ -146,9 +148,19 @@ class Store:
     def delete(self, session_id: str) -> None:
         """Secure-ish deletion (FR-033): removes all versions, events and transfer records for the session."""
         self.conn.execute("DELETE FROM transfers WHERE session_id=?", (session_id,))
+        self.conn.execute("DELETE FROM sources WHERE session_id=?", (session_id,))
         self.conn.execute("DELETE FROM sessions WHERE session_id=?", (session_id,))
         self.conn.commit()
         self.conn.execute("VACUUM")
+
+    # sources (which export conversation a session came from) ---------------
+    def session_for_source(self, key: str) -> Optional[str]:
+        row = self.conn.execute("SELECT session_id FROM sources WHERE source_key=?", (key,)).fetchone()
+        return row[0] if row and self.exists(row[0]) else None
+
+    def link_source(self, key: str, session_id: str) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO sources(source_key, session_id) VALUES (?,?)", (key, session_id))
+        self.conn.commit()
 
     # events -----------------------------------------------------------------
     def add_events(self, session_id: str, events: list[Event]) -> int:

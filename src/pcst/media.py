@@ -42,8 +42,9 @@ class MediaStore:
 
     def __init__(self, root: Optional[str | Path] = None) -> None:
         if root is None:
-            home = os.environ.get("PCST_HOME")
-            root = (Path(home) if home else Path.cwd() / ".pcst") / "media"
+            from .config import home
+
+            root = home() / "media"
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.root / "index.sqlite")

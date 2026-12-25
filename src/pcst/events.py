@@ -53,6 +53,11 @@ class MediaPart(BaseModel):
 
 _ROLE_ALIASES = {
     "human": "user",
+    "you": "user",
+    "me": "user",
+    "chatgpt": "assistant",
+    "gemini": "assistant",
+    "copilot": "assistant",
     "user": "user",
     "assistant": "assistant",
     "ai": "assistant",
@@ -263,7 +268,11 @@ def events_from_messages(messages: Iterable[dict[str, Any]], system: Optional[st
     return events
 
 
-_LINE_ROLE = re.compile(r"^\s*(user|human|assistant|ai|claude|gpt|tool|system)\s*(?:\(([^)]*)\))?\s*:\s?(.*)$", re.I)
+_LINE_ROLE = re.compile(
+    r"^\s*(user|human|you|me|assistant|ai|claude|gpt|chatgpt|gemini|copilot|tool|system)\s*(?:\(([^)]*)\))?"
+    r"\s*(?:said)?\s*:\s?(.*)$",
+    re.I,
+)
 
 
 def events_from_text(text: str) -> list[Event]:
@@ -287,7 +296,11 @@ def events_from_text(text: str) -> list[Event]:
             buf.append(line)
     flush()
     if not events:
-        raise ValueError("no 'User:'/'Assistant:' turns found in text transcript")
+        # unlabeled paste (notes, a copied answer): keep it as one user turn so it can still be extracted
+        text = text.strip()
+        if not text:
+            raise ValueError("empty transcript")
+        return [Event(event_id="e0", index=0, role="user", content=text)]
     return events
 
 
