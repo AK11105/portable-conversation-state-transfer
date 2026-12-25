@@ -104,10 +104,10 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "pcst_handoff",
-        "description": "Load a saved session to continue it here. Returns the governed state (secrets scrubbed, restrictions enforced) plus recent turns, sized to a token budget. Follow it as authoritative.",
+        "description": "Load a saved session to continue it here. Returns the governed state (secrets scrubbed, restrictions enforced), then, word for word, everything from the conversation the state doesn't already cover, so no fact is lost. No size limit unless you pass a budget; with one, what didn't fit is listed at the end. Follow it as authoritative.",
         "inputSchema": {"type": "object", "properties": {
             "session": {"type": "string"}, "target": {"enum": TARGETS, "description": "The model that will continue"},
-            "budget": {"type": "integer", "description": "Token budget, 0 for no limit"},
+            "budget": {"type": "integer", "description": "Optional token limit. Leave it out (or 0) to carry every fact; with a limit, parts that don't fit are listed by name"},
         }, "required": ["session"]},
         "annotations": {"readOnlyHint": True},
     },
@@ -213,6 +213,9 @@ class Server:
             if name == "pcst_handoff":
                 budget = a.get("budget")
                 r = ops.handoff(st, a["session"], a.get("target") or "claude", budget if budget is not None else None)
+                cov = r.get("coverage")
+                if cov and not cov["complete"]:
+                    return r["text"] + f"\n\n(Note: {cov['missing_count']} of {cov['units']} sentences from the conversation are not in this handover.)"
                 return r["text"]
             if name == "pcst_add_item":
                 fields = {k: a.get(k) for k in ("strength", "status", "blocking", "supersedes")}

@@ -177,10 +177,13 @@ def _do_transfer(a: argparse.Namespace, st: Store, message: Optional[str]):  # n
         from .governance import scrub_text
 
         events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in st.events(a.session)]
+    elif not getattr(a, "no_safety_net", False):
+        events = st.events(a.session)  # the safety net cleans what it carries itself
     caps = set(a.caps.split(",")) if getattr(a, "caps", None) is not None else None
     req = TransferRequest(
         target=a.target, intent=a.intent, budget=a.budget, user_message=message, tail_turns=a.tail, model=a.model,
         allow_overflow=not a.strict, fill_with_transcript=a.fill, capabilities=caps, media_store=_media_store(a),
+        safety_net=not getattr(a, "no_safety_net", False),
     )
     res = transfer(doc, req, events=events)
     st.record_transfer(a.session, doc.session.version, a.target, a.intent, res.status, res.report())
@@ -351,7 +354,8 @@ def cmd_init(a: argparse.Namespace) -> int:
     path = cfg.save()
     how = f"LLM extraction with {cfg.provider}{' / ' + cfg.model if cfg.model else ''}" if cfg.provider else "offline rule extraction"
     print(f"\nUsing {how}; falls back to rules if a call fails.")
-    print(f"Default handoff target: {cfg.default_target}, budget {cfg.default_budget} tokens, fill={'on' if cfg.fill else 'off'}")
+    budget = "no limit" if not cfg.default_budget else f"{cfg.default_budget} tokens"
+    print(f"Default handoff target: {cfg.default_target}, budget {budget}, safety net {'on' if cfg.fill else 'off'}")
     print(f"Saved {path}")
     if not cfg.provider:
         print("\nTip: rule extraction works offline but misses things on unfamiliar chats.\n"
@@ -452,8 +456,14 @@ def cmd_handoff(a: argparse.Namespace) -> int:
         print(text)
     if a.report:
         print(_transfer_report(res), file=sys.stderr)
-    elif res["dropped"]:
-        print(f"note: {len(res['dropped'])} lower-priority items left out at this budget (raise with -b)", file=sys.stderr)
+    elif res["dropped"] or res.get("left_out"):
+        lost = res["report"].get("dropped_text", []) + list(res.get("left_out") or [])
+        print(f"Left out to fit the budget ({len(lost)}). Leave out -b (or use -b 0) to carry everything:", file=sys.stderr)
+        for x in lost:
+            print(f"  - {x}", file=sys.stderr)
+    cov = res.get("coverage")
+    if cov and not cov["complete"] and not (res["dropped"] or res.get("left_out")):
+        print(f"warning: {cov['missing_count']} of {cov['units']} things you said are not in the handover", file=sys.stderr)
     return 0
 
 
@@ -464,8 +474,16 @@ def _transfer_report(res: dict) -> str:
              + (", over budget to keep protected items" if r.get("over_budget") else "")]
     kept = r["protected_total"] - len(r["protected_dropped"])
     lines.append(f"  protected items kept: {kept} of {r['protected_total']}")
-    if r["dropped"]:
-        lines.append(f"  left out to fit: {', '.join(r['dropped'])}")
+    for d in r.get("dropped_text") or r["dropped"]:
+        lines.append(f"  left out to fit: {d}")
+    net = r.get("safety_net")
+    if net:
+        lines.append(f"  carried word for word because the state didn't cover them: {net['carried']} parts, ~{net['tokens']} tokens")
+        for x in net["dropped_for_budget"]:
+            lines.append(f"  left out to fit ({x['role']}, {x['event']}): {x['text']}")
+    cov = r.get("coverage")
+    if cov:
+        lines.append(f"  coverage: {cov['carried']} of {cov['units']} sentences you wrote or attached are in the handover")
     if r["withheld_by_policy"]:
         lines.append(f"  withheld by policy: {', '.join(r['withheld_by_policy'])}")
     for m in r["media"]:
@@ -616,8 +634,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("handoff", help="paste-ready block to continue a session in another chat app")
     sp.add_argument("session")
     sp.add_argument("--to", choices=["claude", "chatgpt", "gemini", "local", "generic"], help="default from config")
-    sp.add_argument("--budget", "-b", type=int, default=None, help="token budget (0 = no limit; default from config)")
-    sp.add_argument("--fill", choices=["on", "off"], default=None, help="add recent turns verbatim with leftover budget")
+    sp.add_argument("--budget", "-b", type=int, default=None,
+                    help="optional token limit; default none, so every fact is carried (0 = no limit). With a limit, "
+                         "what doesn't fit is listed at the end")
+    sp.add_argument("--fill", choices=["on", "off"], default=None,
+                    help="safety net: carry, word for word, everything the extracted state doesn't cover (default on)")
     sp.add_argument("--intent", default="SESSION_RESUME",
                     choices=["SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_ESCALATION"])
     sp.add_argument("--copy", "-c", action="store_true", help="copy to the clipboard")
@@ -718,10 +739,13 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--target", "-t", default="anthropic", help="anthropic | openai | local | json")
         sp.add_argument("--intent", "-i", default="SESSION_RESUME",
                         choices=["SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_ESCALATION"])
-        sp.add_argument("--budget", "-b", type=int, default=None, help="token budget for the state")
+        sp.add_argument("--budget", "-b", type=int, default=None,
+                        help="optional token limit; default none, so the state and the safety net carry everything")
+        sp.add_argument("--no-safety-net", action="store_true",
+                        help="send the extracted state only, without the verbatim parts it doesn't cover")
         sp.add_argument("--tail", type=int, default=0, help="also include the last N turns verbatim")
         sp.add_argument("--fill", action="store_true",
-                        help="spend leftover budget on verbatim turns (first user turn + most recent), secrets scrubbed")
+                        help="legacy: spend leftover budget on recent turns instead of the safety net")
         sp.add_argument("--model", default=None)
         sp.add_argument("--strict", action="store_true", help="fail instead of overflowing the budget for protected items")
         sp.add_argument("--caps", default=None,

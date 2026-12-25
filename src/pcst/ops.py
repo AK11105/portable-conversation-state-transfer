@@ -549,11 +549,17 @@ def handoff(store: Store, sid: str, target: str = "claude", budget: Optional[int
     doc = store.load(sid)
     budget = cfg.default_budget if budget is None else (None if budget <= 0 else budget)
     fill = cfg.fill if fill is None else fill
-    text, plan, attach = build_handoff(doc, target, budget, store.events(sid) if fill else None, fill, intent)
+    events = store.events(sid)
+    text, plan, attach = build_handoff(doc, target, budget, events if fill else None, fill, intent)
     report = plan.degradation_report()
+    from .coverage import check as coverage_check
+
+    report["coverage"] = coverage_check(events, text) if events else None
     store.record_transfer(sid, doc.session.version, f"paste:{target}", intent, "DELIVERED", {**report, "tokens": plan.tokens})
     protected = [e.id for e in doc.entities() if e.is_current and e.continuity_class == ContinuityClass.PROTECTED]
     report["protected_total"] = len(protected)
     report["protected_dropped"] = [i for i in protected if i in report["dropped"] or i in report["withheld_by_policy"]]
-    return {"session": sid, "target": target, "text": text, "tokens": plan.tokens, "dropped": report["dropped"], "report": report,
+    left_out = [x["text"] for x in (report.get("safety_net") or {}).get("dropped_for_budget", [])]
+    return {"session": sid, "target": target, "text": text, "tokens": plan.tokens, "dropped": report["dropped"], "left_out": left_out,
+            "coverage": report["coverage"], "report": report,
             "media": report["media"], "attach": [{"name": a.name, "sha256": a.checksum} for a in attach]}

@@ -64,6 +64,24 @@ def _media_derived_lines(plan: TransferPlan) -> list[str]:
     return out
 
 
+RESIDUE_TITLE = "Everything else from the conversation that the state above does not already cover (verbatim, in order)"
+
+
+def _residue_lines(plan: TransferPlan, heading: str = "##") -> list[str]:
+    r = plan.residue
+    if r is None or not (r.excerpts or r.dropped):
+        return []
+    out = []
+    if r.excerpts:
+        out += [f"{heading} {RESIDUE_TITLE}", r.render()]
+    if r.dropped:
+        # what they said goes in the transfer report for the user, not here: listing it would carry it anyway
+        out.append(f"{heading} Left out to fit the size limit")
+        out.append(f"- {len(r.dropped)} parts of the conversation (events {', '.join(x.event_id for x in r.dropped[:40])}"
+                   f"{' ...' if len(r.dropped) > 40 else ''}); ask the user if one of them matters")
+    return out
+
+
 def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
     out = []
     if plan.restrictions:
@@ -91,6 +109,7 @@ def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
     if plan.tail:
         out.append(f"{heading} Conversation excerpts (verbatim, for reference)")
         out.append(render_transcript(plan.tail))
+    out += _residue_lines(plan, heading)
     return "\n".join(out)
 
 
@@ -121,6 +140,13 @@ def _sections_xml(plan: TransferPlan) -> str:
         out.append(f"<not_included>{json.dumps({k: deg[k] for k in ('dropped', 'truncated', 'withheld_by_policy')})}</not_included>")
     if plan.tail:
         out.append("<conversation_excerpts>\n" + render_transcript(plan.tail) + "\n</conversation_excerpts>")
+    if plan.residue is not None and (plan.residue.excerpts or plan.residue.dropped):
+        out.append("<rest_of_conversation note=\"verbatim, in order; what the state above does not already cover\">\n"
+                   + plan.residue.render() + "\n</rest_of_conversation>")
+        if plan.residue.dropped:
+            ids = [x.event_id for x in plan.residue.dropped]
+            out.append(f"<left_out_for_budget parts=\"{len(ids)}\">events {', '.join(ids[:40])}{' ...' if len(ids) > 40 else ''}; "
+                       "ask the user if one of them matters</left_out_for_budget>")
     out.append("</continuity_state>")
     return "\n".join(out)
 
@@ -228,6 +254,8 @@ def render_json(plan: TransferPlan, user_message: Optional[str] = None, model: s
         "restrictions": plan.restrictions,
         "sections": {k: [pi.entity.model_dump(mode="json", exclude_none=True) for pi in v] for k, v in plan.sections.items()},
         "conflicts": plan.conflicts,
+        "rest_of_conversation": [{"event": x.event_id, "role": x.role, "text": x.text, "repeats": x.repeats, "why": x.why}
+                                 for x in (plan.residue.excerpts if plan.residue is not None else [])],
         "degradation": plan.degradation_report(),
     }
     text = json.dumps(state, ensure_ascii=False)

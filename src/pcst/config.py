@@ -36,8 +36,8 @@ class Config:
     model: Optional[str] = None
     media_provider: Optional[str] = None  # for image captions/OCR
     default_target: str = "claude"
-    default_budget: Optional[int] = 2000
-    fill: bool = True  # add verbatim turns with leftover budget (most robust today)
+    default_budget: Optional[int] = None  # no limit: every fact is carried. Set one only if a target needs it
+    fill: bool = True  # the safety net: carry, verbatim, everything the extracted state doesn't already cover
     local_base_url: Optional[str] = None
     extra: dict[str, Any] = field(default_factory=dict)
 

@@ -10,6 +10,9 @@ Rules:
   * superseded decisions are not carried as current state; their replacement carries a
     "do not reopen" note with the rejected alternatives instead (decision-regression guard)
   * everything dropped or truncated is listed in the degradation report (RFC 18.9)
+  * safety net (pcst.coverage): with the conversation's events, everything the state doesn't already carry is
+    added verbatim after it. With no budget (the default) all of it; with a budget, what fits, user words first,
+    and the rest is listed by event in the report
 """
 
 from __future__ import annotations
@@ -90,12 +93,16 @@ class TransferPlan:
     tokens: int = 0
     over_budget: bool = False
     media: list[MediaDelivery] = field(default_factory=list)
+    residue: Any = None  # pcst.coverage.Residue when the safety net ran
+    dropped_text: list[str] = field(default_factory=list)  # what each dropped item said, for the report
 
     def degradation_report(self) -> dict:
         return {
+            "safety_net": self.residue.report() if self.residue is not None else None,
             "media": [m.report() for m in self.media],
             "included": len(self.included),
             "dropped": self.dropped,
+            "dropped_text": self.dropped_text,
             "truncated": self.truncated,
             "withheld_by_policy": self.withheld,
             "over_budget": self.over_budget,
@@ -163,6 +170,7 @@ def build_plan(
     capabilities: Optional[set[str]] = None,
     media_available: Optional[Any] = None,
     overhead_tokens: int = 120,
+    residue_events: Optional[list[Event]] = None,
 ) -> TransferPlan:
     """fill_events: after packing state, spend whatever budget is left on verbatim turns
     (first user turn, then the most recent turns). A safety net for extraction misses."""
@@ -292,10 +300,21 @@ def build_plan(
             plan.tail = picked
             used += estimate_tokens(render_transcript(picked))
 
+    if residue_events:
+        from .coverage import build_residue
+        from .extract.rules import _offtopic
+
+        state_text = "\n".join([pi.text for pi in chosen] + [m.text for m in plan.media if m.text] + plan.restrictions)
+        room = None if budget is None else max(0, budget - used)
+        plan.residue = build_residue(residue_events, state_text, offtopic_ids=_offtopic(list(residue_events)), budget=room)
+        used += plan.residue.tokens()
+
     for kind in order:
         items = [pi for pi in chosen if pi.entity.kind == kind]  # type: ignore[attr-defined]
         if items:
             plan.sections[kind] = items
     plan.included = [pi.entity.id for pi in chosen]
+    by_id = {e.id: e for e in current}
+    plan.dropped_text = [f"{i}: {by_id[i].text.strip()[:200]}" for i in plan.dropped if i in by_id]
     plan.tokens = used
     return plan

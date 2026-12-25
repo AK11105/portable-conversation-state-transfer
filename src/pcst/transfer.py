@@ -42,11 +42,12 @@ TARGET_PROFILES = {
 class TransferRequest:
     target: str
     intent: str = "SESSION_RESUME"
-    budget: Optional[int] = None
+    budget: Optional[int] = None  # opt-in. None: no limit, and the safety net carries everything the state misses
     user_message: Optional[str] = None
     allow_overflow: bool = True
     tail_turns: int = 0
-    fill_with_transcript: bool = False
+    fill_with_transcript: bool = False  # legacy: recent turns with leftover budget, instead of the safety net
+    safety_net: bool = True  # with events: add, verbatim, every part of the conversation the state doesn't cover
     capabilities: Optional[set[str]] = None  # override the target's modality envelope, e.g. {"image"} for a local VLM
     media_store: Any = None  # pcst.media.MediaStore, to attach originals
     model: Optional[str] = None
@@ -109,6 +110,7 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
         tail_events=events,
         tail_turns=req.tail_turns,
         fill_events=events if req.fill_with_transcript else None,
+        residue_events=events if (req.safety_net and events and not req.fill_with_transcript) else None,
         capabilities=req.capabilities if req.capabilities is not None else TARGET_CAPABILITIES.get(req.target, set()),
         media_available=_availability(req.media_store),
     )
@@ -130,7 +132,14 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
     if req.media_store is not None:
         kw["media_store"] = req.media_store
     payload = render(req.target, plan, req.user_message, **kw)
-    status = "DELIVERED_WITH_MODIFICATION" if (elig.outcome == "ALLOW_WITH_MODIFICATION" or plan.dropped) else "DELIVERED"
+    degradation = plan.degradation_report()
+    if events:
+        from .coverage import check as coverage_check
+
+        degradation["coverage"] = coverage_check(events, payload.text)
+        payload.degradation = degradation
+    lost = bool(plan.residue is not None and plan.residue.dropped)
+    status = "DELIVERED_WITH_MODIFICATION" if (elig.outcome == "ALLOW_WITH_MODIFICATION" or plan.dropped or lost) else "DELIVERED"
     doc.log("transfer", actor="pcst", target=req.target, intent=req.intent, status=status, tokens=payload.tokens)
     return TransferResult(
         status,
@@ -139,5 +148,5 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
         payload,
         accepted_scope=plan.included,
         rejected_scope=plan.dropped + plan.withheld,
-        degradation=plan.degradation_report(),
+        degradation=degradation,
     )

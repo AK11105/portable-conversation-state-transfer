@@ -76,12 +76,16 @@ def _line(e: Any) -> str:
 def build_handoff(
     doc: PCSDocument,
     target: str = "claude",
-    budget: Optional[int] = 2000,
+    budget: Optional[int] = None,
     events: Optional[list[Event]] = None,
     fill: bool = True,
     intent: str = "SESSION_RESUME",
 ) -> tuple[str, TransferPlan, list[Any]]:
-    """Returns (paste text, plan, media artifacts the user may want to attach by hand)."""
+    """Returns (paste text, plan, media artifacts the user may want to attach by hand).
+
+    budget None (the default) has no limit. With `fill` (the safety net, on by default) and the session's events,
+    everything the extracted state doesn't already cover is added verbatim, so no fact is lost. With a budget,
+    what doesn't fit is listed by name in the text and in plan.residue.dropped."""
     if target not in WEB_TARGETS:
         raise ValueError(f"unknown handoff target {target!r}; choose one of {', '.join(WEB_TARGETS)}")
     provider, style = WEB_TARGETS[target]
@@ -90,11 +94,10 @@ def build_handoff(
     elig = check_eligibility(doc, provider, profile)
     if elig.outcome == "DENY":
         raise HandoffDenied("; ".join(elig.reasons))
-    fill_events = None
-    if fill and events:
-        fill_events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in events]
+    residue_events = events if (fill and events) else None
     # web chats can't take attachments from us: every medium goes as derived text, originals listed for the user
-    plan = build_plan(doc, intent, budget, withhold_ids=elig.drop_ids, with_meta=False, fill_events=fill_events, capabilities=set())
+    plan = build_plan(doc, intent, budget, withhold_ids=elig.drop_ids, with_meta=False, capabilities=set(),
+                      residue_events=residue_events)
     title = doc.session.title or doc.session.session_id
     attach = [md.artifact for md in plan.media if getattr(md.artifact, "checksum", None)]
 
@@ -141,10 +144,16 @@ def build_handoff(
         out.append(_head(style, "Unresolved conflicts (please ask me)"))
         out += [f"- {c}" for c in plan.conflicts]
     if plan.dropped:
-        out.append(f"\n({len(plan.dropped)} lower-priority items left out to fit the size limit.)")
+        out.append(f"\n({len(plan.dropped)} lower-priority items were left out to fit the size limit; ask me if something seems missing.)")
     if plan.tail:
         out.append(_head(style, "Recent conversation (verbatim)"))
         out.append(render_transcript(plan.tail))
+    if plan.residue is not None and plan.residue.excerpts:
+        out.append(_head(style, "Everything else from our conversation, word for word, in order"))
+        out.append(plan.residue.render())
+    if plan.residue is not None and plan.residue.dropped:
+        out.append(f"\n({len(plan.residue.dropped)} parts of our conversation were left out to fit the size limit; "
+                   "ask me if something seems missing.)")
     if style == "xml":
         out.append("</task_state>")
     if style != "compact":
