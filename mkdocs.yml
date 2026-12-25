@@ -1,0 +1,83 @@
+site_name: PCST
+site_description: Carry a task between AI chats without losing the plot. Portable Conversational State Transfer.
+site_url: https://ak11105.github.io/portable-conversation-state-transfer/
+repo_url: https://github.com/AK11105/portable-conversation-state-transfer
+repo_name: AK11105/portable-conversation-state-transfer
+edit_uri: edit/main/docs/
+copyright: PCST · Portable Conversational State Transfer
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+extra_css:
+  - assets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Why not just ask the model?: why.md
+  - Get started: getting-started.md
+  - Guides:
+      - Save a chat: guides/capture.md
+      - Continue in another model: guides/handoff.md
+      - Use it from Claude, Cursor and others (MCP): MCP.md
+      - The web UI: guides/web-ui.md
+      - Review and fix the state: guides/editing.md
+      - Images, voice notes and PDFs: MULTIMODAL.md
+  - How it works: how-it-works.md
+  - Does it work?: results.md
+  - Reference:
+      - Commands: cli.md
+      - Configuration: configuration.md
+      - Evaluation in full: EVALUATION.md
+      - Architecture: ARCHITECTURE.md
+  - FAQ and limits: faq.md

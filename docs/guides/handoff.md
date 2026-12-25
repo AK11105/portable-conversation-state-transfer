@@ -1,0 +1,89 @@
+# Continue in another model
+
+```bash
+pcst handoff SESSION --to claude|chatgpt|gemini|local|generic [--copy] [--out FILE] [-b TOKENS] [--fill on|off]
+```
+
+A handoff is one block of text you paste as the **first message** of a new chat. It holds the task's state,
+ordered so the things that must not be lost come first, and, if there's room, the most useful recent turns
+word for word.
+
+```bash
+pcst handoff pricing --to chatgpt --copy
+Copied to clipboard (pbcopy): 612 tokens for chatgpt. Paste it as the first message of a new chat.
+```
+
+## Targets
+
+| `--to` | format | for |
+|---|---|---|
+| `claude` | state inside a `<task_state>` block, which Claude models follow closely | claude.ai, Claude apps |
+| `chatgpt` | markdown sections | chatgpt.com, ChatGPT apps |
+| `gemini` | markdown sections | gemini.google.com |
+| `local` | short, compact text | small models in Ollama, LM Studio, llama.cpp |
+| `generic` | markdown | anything else |
+
+The default target is set by `pcst init --target` (Claude unless you change it).
+
+## What's in it
+
+1. A short opening that tells the model to treat the state as authoritative: follow every hard rule, don't
+   reopen settled decisions or suggest what was ruled out, and say what blocked work is waiting on instead of
+   doing it.
+2. The state, by section: goals, hard constraints, progress (`[done]`, `[in progress]`, `[to do]`, `[BLOCKED]`),
+   open questions (marked blocking, with who they wait on), settled decisions with what was ruled out,
+   dependencies, preferences, capability assumptions, files and media.
+3. Recent turns, verbatim, with secrets scrubbed, if budget is left (`--fill on`, the default).
+4. A closing line asking for a two-line status first, so you can check the model understood before it starts.
+
+The section order depends on the purpose of the transfer (`--intent`). `SESSION_RESUME` (the default) puts
+progress and open questions right after the goals and rules; `PROVIDER_MIGRATION` brings decisions and capability
+assumptions forward; `AGENT_HANDOFF` brings dependencies forward; `COMPLIANCE_ESCALATION` leads with constraints.
+
+## Budget
+
+`-b` is the token budget for the state and recent turns (default 2,000, set in config; `0` means no limit; the fixed opening and closing lines are extra). Items are
+packed in order of importance:
+
+1. **Protected** items always go in: hard constraints, blocking questions, blocked steps, restrictions, and the
+   files those facts were read from. If they alone exceed the budget, the handoff goes over rather than drop one.
+2. **High value**: goals, current decisions, recent progress, dependencies.
+3. **Opportunistic**: preferences, older progress, background.
+4. Leftover budget goes to verbatim turns: the first thing you asked, then the most recent exchanges.
+
+When something doesn't fit, PCST says how many lower-priority items were left out, so you can raise `-b`.
+
+## Files, screenshots and PDFs
+
+A chat web page can't receive files from PCST, so media travels as its extracted text: what a screenshot says,
+what was said in a voice note, the text of a PDF. To attach the originals yourself:
+
+```bash
+pcst handoff pricing --to claude --media-dir ./pricing-files
+copied 3 media files to ./pricing-files (attach them to the new chat if you like)
+```
+
+An image whose text contained a secret is never exported or sent as an original.
+
+## When a handoff is refused
+
+If the chat contained a rule like *"this data must not go to hosted AI providers"*, the session carries a
+restriction, and a handoff to `claude`, `chatgpt` or `gemini` is refused:
+
+```text
+Handoff refused: restriction no_hosted_providers: PHI
+This session is restricted to local models. Use --to local.
+```
+
+That's deliberate. Remove the restriction in `pcst ui` if it was extracted by mistake.
+
+## Sending through the API
+
+`pcst handoff` is for chat apps. For API use, `pcst render` builds the exact request body for the Anthropic or
+OpenAI APIs or an OpenAI-compatible local server, with images and documents as native content blocks where the
+target reads them, and `pcst send` calls the model (needs a key). `--fold-back` adds the reply to the session.
+
+```bash
+pcst render pricing -t anthropic --format request -o request.json
+pcst send pricing -t openai -m "Write the pricing table" --fold-back
+```

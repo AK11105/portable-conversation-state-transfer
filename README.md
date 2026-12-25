@@ -4,9 +4,12 @@ Move a piece of work from ChatGPT to Claude, from Claude to Gemini, or to a loca
 know what the last one knew: the goal, the rules you set, what you already decided (and ruled out), what's blocked
 and on whom, what's done. No pile of markdown "memory" files, no pasting a 40-message transcript.
 
-PCST reads your chat (an official export, a copied chat page, or the live conversation through MCP), keeps its
-**working state** as typed, versioned items with a note of where each one came from, and writes a short handoff
-for whichever model picks the work up next. Hard rules are never dropped to save space, secrets are scrubbed,
+Asking the model you're leaving to summarize its own chat is the fragile part: it drops exact limits and
+ruled-out options, can't see what it already truncated, restates changed decisions in their old form, invents,
+and repeats your secrets, with nothing to check it against. PCST works from the chat app's **export**, the record
+of what was actually said, and keeps the task's **working state** as typed, versioned items, each linked to the
+messages it came from. Anything a model reports about its own chat is checked against that record. Then it writes
+a short handoff for whichever model picks the work up next. Hard rules are never dropped to save space, secrets are scrubbed,
 and a chat marked "local only" can't be handed to a hosted model.
 
 ## Five minutes
@@ -41,32 +44,31 @@ pcst state pricing                                           # what PCST thinks 
 
 Capturing the same conversation again updates its session instead of making a new one.
 
-## Let the model save and resume for you (MCP)
-
-With the MCP server, the model you're already talking to writes the state itself, so extraction quality is the
-model's, and no API key is needed.
+## Save and resume from your editor (MCP)
 
 ```bash
 pcst connect claude-desktop --write    # or: claude-code, cursor, vscode, windsurf (without --write it only prints)
 ```
 
 Restart the app, then say *"save this task to pcst as pricing"*. Later, in any connected app: *"resume pricing
-from pcst"*. Exact snippets for each app are in [docs/MCP.md](docs/MCP.md).
+from pcst"*. What the model saves this way is its own account, so PCST marks it as a self-report; capture the
+app's export into the same session and every item is checked against the record (found, not found, or
+contradicted), and what the model left out is added. Snippets for each app: [docs/MCP.md](docs/MCP.md).
 
 ## Getting good extraction
 
-| how the state gets written | quality | needs |
+| source of the state | quality | needs |
 |---|---|---|
-| The host model, through MCP (`pcst_save_state`) | as good as the model you're chatting with | nothing extra |
-| LLM extractor on capture | good | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Ollama running |
-| Rule extractor | fine on chats that state things plainly, misses a lot on others | nothing |
+| Chat export, read by the LLM extractor | good, and checkable: every item links to its messages | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Ollama running |
+| Chat export, read by the rule extractor | fine on chats that state things plainly, misses a lot on others | nothing |
+| The host model's own account, through MCP | convenient, as good as that model's memory of its chat | nothing; checked when you capture the export |
 
-`pcst init` picks the best one you have, and capture falls back to rules if a model call fails. Whatever it
+`pcst init` picks the best extractor you have, and capture falls back to rules if a model call fails. Whatever it
 gets wrong, fix in `pcst ui` or with `pcst edit`: your edits are marked as confirmed and win over extraction.
 
 ## What a handoff looks like
 
-This one came from state saved through MCP (`pcst handoff billing-retries --to chatgpt --fill off`):
+A handoff from clean state (`pcst handoff billing-retries --to chatgpt --fill off`):
 
 ```
 I'm continuing a task from another AI session. Below is its state, extracted with PCST. Treat it as
@@ -95,7 +97,7 @@ First reply with two lines: where the task stands, and what you'd do next. Then 
 
 With the default `--fill on`, the most relevant recent turns follow the state, verbatim and with secrets
 scrubbed, up to the token budget. The rule extractor's version of the same chat (`pcst demo`) is wordier and
-noisier, which is why MCP or a model is the better way to capture.
+noisier, which is why an LLM reading the export is the better way to capture.
 
 Each target gets its own format: XML for Claude, markdown for ChatGPT and Gemini, compact text for small local
 models. Files and screenshots from the chat travel as their extracted text; `--media-dir` exports the originals
@@ -119,11 +121,11 @@ Long sessions, 512-token budget, scenarios the extractor never saw during develo
 | extractive summary | 0.49 | 50% | yes |
 | PCST, rule extractor | 0.51 | 78% | no |
 | PCST, rule extractor + recent turns | **0.77** | 89% | no |
-| PCST, correct state (what MCP or a good LLM extractor aims for) | **1.00** | 100% | no |
+| PCST, correct state (the ceiling a good extractor aims for) | **1.00** | 100% | no |
 
 With correct state, a handoff keeps every hard rule in about 400 tokens where a transcript needs four times
-that and still leaks secrets. The rule extractor is the weak link, which is why MCP and LLM extraction are the
-recommended paths. Method and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
+that and still leaks secrets. The rule extractor is the weak link, which is why LLM extraction from the export is the
+recommended path. Method and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Commands
 
@@ -132,6 +134,7 @@ recommended paths. Method and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 | `pcst init` | detect keys and Ollama, write `~/.pcst/config.json` |
 | `pcst capture FILE\|DIR\|-` | save a chat (`--list`, `--pick`, `--all`, `--session`, `--replace`) |
 | `pcst list` / `pcst state S` / `pcst search WORDS` | see what's saved |
+| `pcst check S` | check what a model saved over MCP against the session's chat record |
 | `pcst edit S add\|set\|confirm\|rm ...` | fix the state by hand |
 | `pcst handoff S --to claude\|chatgpt\|gemini\|local\|generic` | `--copy`, `--out`, `-b TOKENS`, `--fill off`, `--media-dir` |
 | `pcst ui` | local web page on http://localhost:8765 |
@@ -154,7 +157,9 @@ per-launch token, so other sites in your browser can't read it.
 
 ## Honest limits
 
-- Rule extraction misses things on chats that don't state rules and decisions plainly. Use MCP or a model.
+- Rule extraction misses things on chats that don't state rules and decisions plainly. Use an LLM extractor.
+- Checking a model's self-report against the export matches words and negation, so a paraphrase can show as
+  "not found". It labels items for you; it never deletes them.
 - The LLM extractor, vision and speech paths are tested against mocks; they haven't been benchmarked against real
   models yet, and neither has the behavioral benchmark (`pcst bench-behavior`) that checks what the next model does.
 - The importers follow the documented shapes of the ChatGPT, Claude.ai and Google Takeout exports. Export formats
@@ -169,5 +174,6 @@ python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
 pytest -q && pcst bench && pcst bench-multimodal
 ```
 
-Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) (how the specs map to code), [EVALUATION](docs/EVALUATION.md),
+Docs site: https://ak11105.github.io/portable-conversation-state-transfer/ (once GitHub Pages is turned on).
+In the repo: [WHY](docs/why.md), [ARCHITECTURE](docs/ARCHITECTURE.md) (how the specs map to code), [EVALUATION](docs/EVALUATION.md),
 [MULTIMODAL](docs/MULTIMODAL.md), [MCP](docs/MCP.md).

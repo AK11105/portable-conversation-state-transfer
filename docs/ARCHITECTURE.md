@@ -1,5 +1,10 @@
 # Architecture: how the spec maps to this prototype
 
+!!! note "Why the pipeline starts from exports"
+    PCST does not ask a model to report on its own conversation; it reads the chat app's export, the record of
+    what was said, and treats any model's self-report as a claim to check against it. The reasoning is in
+    [Why not just ask the model?](why.md).
+
 The three specs describe an enterprise platform (Postgres, Neo4j, Qdrant, Redis, S3, Kubernetes, SSO). This
 prototype builds the part that the thesis depends on, for a single user, and leaves the infrastructure for when
 the numbers justify it. Every layer of the RFC's model exists here in its simplest working form.

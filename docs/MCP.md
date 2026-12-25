@@ -2,7 +2,19 @@
 
 `pcst mcp` runs a Model Context Protocol server on stdio. The app you chat in starts it for you; you never run
 it by hand. Once it's connected, the model you're talking to can save the task's state, load it in another app
-and keep it current, and it does the extraction itself, so no API key is needed for PCST.
+and keep it current, with no API key needed for PCST.
+
+!!! warning "What the model saves is its own account"
+    When a model saves state through MCP, it is describing its own conversation from its own context, with all
+    the weaknesses described in [Why not just ask the model?](why.md). PCST marks every such item as a
+    self-report. To check it, download the app's chat export and capture it into the same session:
+
+    ```bash
+    pcst capture claude-export.zip --pick "billing" --session billing-retries
+    ```
+
+    Each saved item is then labelled *found*, *not found* or *contradicted* by the record, and what the model
+    left out is added from the record. MCP is the convenient path; the export is the record.
 
 ## Connect
 
@@ -77,6 +89,9 @@ and paste into ChatGPT on the web.
 | `pcst_search` | find items and turns across sessions |
 
 ## Notes
+
+- In `pcst ui`, self-reported items carry a badge: *model's report* until checked, then *checked*, *not in chat
+  record* or *contradicted by chat*. Handoffs label the last two so the next model doesn't treat them as settled.
 
 - Everything stays on your machine in `~/.pcst`. The server makes no network calls of its own.
 - Secrets in what the model saves are scrubbed before storage, and sessions marked local-only refuse handoffs to
