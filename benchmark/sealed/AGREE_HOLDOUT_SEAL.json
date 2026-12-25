@@ -1,0 +1,7 @@
+{
+ "pack": "crosshand/packs/agree-holdout-v1.yaml",
+ "pack_sha256": "3c90d042b46b2fb110a6945e8a2e02ee60f1e60869d1cc001aaa2a272918ce7b",
+ "written": "2026-12-25T12:08:33Z",
+ "protocol": "docs/benchmark/PROTOCOL-agreement.md v1",
+ "note": "Committed with the agreement protocol, scoring code and dev pack, before PCST had agreement tracking. Not for tuning; only per-status totals are read. Same author as PCST."
+}
