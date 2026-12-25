@@ -440,9 +440,29 @@ def cmd_handoff(a: argparse.Namespace) -> int:
             print(text)
     elif not a.out:
         print(text)
-    if res["dropped"]:
+    if a.report:
+        print(_transfer_report(res), file=sys.stderr)
+    elif res["dropped"]:
         print(f"note: {len(res['dropped'])} lower-priority items left out at this budget (raise with -b)", file=sys.stderr)
     return 0
+
+
+def _transfer_report(res: dict) -> str:
+    r = res["report"]
+    budget = "no limit" if not r.get("budget") else f"budget {r['budget']}"
+    lines = [f"Transfer report ({res['target']}, {budget}): {r['included']} items, ~{r['tokens']} tokens"
+             + (", over budget to keep protected items" if r.get("over_budget") else "")]
+    kept = r["protected_total"] - len(r["protected_dropped"])
+    lines.append(f"  protected items kept: {kept} of {r['protected_total']}")
+    if r["dropped"]:
+        lines.append(f"  left out to fit: {', '.join(r['dropped'])}")
+    if r["withheld_by_policy"]:
+        lines.append(f"  withheld by policy: {', '.join(r['withheld_by_policy'])}")
+    for m in r["media"]:
+        how = {"derived_text": "as extracted text", "native": "as the original file", "reference": "as a reference only"}.get(m["delivered"], m["delivered"])
+        via = f" ({m['method']})" if m.get("method") else ""
+        lines.append(f"  {m['artifact']} {m.get('modality') or 'file'}: {how}{via}")
+    return "\n".join(lines)
 
 
 def cmd_edit(a: argparse.Namespace) -> int:
@@ -592,6 +612,7 @@ def build_parser() -> argparse.ArgumentParser:
                     choices=["SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_ESCALATION"])
     sp.add_argument("--copy", "-c", action="store_true", help="copy to the clipboard")
     sp.add_argument("--out", "-o", help="also write to a file")
+    sp.add_argument("--report", action="store_true", help="print the transfer report: what was kept, cut or withheld")
     sp.add_argument("--media-dir", help="copy the session's images/files here so you can attach them")
     sp.set_defaults(fn=cmd_handoff)
 

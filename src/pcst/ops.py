@@ -163,6 +163,12 @@ def check_self_report(doc: PCSDocument, events: list[Event]) -> dict[str, int]:
             words = _terms(chunk)
             if words:
                 index.append((ev.event_id, chunk, words))
+    for a in doc.state.artifacts:  # what was read out of files and images in the chat is part of the record too
+        sents = sentences(getattr(a, "derived_text", None) or "")
+        for chunk in sents + [f"{x} {y}" for x, y in zip(sents, sents[1:])]:
+            words = _terms(chunk)
+            if words:
+                index.append((a.id, chunk, words))
     counts = {"checked": 0, "found": 0, "not_found": 0, "contradicted": 0}
     if not index:
         return counts
@@ -176,7 +182,19 @@ def check_self_report(doc: PCSDocument, events: list[Event]) -> dict[str, int]:
         counts["checked"] += 1
         best = max(index, key=lambda r: len(terms & r[2]) / len(terms))
         cover = len(terms & best[2]) / len(terms)
-        if cover >= 0.6 and not same_polarity(e.text, best[1]):
+        nums = _numbers(e.text)
+        words = {t for t in terms if t not in nums}
+        if nums and words:  # match on the words, then compare the numbers
+            best = max(index, key=lambda r: len(words & r[2]) / len(words))
+            cover = len(terms & best[2]) / len(terms)
+        rec_nums = _numbers(best[1])
+        word_cover = len(words & best[2]) / len(words) if words else cover
+        wrong_number = bool(nums) and word_cover >= 0.6 and not nums <= rec_nums and bool(rec_nums)
+        if wrong_number:  # "500 requests per minute" against a record that says 100
+            method, conf, refs, key = CONTRADICTED, min(p.confidence, 0.3), [best[0]], "contradicted"
+        elif cover >= 0.6 and nums and not nums <= rec_nums:
+            method, conf, refs, key = NOT_FOUND, min(p.confidence, 0.4), [], "not_found"
+        elif cover >= 0.6 and e.kind in ("constraint", "decision") and not same_polarity(e.text, _closest_sentence(best[1], terms)):  # type: ignore[attr-defined]
             method, conf, refs, key = CONTRADICTED, min(p.confidence, 0.3), [best[0]], "contradicted"
         elif cover >= 0.6:
             method, conf, refs, key = FOUND, max(p.confidence, 0.85), [best[0]], "found"
@@ -194,8 +212,22 @@ _STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "
          "not", "never", "no", "don't", "do", "cannot", "can't", "without", "any", "all"}
 
 
+def _closest_sentence(chunk: str, terms: set[str]) -> str:
+    """The one sentence of a matched chunk that carries the item, so a neighbouring "not sure" doesn't flip it."""
+    from .extract.rules import sentences
+
+    parts = sentences(chunk) or [chunk]
+    return max(parts, key=lambda x: len(terms & _terms(x)))
+
+
+def _numbers(text: str) -> set[str]:
+    import re
+
+    return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+
+
 def _stem(w: str) -> str:
-    for suf in ("ing", "ed", "es", "s"):
+    for suf in ("ing", "ed", "es", "s", "e"):  # include / included / includes -> includ
         if len(w) > len(suf) + 2 and w.endswith(suf):
             return w[: -len(suf)]
     return w
@@ -295,7 +327,8 @@ def state_markdown(doc: PCSDocument, include_superseded: bool = False) -> str:
             if getattr(e, "strength", None) == "soft":
                 flags.append("soft: a preference")
             if getattr(e, "blocking", False):
-                flags.append("blocking" + (f", waiting on {e.owner}" if getattr(e, "owner", None) else ""))
+                owner = getattr(e, "owner", None)
+                flags.append("blocking" + (f", waiting on {owner}" if owner and owner not in ("user", "assistant") else ""))
             if e.provenance.validated:
                 flags.append("confirmed")
             if e.provenance.via_artifact:
@@ -519,5 +552,8 @@ def handoff(store: Store, sid: str, target: str = "claude", budget: Optional[int
     text, plan, attach = build_handoff(doc, target, budget, store.events(sid) if fill else None, fill, intent)
     report = plan.degradation_report()
     store.record_transfer(sid, doc.session.version, f"paste:{target}", intent, "DELIVERED", {**report, "tokens": plan.tokens})
-    return {"session": sid, "target": target, "text": text, "tokens": plan.tokens, "dropped": report["dropped"],
+    protected = [e.id for e in doc.entities() if e.is_current and e.continuity_class == ContinuityClass.PROTECTED]
+    report["protected_total"] = len(protected)
+    report["protected_dropped"] = [i for i in protected if i in report["dropped"] or i in report["withheld_by_policy"]]
+    return {"session": sid, "target": target, "text": text, "tokens": plan.tokens, "dropped": report["dropped"], "report": report,
             "media": report["media"], "attach": [{"name": a.name, "sha256": a.checksum} for a in attach]}

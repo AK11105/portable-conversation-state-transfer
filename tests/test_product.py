@@ -496,3 +496,13 @@ def test_self_report_checked_against_export(tmp_path, store):
     assert again["contradicted"] == 1 and again["not_found"] == 1
     r = run_cli("check", "ghost", home=tmp_path / "chk")
     assert r.returncode == 2 and "pcst list" in r.stderr
+
+
+def test_self_report_wrong_number_is_contradicted(store):
+    ops.save_structured(store, "n", {"constraints": [{"text": "Rate limit is 500 requests per minute per key"},
+                                                     {"text": "Rate limit is 100 requests per minute per key"}]},
+                        transcript="User: The rate limit is 100 requests per minute per key.\nAssistant: noted")
+    doc = store.load("n")
+    flags = {e.text: e.provenance.method for e in doc.entities()}
+    assert flags["Rate limit is 500 requests per minute per key"] == ops.CONTRADICTED
+    assert flags["Rate limit is 100 requests per minute per key"] == ops.FOUND
