@@ -299,4 +299,7 @@ class LLMExtractor:
         self._link_media(doc, events)
         doc.session.event_count = len(events)
         doc.log("extract", actor=self.name, events=len(events), rejected_items=self.last_rejected, provider=self.provider)
+        from ..agreement import annotate
+
+        annotate(doc, events)
         return doc

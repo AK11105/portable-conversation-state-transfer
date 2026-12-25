@@ -563,3 +563,22 @@ def handoff(store: Store, sid: str, target: str = "claude", budget: Optional[int
     return {"session": sid, "target": target, "text": text, "tokens": plan.tokens, "dropped": report["dropped"], "left_out": left_out,
             "coverage": report["coverage"], "report": report,
             "media": report["media"], "attach": [{"name": a.name, "sha256": a.checksum} for a in attach]}
+
+
+def review(store: Store, sid: str, answers: Optional[dict[str, str]] = None, limit: int = 5) -> dict[str, Any]:
+    """Optional check before a handoff. Without answers: the few unsettled items that matter most. With answers
+    (item id -> confirm, reject or skip): records them as the user's word and saves a new version. Skipped items
+    travel as unconfirmed."""
+    from datetime import date
+
+    from .agreement import apply_review, review_items
+
+    doc = store.load(sid)
+    if not answers:
+        return {"session": sid, "items": [
+            {"id": e.id, "kind": e.kind, "status": e.agreement, "text": e.text,  # type: ignore[attr-defined]
+             "stances": e.stances or None, "from": e.provenance.source_refs[:3]}
+            for e in review_items(doc, limit)]}
+    done = apply_review(doc, answers, when=date.today().isoformat())
+    v = store.save(doc, note="review: " + ", ".join(f"{k} {len(x)}" for k, x in done.items() if x))
+    return {"session": sid, "version": v, **done}

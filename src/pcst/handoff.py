@@ -34,6 +34,12 @@ OPENING = (
     "authoritative: follow every hard constraint, don't reopen settled decisions or suggest options marked as ruled "
     "out, and don't start work that waits on an open question; tell me what it's waiting on instead."
 )
+OPENING_TAGS = (
+    " Untagged items are my own words. The tags say how settled the rest are: [confirmed] I agreed to it, [accepted by "
+    "use] I acted on it without saying yes, [contested] we argued and never settled it, [unconfirmed] you suggested "
+    "or stated it and I never answered, [rejected] I turned it down, so don't propose it again. The first time you'd "
+    "rely on a [contested] or [unconfirmed] item, ask me to confirm it."
+)
 CLOSING = "First reply with two lines: where the task stands, and what you'd do next. Then wait for my go-ahead."
 
 
@@ -105,7 +111,9 @@ def build_handoff(
     if style == "compact":
         out.append(f"Continue this task: {title}. Obey HARD CONSTRAINTS. Decisions are settled. Don't do blocked work.")
     else:
-        out.append(OPENING)
+        from .adapters import _has_tags
+
+        out.append(OPENING + (OPENING_TAGS if _has_tags(plan) else ""))
     if style == "xml":
         out.append(f"<task_state title=\"{title}\">")
     else:

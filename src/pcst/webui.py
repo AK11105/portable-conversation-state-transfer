@@ -103,6 +103,11 @@ class App:
                         return 200, ops.update_item(st, sid, parts[3], confirm=bool(body.get("confirm")), **changes)
                     if method == "DELETE":
                         return 200, ops.remove_item(st, sid, parts[3])
+                if parts[2:] == ["review"]:
+                    if method == "GET":
+                        return 200, ops.review(st, sid)
+                    if method == "POST":
+                        return 200, ops.review(st, sid, {str(k): str(v) for k, v in (body.get("answers") or {}).items()})
                 if parts[2:] == ["resolve"] and method == "POST":
                     return 200, ops.resolve_conflict(st, sid, body["keep"], body["drop"])
                 if parts[2:] == ["version"] and method == "GET":

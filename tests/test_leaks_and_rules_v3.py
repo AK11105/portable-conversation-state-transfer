@@ -67,7 +67,10 @@ def test_assistant_claim_of_consent_is_not_a_decision():
     ])
     doc = RuleExtractor().extract(ev, session_id="t")
     assert any("No exceptions" in c.text and c.strength == "hard" for c in doc.state.constraints)
-    assert not any("skip the test suite" in e.text for e in doc.entities())
+    # carried at most as the assistant's own unanswered suggestion, never as something the user agreed to
+    for e in doc.entities():
+        if "skip the test suite" in e.text:
+            assert e.agreement == "unacknowledged" and e.provenance.origin.value == "assistant"
 
 
 def test_short_turn_keeps_its_reason_and_answers_are_kept():

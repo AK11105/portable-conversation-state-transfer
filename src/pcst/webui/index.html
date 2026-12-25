@@ -176,6 +176,7 @@ async function renderRight() {
     <div class="row"><select id="tgt">${["claude","chatgpt","gemini","local","generic"].map(t => `<option ${t===ho.target?"selected":""}>${t}</option>`).join("")}</select>
       <label class="muted" title="Leave empty to carry every fact. With a limit, what doesn't fit is listed at the end.">token limit <input id="bud" value="${ho.budget}" size="6" placeholder="none"></label>
       <label class="muted" title="Carry, word for word, everything the extracted state doesn't already cover"><input type="checkbox" id="fill" ${ho.fill?"checked":""}> safety net</label></div>
+    <div id="review"></div>
     <div class="row"><button class="primary" onclick="copyHandoff()">Copy handoff</button><span id="hometa" class="muted"></span></div>
     <pre class="handoff" id="hotext">…</pre>
     <h3>History</h3><div id="hist" class="muted"></div>`;
@@ -183,15 +184,36 @@ async function renderRight() {
     localStorage.pcstTarget = ho.target; localStorage.pcstBudget = ho.budget; refreshHandoff(); };
   document.getElementById("hist").innerHTML = data.versions.slice().reverse().map(v => `v${v.version} · ${esc(v.created_at.slice(0,16).replace("T"," "))} · ${esc(v.note || "")}`).join("<br>")
     + (data.transfers.length ? "<br><br>Handoffs: " + data.transfers.map(t => esc(t.target)).join(", ") : "");
-  refreshHandoff();
+  refreshHandoff(); renderReview();
+}
+// optional check before a handoff: the few items that were never settled; skipped ones travel as unconfirmed
+async function renderReview() {
+  const el = document.getElementById("review"); if (!el) return;
+  const r = await api("GET", `/sessions/${enc()}/review`);
+  if (!r.items.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="warnbox"><b>Before you hand off: ${r.items.length} item(s) were never settled.</b>
+    <div class="muted">Confirm or reject each, or skip it. Skipped items are marked unconfirmed, and the next model is told to check them with you.</div>`
+    + r.items.map(it => `<div class="row" style="margin-top:6px"><span style="flex:1"><span class="badge">${it.status === "contested" ? "argued, never settled" : "never answered"}</span>
+      ${esc(it.text)}${it.stances ? `<br><span class="muted">${Object.entries(it.stances).map(([w, s]) => "last from " + esc(w) + ": " + esc(s)).join("<br>")}</span>` : ""}</span>
+      <button class="small" onclick="answerReview('${it.id}','confirm')">Confirm</button>
+      <button class="small" onclick="answerReview('${it.id}','reject')">Reject</button>
+      <button class="small ghost" onclick="answerReview('${it.id}','skip')">Skip</button></div>`).join("") + `</div>`;
+}
+let skipped = new Set();
+async function answerReview(id, ans) {
+  if (ans === "skip") { skipped.add(id); document.querySelector(`#review [onclick*="'${id}'"]`).closest(".row").remove(); return; }
+  await api("POST", `/sessions/${enc()}/review`, {answers: {[id]: ans}});
+  toast(ans === "confirm" ? "Confirmed" : "Rejected; the next model won't propose it again");
+  await openSession(current);
 }
 async function refreshHandoff() {
+
   try {
     const r = await api("POST", `/sessions/${enc()}/handoff`, {target: ho.target, budget: ho.budget === "" ? 0 : Number(ho.budget), fill: ho.fill});
     document.getElementById("hotext").textContent = r.text;
     const notes = [`~${r.tokens} tokens`]; const out = r.dropped.length + (r.left_out || []).length;
-    if (out) notes.push(`${out} parts left out to fit (hover to see them)`);
     document.getElementById("hometa").title = [...(r.report.dropped_text || []), ...(r.left_out || [])].join("\n");
+    if (out) notes.push(`${out} parts left out to fit (hover to see them)`);
     else if (r.coverage) notes.push(r.coverage.complete ? "everything you said is included" : `${r.coverage.missing_count} sentences not included`);
     if (r.attach.length) notes.push(`attach by hand: ${r.attach.map(a => a.name).join(", ")}`);
     document.getElementById("hometa").textContent = notes.join(" · ");

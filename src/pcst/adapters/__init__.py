@@ -16,6 +16,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
+from ..agreement import NOTE_FOR_TARGET
 from ..compile import SECTION_TITLES, TransferPlan
 from ..events import estimate_tokens, render_transcript
 from ..providers import DEFAULT_MODELS
@@ -27,6 +28,29 @@ PREAMBLE = (
     "re-propose options listed as ruled out. Do not start work that depends on an open blocking question; say what "
     "it is waiting on instead. Artifacts are references; their content is not included unless shown."
 )
+
+
+def _dropped_text(plan: TransferPlan) -> str:
+    """Ids of what didn't fit; unanswered assistant items only by count, since there can be many."""
+    unconf = set(plan.dropped_unconfirmed)
+    rest = [i for i in plan.dropped if i not in unconf]
+    parts = ", ".join(rest)
+    if unconf:
+        n = len(unconf)
+        parts += (" and " if parts else "") + f"{n} unanswered assistant item{'s' if n != 1 else ''}"
+    return parts
+
+
+def _has_tags(plan: TransferPlan) -> bool:
+
+    items = [pi.entity for v in plan.sections.values() for pi in v]
+    tagged = any(getattr(e, "agreement", None) not in (None, "stated") for e in items)
+    return tagged or bool(plan.residue is not None and any(x.role == "assistant" for x in plan.residue.excerpts))
+
+
+def _preamble(plan: TransferPlan) -> str:
+    """The agreement note goes in only when the handover carries agreement tags."""
+    return PREAMBLE + (" " + NOTE_FOR_TARGET if _has_tags(plan) else "")
 
 
 @dataclass
@@ -88,12 +112,17 @@ def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
         out.append(f"{heading} Transfer restrictions")
         out.extend(f"- {r}" for r in plan.restrictions)
     for kind, items in plan.sections.items():
+        if kind == "unconfirmed":
+            continue
         out.append(f"{heading} {SECTION_TITLES[kind]}")
         out.extend(pi.text for pi in items)
     media_lines = _media_derived_lines(plan)
     if media_lines:
         out.append(f"{heading} Media contents (originals, or text read from them)")
         out.extend(media_lines)
+    if plan.sections.get("unconfirmed"):  # after what the user shared, as in the plan
+        out.append(f"{heading} {SECTION_TITLES['unconfirmed']}")
+        out.extend(pi.text for pi in plan.sections["unconfirmed"])
     if plan.conflicts:
         out.append(f"{heading} Unresolved conflicts (ask the user)")
         out.extend(f"- {c}" for c in plan.conflicts)
@@ -101,7 +130,7 @@ def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
     if deg["dropped"] or deg["truncated"] or deg["withheld_by_policy"]:
         out.append(f"{heading} Not included")
         if deg["dropped"]:
-            out.append(f"- dropped for budget: {', '.join(deg['dropped'])}")
+            out.append(f"- dropped for budget: {_dropped_text(plan)}")
         if deg["truncated"]:
             out.append(f"- shortened: {', '.join(deg['truncated'])}")
         if deg["withheld_by_policy"]:
@@ -124,20 +153,29 @@ def _sections_xml(plan: TransferPlan) -> str:
         "artifact": "artifacts",
         "capability": "capabilities",
         "preference": "preferences",
+        "contested": "contested_items",
+        "unconfirmed": "unconfirmed_items",
+        "rejected": "rejected_by_user",
     }
     out = ["<continuity_state>"]
     if plan.restrictions:
         out.append("<transfer_restrictions>\n" + "\n".join(f"- {r}" for r in plan.restrictions) + "\n</transfer_restrictions>")
     for kind, items in plan.sections.items():
-        out.append(f"<{tag[kind]}>\n" + "\n".join(pi.text for pi in items) + f"\n</{tag[kind]}>")
+        if kind != "unconfirmed":
+            out.append(f"<{tag[kind]}>\n" + "\n".join(pi.text for pi in items) + f"\n</{tag[kind]}>")
     media_lines = _media_derived_lines(plan)
     if media_lines:
         out.append("<media>\n" + "\n".join(media_lines) + "\n</media>")
+    if plan.sections.get("unconfirmed"):
+        items = plan.sections["unconfirmed"]
+        out.append("<unconfirmed_items>\n" + "\n".join(pi.text for pi in items) + "\n</unconfirmed_items>")
     if plan.conflicts:
         out.append("<unresolved_conflicts>\n" + "\n".join(f"- {c}" for c in plan.conflicts) + "\n</unresolved_conflicts>")
     deg = plan.degradation_report()
     if deg["dropped"] or deg["truncated"] or deg["withheld_by_policy"]:
-        out.append(f"<not_included>{json.dumps({k: deg[k] for k in ('dropped', 'truncated', 'withheld_by_policy')})}</not_included>")
+        shown = {k: deg[k] for k in ("dropped", "truncated", "withheld_by_policy")}
+        shown["dropped"] = _dropped_text(plan)
+        out.append(f"<not_included>{json.dumps(shown)}</not_included>")
     if plan.tail:
         out.append("<conversation_excerpts>\n" + render_transcript(plan.tail) + "\n</conversation_excerpts>")
     if plan.residue is not None and (plan.residue.excerpts or plan.residue.dropped):
@@ -192,7 +230,7 @@ def _openai_part(m: dict[str, Any]) -> Optional[dict[str, Any]]:
 def render_anthropic(
     plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["anthropic"], media_store: Any = None
 ) -> ProviderPayload:
-    system = PREAMBLE + "\n\n" + _sections_xml(plan)
+    system = _preamble(plan) + "\n\n" + _sections_xml(plan)
     native = _native(plan, media_store)
     content: list[dict[str, Any]] = []
     for m in native:
@@ -227,7 +265,7 @@ def _openai_messages(content: str, sys_role: str, plan_native: list[dict[str, An
 
 
 def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["openai"], media_store: Any = None) -> ProviderPayload:
-    content = PREAMBLE + "\n\n# Continuity state\n" + _sections_markdown(plan)
+    content = _preamble(plan) + "\n\n# Continuity state\n" + _sections_markdown(plan)
     native = _native(plan, media_store)
     req = {"model": model, "messages": _openai_messages(content, "developer", native, user_message)}
     tokens = estimate_tokens(content) + sum(m["tokens"] for m in native)
@@ -240,7 +278,9 @@ def render_local(
     short_preamble = (
         "Continue this task. Rules: obey HARD CONSTRAINTS; decisions are settled; do not reopen ruled-out options; "
         "do not do work blocked by an open question."
-    )
+    ) + (" Untagged items are the user's words. [unconfirmed] and [contested]: ask the user before relying on them. "
+         "[rejected]: never propose again." if _has_tags(plan) else "")
+
     content = short_preamble + "\n\n" + _sections_markdown(plan, heading="###")
     native = _native(plan, media_store)  # only if the local model was declared image-capable (e.g. a VLM)
     req = {"model": model, "messages": _openai_messages(content, "system", native, user_message), "stream": False}

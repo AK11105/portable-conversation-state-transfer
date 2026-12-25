@@ -27,16 +27,19 @@ INTENTS = ("SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_
 
 # section order and per-kind priority by transfer intent (RFC 12.4 / 17.4)
 INTENT_ORDER: dict[str, list[str]] = {
-    "SESSION_RESUME": ["goal", "constraint", "progress", "question", "decision", "dependency", "artifact", "capability", "preference"],
-    "PROVIDER_MIGRATION": ["goal", "constraint", "decision", "capability", "progress", "question", "dependency", "artifact", "preference"],
-    "AGENT_HANDOFF": ["goal", "constraint", "progress", "dependency", "question", "decision", "artifact", "capability", "preference"],
-    "COMPLIANCE_ESCALATION": ["constraint", "goal", "decision", "progress", "question", "dependency", "capability", "artifact", "preference"],
+    "SESSION_RESUME": ["goal", "constraint", "progress", "question", "decision", "contested", "rejected", "dependency", "artifact", "capability", "preference", "unconfirmed"],
+    "PROVIDER_MIGRATION": ["goal", "constraint", "decision", "contested", "rejected", "capability", "progress", "question", "dependency", "artifact", "preference", "unconfirmed"],
+    "AGENT_HANDOFF": ["goal", "constraint", "progress", "dependency", "question", "decision", "contested", "rejected", "artifact", "capability", "preference", "unconfirmed"],
+    "COMPLIANCE_ESCALATION": ["constraint", "goal", "decision", "contested", "rejected", "progress", "question", "dependency", "capability", "artifact", "preference", "unconfirmed"],
 }
 
 SECTION_TITLES = {
     "goal": "Goals",
     "constraint": "Hard constraints (must be followed)",
     "decision": "Settled decisions (do not reopen unless the user does)",
+    "contested": "Contested: argued and never settled (ask the user before relying on these)",
+    "unconfirmed": "Unconfirmed: suggested or stated by the assistant, never answered (check before relying on these)",
+    "rejected": "Rejected by the user (do not propose these again)",
     "progress": "Progress",
     "question": "Open questions and blockers",
     "dependency": "Dependencies",
@@ -95,6 +98,7 @@ class TransferPlan:
     media: list[MediaDelivery] = field(default_factory=list)
     residue: Any = None  # pcst.coverage.Residue when the safety net ran
     dropped_text: list[str] = field(default_factory=list)  # what each dropped item said, for the report
+    dropped_unconfirmed: list[str] = field(default_factory=list)  # dropped items the user never answered
 
     def degradation_report(self) -> dict:
         return {
@@ -115,9 +119,24 @@ def _status(e: Entity) -> str:
     return str(getattr(e, "status", "") or "")
 
 
+def section_of(e: Entity) -> str:
+    """Decisions the user never agreed to get their own sections, so nothing unconfirmed sits under 'settled'."""
+    a = getattr(e, "agreement", None)
+    if e.kind == "decision" and a in ("contested", "unacknowledged", "rejected"):  # type: ignore[attr-defined]
+        return {"contested": "contested", "unacknowledged": "unconfirmed", "rejected": "rejected"}[a]
+    return e.kind  # type: ignore[attr-defined]
+
+
 def entity_line(e: Entity, max_chars: Optional[int] = None, with_meta: bool = True) -> tuple[str, bool]:
+    from .agreement import tag
+
     kind = e.kind  # type: ignore[attr-defined]
     text = e.text.strip().replace("\n", " ")
+    if getattr(e, "agreement", None) == "contested" and getattr(e, "stances", None):
+        text += " (last stances: " + "; ".join(f"{k}: {v[:120]}" for k, v in e.stances.items()) + ")"
+    t = tag(e)
+    if t:
+        text = f"{t} {text}"
     extra = []
     if kind == "constraint":
         extra.append(getattr(e, "strength", ""))
@@ -154,7 +173,12 @@ def _priority(e: Entity, intent: str, order_idx: dict[str, int], recency: dict[s
         boost = -2
     if intent == "AGENT_HANDOFF" and kind in ("progress", "dependency"):
         boost = -1
-    return (order_idx.get(kind, 99) + boost, -e.provenance.confidence, -recency.get(e.id, 0))
+    # under a budget, what the assistant suggested or said and the user never answered goes after everything the
+    # user said or agreed to (it is still listed, by count, among what didn't fit)
+    sec = section_of(e)
+    rank = len(order_idx) + 1 if sec == "unconfirmed" else order_idx.get(sec, 99)
+    return (rank + boost, -e.provenance.confidence, -recency.get(e.id, 0))
+
 
 
 def build_plan(
@@ -235,19 +259,27 @@ def build_plan(
     # with +fill, opportunistic items (asides, soft notes, unanswered questions) may not eat the last quarter of the
     # budget: verbatim turns there usually carry more than they do
     opp_cap = None if budget is None or not fill_events else int(budget * 0.75)
-    for tier, max_chars in ((high, None), (opp, 220)):
-        for e in tier:
-            line, _ = entity_line(e, max_chars=max_chars, with_meta=with_meta)
-            t = estimate_tokens(line)
-            cap = budget if tier is high or opp_cap is None else opp_cap
-            if budget is None or used + t <= cap:
-                used += add(e, max_chars)
-            elif budget is not None and used + 40 <= budget and tier is high:
-                # compress: truncate the text to fit what is left
-                room = max(60, (budget - used) * 4 - 60)
-                used += add(e, max_chars=int(room))
-            else:
-                plan.dropped.append(e.id)
+    # what the assistant said that nobody answered is packed last, after media the user shared
+    unconf = [e for e in opp if section_of(e) == "unconfirmed"]
+    opp = [e for e in opp if section_of(e) != "unconfirmed"]
+
+    def pack(tiers: tuple) -> None:
+        nonlocal used
+        for tier, max_chars in tiers:
+            for e in tier:
+                line, _ = entity_line(e, max_chars=max_chars, with_meta=with_meta)
+                t = estimate_tokens(line)
+                cap = budget if tier is high or opp_cap is None else opp_cap
+                if budget is None or used + t <= cap:
+                    used += add(e, max_chars)
+                elif budget is not None and used + 40 <= budget and tier is high:
+                    # compress: truncate the text to fit what is left
+                    room = max(60, (budget - used) * 4 - 60)
+                    used += add(e, max_chars=int(room))
+                else:
+                    plan.dropped.append(e.id)
+
+    pack(((high, None), (opp, 220)))
 
     caps = capabilities or set()
     available = media_available or (lambda a: (getattr(a, "uri", "") or "").startswith("http"))
@@ -278,6 +310,8 @@ def build_plan(
                 used += t
                 continue
         plan.media.append(MediaDelivery(a, "reference", 0, why + ("; no derived text" if not derived else "; no budget left")))
+
+    pack(((unconf, 220),))
 
     if fill_events:
         events = list(fill_events)
@@ -310,11 +344,12 @@ def build_plan(
         used += plan.residue.tokens()
 
     for kind in order:
-        items = [pi for pi in chosen if pi.entity.kind == kind]  # type: ignore[attr-defined]
+        items = [pi for pi in chosen if section_of(pi.entity) == kind]
         if items:
             plan.sections[kind] = items
     plan.included = [pi.entity.id for pi in chosen]
     by_id = {e.id: e for e in current}
     plan.dropped_text = [f"{i}: {by_id[i].text.strip()[:200]}" for i in plan.dropped if i in by_id]
+    plan.dropped_unconfirmed = [i for i in plan.dropped if i in by_id and section_of(by_id[i]) == "unconfirmed"]
     plan.tokens = used
     return plan

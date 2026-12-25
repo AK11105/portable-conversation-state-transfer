@@ -85,7 +85,10 @@ class Excerpt:
         label = {"user": "User", "assistant": "Assistant", "tool": "Tool output", "system": "System", "file": "File"}.get(self.role, self.role)
         more = f" (said {self.repeats} times)" if self.repeats > 1 else ""
         part = " (excerpt)" if self.partial else ""
-        return f"{label}{part}{more}: {self.text}"
+        # nothing in the state confirms what the assistant said here, so the next model is told so
+        flag = "[unconfirmed] " if self.role == "assistant" else ""
+        return f"{flag}{label}{part}{more}: {self.text}"
+
 
     def tokens(self) -> int:
         return estimate_tokens(self.render()) + 1

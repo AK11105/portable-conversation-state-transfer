@@ -8,6 +8,7 @@
   pcst send    S --target openai -m "..."     render, call the model, optionally fold the reply back in
   pcst export  S -o task.pcs.json             portable state file (any machine, any model)
   pcst import  task.pcs.json                  load a state file into the local store
+  pcst review  S [--answer d4=yes ...]        check the few unsettled items before a handoff
   pcst schema                                 JSON Schema of the canonical IR
   pcst bench                                  offline fidelity benchmark vs baselines
   pcst bench-behavior --provider anthropic    behavioral probes against a real model
@@ -421,6 +422,48 @@ def cmd_state(a: argparse.Namespace) -> int:
     return 0
 
 
+def _ask_review(st: Store, sid: str, limit: int) -> None:
+    """Show the unsettled items that matter most and record a yes, a no or a skip for each."""
+    from . import ops
+
+    items = ops.review(st, sid, limit=limit)["items"]
+    if not items:
+        print("Nothing to review: every item is the user's own words or already settled.", file=sys.stderr)
+        return
+    print(f"{len(items)} item(s) were never settled. y = confirm, n = reject, Enter = skip (it travels as unconfirmed).",
+          file=sys.stderr)
+    answers: dict[str, str] = {}
+    for it in items:
+        label = "argued, never settled" if it["status"] == "contested" else "never answered"
+        print(f"\n[{it['id']}] ({label}) {it['text']}", file=sys.stderr)
+        for who, said in (it.get("stances") or {}).items():
+            print(f"    last from {who}: {said}", file=sys.stderr)
+        try:
+            ans = input("  confirm? [y/n/Enter] ").strip().lower()
+        except EOFError:
+            ans = ""
+        answers[it["id"]] = ans or "skip"
+    res = ops.review(st, sid, answers)
+    print(f"\nconfirmed {len(res['confirmed'])}, rejected {len(res['rejected'])}, skipped {len(res['skipped'])}", file=sys.stderr)
+
+
+def cmd_review(a: argparse.Namespace) -> int:
+    from . import ops
+
+    with _store(a) as st:
+        if a.answer:
+            answers = dict(x.split("=", 1) for x in a.answer)
+            res = ops.review(st, a.session, answers)
+            print(json.dumps(res, indent=2) if a.json else
+                  f"confirmed {len(res['confirmed'])}, rejected {len(res['rejected'])}, skipped {len(res['skipped'])}")
+            return 0
+        if a.json:
+            print(json.dumps(ops.review(st, a.session, limit=a.limit), indent=2))
+            return 0
+        _ask_review(st, a.session, a.limit)
+    return 0
+
+
 def cmd_handoff(a: argparse.Namespace) -> int:
     from . import ops
     from .config import Config
@@ -429,6 +472,8 @@ def cmd_handoff(a: argparse.Namespace) -> int:
     cfg = Config.load()
     target = a.to or cfg.default_target
     with _store(a) as st:
+        if a.review:
+            _ask_review(st, a.session, 5)
         try:
             res = ops.handoff(st, a.session, target, a.budget, None if a.fill is None else a.fill == "on", a.intent)
         except HandoffDenied as e:
@@ -645,7 +690,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--out", "-o", help="also write to a file")
     sp.add_argument("--report", action="store_true", help="print the transfer report: what was kept, cut or withheld")
     sp.add_argument("--media-dir", help="copy the session's images/files here so you can attach them")
+    sp.add_argument("--review", action="store_true",
+                    help="first confirm or reject the few items that were never settled (skipped ones travel as unconfirmed)")
     sp.set_defaults(fn=cmd_handoff)
+
+    sp = sub.add_parser("review", help="confirm or reject the few unsettled items before a handoff")
+    sp.add_argument("session")
+    sp.add_argument("--answer", "-a", action="append", metavar="ID=yes|no|skip",
+                    help="answer without prompting; repeat for each item")
+    sp.add_argument("--limit", type=int, default=5)
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(fn=cmd_review)
 
     sp = sub.add_parser("list", help="sessions with a one-line summary")
     sp.add_argument("--json", action="store_true")

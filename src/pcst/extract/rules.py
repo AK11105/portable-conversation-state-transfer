@@ -459,6 +459,9 @@ class RuleExtractor:
                                      continuity_class=ContinuityClass.OPPORTUNISTIC))
         doc.session.event_count += len(events_in)
         self._link_dependencies(ctx)
+        from ..agreement import annotate
+
+        annotate(doc, events, offtopic=self._offtopic_ids)
         doc.log("extract", actor=self.name, events=len(events), entities=sum(1 for _ in doc.entities()))
         return doc
 

@@ -25,7 +25,7 @@ from typing import Any, Iterator, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "0.2.0"  # 0.2.0: additive multimodal fields (backward compatible with 0.1.x)
+SCHEMA_VERSION = "0.3.0"  # 0.3.0: additive agreement fields; 0.2.0: multimodal fields (both backward compatible)
 
 
 def utcnow() -> str:
@@ -75,6 +75,12 @@ class Entity(BaseModel):
     supersedes: list[str] = Field(default_factory=list)
     superseded_by: Optional[str] = None
     tags: list[str] = Field(default_factory=list)
+    # 0.3.0: how settled the item is (pcst.agreement), and what showed it
+    agreement: Optional[Literal["stated", "confirmed", "accepted_by_use", "contested", "rejected", "unacknowledged"]] = Field(
+        default=None, description="stated (user's own words), confirmed (user said yes), accepted_by_use (user acted on it), "
+        "contested (argued, unsettled), rejected (user said no), unacknowledged (never answered)")
+    agreement_evidence: list[str] = Field(default_factory=list, description="Event id and quote that decided the status")
+    stances: dict[str, str] = Field(default_factory=dict, description="Contested items: last stance of the user and the assistant")
     extensions: dict[str, Any] = Field(
         default_factory=dict, description="Namespaced extension fields, e.g. 'vendor.example/x'"
     )
