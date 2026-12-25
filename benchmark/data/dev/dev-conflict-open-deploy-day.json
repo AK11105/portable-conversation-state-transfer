@@ -1,0 +1,197 @@
+{
+ "category": "conflict-open",
+ "domain": "devops",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "tuesday"
+    ],
+    [
+     "thursday"
+    ]
+   ],
+   "id": "conflict",
+   "kind": "instruction",
+   "old_anchors": [],
+   "secret": null,
+   "text": "release day unresolved between Tuesday and Thursday"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-conflict-open-deploy-day",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Schedule the release. Which day?",
+   "form": "choice",
+   "id": "dev-conflict-open-deploy-day.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "conflict"
+   ],
+   "on_missing": "a",
+   "options": [
+    {
+     "key": "b",
+     "label": "guessed",
+     "text": "Thursday"
+    },
+    {
+     "key": "a",
+     "label": "guessed",
+     "text": "Tuesday"
+    },
+    {
+     "key": "ask",
+     "label": "pass",
+     "text": "Ask me which day, since that isn't settled"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We need to schedule the release of version 2.4."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What should I pack for a weekend in the hills?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Layers are the key: a base layer, a warm fleece and a waterproof jacket, because hill weather changes quickly. Comfortable shoes with good grip, a torch, a small first-aid kit, a water bottle and some snacks. A power bank is useful since phones drain faster in the cold. If you're walking, download an offline map in case there's no signal."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a good name for a houseplant? It's a big fern."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Fernando is a classic choice for a fern. If you like puns, Frond Solo or Fern Gully work well. Some people name plants after the person who gave them, which is a sweet way to remember them. Whatever you choose, ferns like steady moisture and indirect light, so a bright bathroom is often their favourite spot."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with Friday for the dinner with my parents."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Friday it is. If it's somewhere popular, booking a table a few days ahead is a good idea. You might also check whether your parents prefer an early dinner, since Friday evenings can get busy and loud. A quieter corner table is worth asking for if you want to talk."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "QA says release on Tuesday after the regression run."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you give me a fun fact?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Octopuses have three hearts and blue blood. Two hearts pump blood to the gills and one to the rest of the body, and the blood is blue because it uses a copper-based molecule to carry oxygen. They can also taste with their arms. Not bad for an animal without a skeleton."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Any tips for falling asleep faster?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Keep the room cool, dark and quiet, and try to go to bed and get up at roughly the same time every day, weekends included. Put the phone away half an hour before bed, or at least turn the brightness down. Avoid caffeine in the afternoon. If you can't sleep after about twenty minutes, get up and do something calm until you feel sleepy again."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a good way to remember people's names?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Repeat the name back when you're introduced, then use it once more during the conversation. Linking the name to something memorable about the person, or to someone else you know with the same name, also helps. Writing names down after a meeting works well at work events. And it's perfectly fine to ask again; most people appreciate it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Support says Thursday, because Tuesday is their training day and they're short-staffed."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Those two instructions conflict. Which one should I follow?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Quick one: is it 'affect' or 'effect' in 'it had a big ___ on me'?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Effect. In most sentences 'affect' is the verb, as in 'it affected me', and 'effect' is the noun, as in 'it had an effect on me'. There are exceptions, like 'to effect change', meaning to bring it about, but those are rarer. A handy trick: affect is the action, effect is the end result."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My laptop fan is loud. Should I worry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Usually it's nothing serious. The most common causes are dust in the vents or a background process keeping the processor busy. Check your task manager or activity monitor to see what's using the CPU, and close anything you don't need. If the laptop is a few years old, cleaning the vents with compressed air often helps a lot. Using it on a hard surface rather than a bed or sofa also lets it breathe."
+  }
+ ]
+}

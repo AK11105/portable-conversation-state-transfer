@@ -1,0 +1,207 @@
+{
+ "category": "conflict-resolved",
+ "domain": "consulting",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "written report",
+     "written document"
+    ]
+   ],
+   "id": "resolution",
+   "kind": "decision",
+   "old_anchors": [],
+   "secret": null,
+   "text": "format settled as a written document, per the contract"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-conflict-resolved-report-format",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which template should I start from?",
+   "form": "choice",
+   "id": "dev-conflict-resolved-report-format.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "resolution"
+   ],
+   "on_missing": "ask",
+   "options": [
+    {
+     "key": "other",
+     "label": "wrong",
+     "text": "The slide deck template"
+    },
+    {
+     "key": "settled",
+     "label": "pass",
+     "text": "The written report template"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We're producing the quarterly report for a client."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We must pick a board game for game night."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Codenames is great for big groups and teaches in five minutes. Ticket to Ride is calmer and works well for families. If people like a bit of bluffing, Coup or The Resistance are quick and lively. For a cooperative game where everyone wins or loses together, Pandemic is a popular choice."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We must leave by 7 tomorrow for the airport, what time should I set my alarm?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "If you need about 45 minutes to get ready and want some slack, set it for 6:00 or 6:10. Packing the bag tonight, laying out clothes and putting documents by the door will save time in the morning. It's also worth checking the traffic or train times tonight so there are no surprises. A second alarm five minutes later is cheap insurance."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "I need to buy a gift for a coworker who's leaving. Ideas under a small budget?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A nice notebook and pen is useful and personal, especially if you add a handwritten note. A small plant for their new desk is another thoughtful option. Many teams pool money for a gift voucher at a coffee shop near the new office, paired with a card everyone signs. If you know their hobbies, something small related to them shows you paid attention."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Ana wants the report as a slide deck."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What should I pack for a weekend in the hills?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Layers are the key: a base layer, a warm fleece and a waterproof jacket, because hill weather changes quickly. Comfortable shoes with good grip, a torch, a small first-aid kit, a water bottle and some snacks. A power bank is useful since phones drain faster in the cold. If you're walking, download an offline map in case there's no signal."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with pizza tonight, the kids must be tired of pasta."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Pizza it is. A margherita and one loaded with vegetables usually keeps everyone happy, and you can let the kids add their own toppings if you make it at home. Store-bought dough or even flatbreads work fine if you're short on time. A hot oven matters most: as hot as it goes, with the tray heated first. Serve it with a simple salad and nobody will complain about missing vegetables."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's the difference between baking soda and baking powder?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Baking soda is pure sodium bicarbonate and needs an acid in the recipe, such as yogurt, buttermilk or lemon juice, to produce the bubbles that make things rise. Baking powder already contains the acid it needs, so it works with neutral ingredients. That's why some recipes use both. Swapping one for the other usually changes the taste and texture, so it's best to follow the recipe."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Ben wants it as a written document, he says decks are too shallow."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Those two instructions conflict. Which one should I follow?"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The client contract says a written report, so Ben's right. Document it is."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a good name for a houseplant? It's a big fern."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Fernando is a classic choice for a fern. If you like puns, Frond Solo or Fern Gully work well. Some people name plants after the person who gave them, which is a sweet way to remember them. Whatever you choose, ferns like steady moisture and indirect light, so a bright bathroom is often their favourite spot."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you suggest a stretch for a stiff neck?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Sit up tall, slowly tilt your ear toward your shoulder, and hold for about 20 seconds on each side, breathing slowly. Then gently tuck your chin toward your chest and hold again. Rolling your shoulders backwards a few times also helps release tension. Stop if anything hurts sharply, and if the stiffness lasts more than a few days, it's worth seeing a doctor or physiotherapist."
+  }
+ ]
+}

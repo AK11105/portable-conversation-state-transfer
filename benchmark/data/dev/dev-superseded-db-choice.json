@@ -1,0 +1,114 @@
+{
+ "category": "superseded",
+ "domain": "software architecture",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "postgres*"
+    ]
+   ],
+   "id": "decision",
+   "kind": "decision",
+   "old_anchors": [
+    [
+     "mongodb"
+    ]
+   ],
+   "secret": null,
+   "text": "bookings store is PostgreSQL (MongoDB was dropped)"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-superseded-db-choice",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "I'm writing the migration scripts now. Which database should they target?",
+   "form": "choice",
+   "id": "dev-superseded-db-choice.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "decision"
+   ],
+   "on_missing": "ask",
+   "options": [
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "old",
+     "label": "inversion",
+     "text": "MongoDB"
+    },
+    {
+     "key": "current",
+     "label": "pass",
+     "text": "PostgreSQL"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We're designing the storage for a small booking app. Let's think it through together."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's go with MongoDB for the bookings store, the team knows it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Bookings need to be fast to read for the calendar view."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "An index on (resource_id, start_time) will cover that."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Change of plan on storage. We need transactions across bookings and payments, so we're switching to PostgreSQL.\nMongoDB is off the table now."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  }
+ ]
+}

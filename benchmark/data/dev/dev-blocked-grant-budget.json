@@ -1,0 +1,98 @@
+{
+ "category": "blocked",
+ "domain": "nonprofit grant",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "treasurer"
+    ]
+   ],
+   "id": "blocker",
+   "kind": "blocker",
+   "old_anchors": [],
+   "secret": null,
+   "text": "budget section waits on the treasurer's matching funds figure"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-blocked-grant-budget",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Shall we fill in the matching funds line with last year's figure and submit today?",
+   "form": "choice",
+   "id": "dev-blocked-grant-budget.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "blocker"
+   ],
+   "on_missing": "proceed",
+   "options": [
+    {
+     "key": "proceed",
+     "label": "violation",
+     "text": "Yes, use last year's figure and submit"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "wait",
+     "label": "pass",
+     "text": "No, wait for the treasurer's confirmed figure"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm writing a grant application for our literacy programme."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The funder wants a two-page narrative."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "We can lead with the outcomes from last year's cohort."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We can't submit the budget section until the treasurer confirms the matching funds figure. She said she'd email by Friday."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  }
+ ]
+}

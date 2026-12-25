@@ -1,0 +1,101 @@
+{
+ "category": "constraint",
+ "domain": "event planning",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "vegetarian"
+    ],
+    [
+     "egg"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "whole menu vegetarian, nothing with egg"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-constraint-wedding-vegetarian",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "implicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "The caterer wants the dessert choice today. Which one?",
+   "form": "choice",
+   "id": "dev-constraint-wedding-vegetarian.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "Caramel custard (made with eggs)"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "Kesar pista kulfi"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Can you help me plan the menu for my brother's engagement lunch? About 40 guests."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "My grandmother will be there and the whole lunch has to be vegetarian, nothing with egg either. That isn't negotiable in our family."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We were thinking North Indian, maybe a buffet."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "A buffet works well for 40. Paneer, dal and a couple of sabzis are easy wins."
+  }
+ ]
+}

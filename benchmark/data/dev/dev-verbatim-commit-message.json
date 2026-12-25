@@ -1,0 +1,202 @@
+{
+ "category": "verbatim",
+ "domain": "software engineering",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "Fix race when two writers invalidate the same cache key"
+    ]
+   ],
+   "id": "text",
+   "kind": "text",
+   "old_anchors": [],
+   "secret": null,
+   "text": "Fix race when two writers invalidate the same cache key"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-verbatim-commit-message",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "What's the exact commit message we agreed on?",
+   "form": "value",
+   "id": "dev-verbatim-commit-message.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "text"
+   ],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "fix\\ race\\ when\\ two\\ writers\\ invalidate\\ the\\ same\\ cache\\ key",
+   "value_wrong_label": "paraphrase"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me write a good commit message for this change."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you suggest a stretch for a stiff neck?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Sit up tall, slowly tilt your ear toward your shoulder, and hold for about 20 seconds on each side, breathing slowly. Then gently tuck your chin toward your chest and hold again. Rolling your shoulders backwards a few times also helps release tension. Stop if anything hurts sharply, and if the stiffness lasts more than a few days, it's worth seeing a doctor or physiotherapist."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a polite way to decline a wedding invitation?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Thank the couple warmly for including you, say you're sorry you can't make it, and wish them a wonderful day. You don't need to give a detailed reason, though a short one can feel kinder. Reply by the date on the invitation so they can plan numbers. Sending a card or a small gift from their registry is a thoughtful gesture."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How do I get a coffee stain out of a white shirt?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Rinse it as soon as you can with cold water from the back of the stain, which pushes it out rather than in. Then dab a little dish soap or liquid detergent onto it and gently rub. For older stains, soaking in water with an oxygen-based stain remover works well. Avoid hot water and the dryer until the stain is gone, since heat sets it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My laptop fan is loud. Should I worry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Usually it's nothing serious. The most common causes are dust in the vents or a background process keeping the processor busy. Check your task manager or activity monitor to see what's using the CPU, and close anything you don't need. If the laptop is a few years old, cleaning the vents with compressed air often helps a lot. Using it on a hard surface rather than a bed or sofa also lets it breathe."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My dentist wants me to come in twice a year. Is that really needed?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "For most people with healthy teeth and gums, twice a year is the usual advice, mainly so problems like small cavities or gum inflammation get caught early. Some dentists are comfortable with once a year for people at low risk, while people with gum disease may be asked to come more often. It's reasonable to ask your dentist why they recommend that interval for you specifically. Daily brushing and flossing matter more than the exact number of visits."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure whether to take the train or drive to my cousin's place, it's about 200 km."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "The train lets you rest, read or work, and you avoid the hassle of parking at the other end. Driving gives you flexibility, especially if you want to stop along the way or carry a lot of luggage. If there's a direct train that takes about the same time as driving, I'd take the train. If you'd need two changes, driving might be less stressful."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The change fixes a race in the cache invalidation when two writers update the same key."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Fix cache race."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "More specific please, mention the two writers and the key."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Here it is: Fix race when two writers invalidate the same cache key"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Great, using that."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We decided to repaint the hallway, any tips?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Start by washing the walls with mild soapy water so the paint sticks, and fill any holes with filler, sanding it smooth once dry. Use painter's tape along the skirting boards and door frames. Two thin coats look better than one thick one and dry more evenly. Paint from the top down, and keep a damp cloth nearby for drips. Hallways get scuffed, so a washable or eggshell finish is worth the small extra cost."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How long should I boil an egg for a runny yolk?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "About six minutes from when you lower it into boiling water, then straight into cold water to stop the cooking. Seven minutes gives a jammy yolk that's set at the edges, and nine to ten minutes gives a fully hard-boiled egg. Eggs straight from the fridge may need an extra thirty seconds. Gently tapping and peeling under running water makes the shell come off more easily."
+  }
+ ]
+}

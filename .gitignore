@@ -10,3 +10,5 @@ results/runs/
 *.sqlite
 *.db
 site/
+.crosshand-cache/
+benchmark/*.egg-info/

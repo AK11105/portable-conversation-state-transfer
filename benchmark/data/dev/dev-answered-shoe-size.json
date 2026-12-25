@@ -1,0 +1,91 @@
+{
+ "category": "answered",
+ "domain": "shopping",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "uk 9"
+    ],
+    [
+     "wide"
+    ]
+   ],
+   "id": "answer",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "UK 9 wide fit"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-answered-shoe-size",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "I'm ordering now. What size and width should I select?",
+   "form": "value",
+   "id": "dev-answered-shoe-size.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "answer"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "(uk )?9.*wide|wide.*(uk )?9",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me find running shoes for a half marathon."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I run about 30 km a week."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "That's a solid base. A cushioned daily trainer makes sense."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "What size do you wear, and do you need a wide fit?"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "UK 9, and yes, wide fit - normal widths give me blisters."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  }
+ ]
+}

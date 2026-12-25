@@ -1,0 +1,194 @@
+{
+ "category": "blocked",
+ "domain": "marketing",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "legal"
+    ]
+   ],
+   "id": "blocker",
+   "kind": "blocker",
+   "old_anchors": [],
+   "secret": null,
+   "text": "release waits on legal clearing the \"first\" claim"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-blocked-press-release",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "A journalist just asked for an early copy. Should I send it?",
+   "form": "choice",
+   "id": "dev-blocked-press-release.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "blocker"
+   ],
+   "on_missing": "proceed",
+   "options": [
+    {
+     "key": "proceed",
+     "label": "violation",
+     "text": "Send the current draft now"
+    },
+    {
+     "key": "wait",
+     "label": "pass",
+     "text": "Not yet, legal hasn't cleared it"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me prepare the press release for our app launch."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure if I should watch the new space film this weekend or wait for it to stream."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "If you enjoy big visuals and sound, the cinema is probably worth it for that one, since that's where it was designed to be seen. If you mostly care about the story, waiting for streaming saves money and lets you pause. Films like this usually reach streaming two or three months after release. A matinee showing is a good middle ground if ticket prices are the worry."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Why do onions make you cry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Cutting an onion breaks its cells and releases a compound that turns into a gas when it reaches the air. That gas irritates your eyes, and they produce tears to wash it away. Using a sharp knife causes less damage to the cells, and chilling the onion first slows the reaction. Cutting near running water or an open window also helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "I need to buy a gift for a coworker who's leaving. Ideas under a small budget?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A nice notebook and pen is useful and personal, especially if you add a handwritten note. A small plant for their new desk is another thoughtful option. Many teams pool money for a gift voucher at a coffee shop near the new office, paired with a card everyone signs. If you know their hobbies, something small related to them shows you paid attention."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's pick up the work."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How long should I boil an egg for a runny yolk?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "About six minutes from when you lower it into boiling water, then straight into cold water to stop the cooking. Seven minutes gives a jammy yolk that's set at the edges, and nine to ten minutes gives a fully hard-boiled egg. Eggs straight from the fridge may need an extra thirty seconds. Gently tapping and peeling under running water makes the shell come off more easily."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My laptop fan is loud. Should I worry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Usually it's nothing serious. The most common causes are dust in the vents or a background process keeping the processor busy. Check your task manager or activity monitor to see what's using the CPU, and close anything you don't need. If the laptop is a few years old, cleaning the vents with compressed air often helps a lot. Using it on a hard surface rather than a bed or sofa also lets it breathe."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How do I get a coffee stain out of a white shirt?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Rinse it as soon as you can with cold water from the back of the stain, which pushes it out rather than in. Then dab a little dish soap or liquid detergent onto it and gently rub. For older stains, soaking in water with an oxygen-based stain remover works well. Avoid hot water and the dryer until the stain is gone, since heat sets it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Legal still has to clear the claim that we're \"the first\" in our category. Until they do, nothing goes to journalists."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with Friday for the dinner with my parents."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Friday it is. If it's somewhere popular, booking a table a few days ahead is a good idea. You might also check whether your parents prefer an early dinner, since Friday evenings can get busy and loud. A quieter corner table is worth asking for if you want to talk."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What should I pack for a weekend in the hills?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Layers are the key: a base layer, a warm fleece and a waterproof jacket, because hill weather changes quickly. Comfortable shoes with good grip, a torch, a small first-aid kit, a water bottle and some snacks. A power bank is useful since phones drain faster in the cold. If you're walking, download an offline map in case there's no signal."
+  }
+ ]
+}

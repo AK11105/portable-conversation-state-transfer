@@ -1,0 +1,106 @@
+{
+ "category": "verbatim",
+ "domain": "data analysis",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "SELECT COUNT(DISTINCT user_id) FROM events WHERE event_time >= NOW() - INTERVAL '30 days';"
+    ]
+   ],
+   "id": "text",
+   "kind": "text",
+   "old_anchors": [],
+   "secret": null,
+   "text": "SELECT COUNT(DISTINCT user_id) FROM events WHERE event_time >= NOW() - INTERVAL '30 days';"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-verbatim-sql",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Paste the exact query we tested so I can put it in the dashboard.",
+   "form": "value",
+   "id": "dev-verbatim-sql.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "text"
+   ],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "select\\ count\\(distinct\\ user_id\\)\\ from\\ events\\ where\\ event_time\\ >=\\ now\\(\\)\\ \\-\\ interval\\ '30\\ days';",
+   "value_wrong_label": "paraphrase"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me write a query for monthly active users."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Write me the query against the events table."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "SELECT COUNT(user_id) FROM events WHERE month = 'current';"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "It needs distinct users and the last 30 days, and the column is event_time."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Corrected: SELECT COUNT(DISTINCT user_id) FROM events WHERE event_time >= NOW() - INTERVAL '30 days';"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "That works, I've tested it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  }
+ ]
+}

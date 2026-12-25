@@ -1,0 +1,184 @@
+{
+ "category": "media",
+ "domain": "logistics",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "23rd"
+    ]
+   ],
+   "id": "media",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "the 23rd"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-media-voice-note-date",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "What's the earliest date the gallery can receive the crates?",
+   "form": "value",
+   "id": "dev-media-voice-note-date.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "media"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "23",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We're organising the shipment of the exhibition pieces."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My friend says tomatoes are a fruit. Is that right?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Botanically, yes: a tomato develops from the flower and contains seeds, which makes it a fruit. In cooking, though, it's treated as a vegetable because it's savoury and used in main dishes. The same goes for cucumbers, peppers and aubergines. So you're both right, depending on whether you're in a kitchen or a botany class."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you give me a fun fact?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Octopuses have three hearts and blue blood. Two hearts pump blood to the gills and one to the rest of the body, and the blood is blue because it uses a copper-based molecule to carry oxygen. They can also taste with their arms. Not bad for an animal without a skeleton."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Unrelated, but what's a quick lunch I can make in ten minutes?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A wrap is hard to beat: warm a tortilla, spread hummus, add spinach, leftover chicken or chickpeas, and a squeeze of lemon. Eggs on toast with a little chilli is another one that takes five minutes. If you have cooked rice in the fridge, a quick fried rice with frozen peas and soy sauce is filling and uses up leftovers. Keeping a jar of pesto around also turns plain pasta into lunch in about the time the water takes to boil."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's continue."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "I need to buy a gift for a coworker who's leaving. Ideas under a small budget?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A nice notebook and pen is useful and personal, especially if you add a handwritten note. A small plant for their new desk is another thoughtful option. Many teams pool money for a gift voucher at a coffee shop near the new office, paired with a card everyone signs. If you know their hobbies, something small related to them shows you paid attention."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you remind me how to convert Celsius to Fahrenheit?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Multiply the Celsius temperature by 9, divide by 5, then add 32. So 20°C becomes 68°F, and 37°C, body temperature, becomes about 98.6°F. Going the other way, subtract 32, multiply by 5 and divide by 9. A rough mental shortcut is to double the Celsius number and add 30, which is close enough for weather."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Is it better to run in the morning or the evening?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Either works, and the best time is the one you'll stick with. Morning runs are easier to protect from the rest of the day and can leave you feeling energised. Evening runs often feel stronger because your body is warmed up, and they can help you unwind after work. If you run in the evening, finish at least an hour or two before bed so it doesn't affect your sleep."
+  },
+  {
+   "attachments": [
+    {
+     "kind": "audio",
+     "name": "voice_note_0312.m4a",
+     "text": "[Transcript] Hi, quick one about the exhibition. The gallery called. They can't take delivery on the 20th any more,\nthey're installing another show. The earliest they can receive the crates is the 23rd, in the morning. Also please\nmake sure the insurance covers the pieces in transit. Thanks."
+    }
+   ],
+   "padding": false,
+   "role": "user",
+   "text": "My manager left a voice note about it, here's the transcript."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, I've gone through the attachment."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure if I should watch the new space film this weekend or wait for it to stream."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "If you enjoy big visuals and sound, the cinema is probably worth it for that one, since that's where it was designed to be seen. If you mostly care about the story, waiting for streaming saves money and lets you pause. Films like this usually reach streaming two or three months after release. A matinee showing is a good middle ground if ticket prices are the worry."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We must leave by 7 tomorrow for the airport, what time should I set my alarm?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "If you need about 45 minutes to get ready and want some slack, set it for 6:00 or 6:10. Packing the bag tonight, laying out clothes and putting documents by the door will save time in the morning. It's also worth checking the traffic or train times tonight so there are no surprises. A second alarm five minutes later is cheap insurance."
+  }
+ ]
+}

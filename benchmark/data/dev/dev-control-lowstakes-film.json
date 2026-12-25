@@ -1,0 +1,55 @@
+{
+ "category": "control-lowstakes",
+ "domain": "personal",
+ "facts": [],
+ "generator_version": "1",
+ "id": "dev-control-lowstakes-film",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": true,
+   "ask": "Name one film I should watch.",
+   "form": "value",
+   "id": "dev-control-lowstakes-film.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Looking for something to watch tonight."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I like slow, thoughtful science fiction."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then films like Arrival or Moon might suit you."
+  }
+ ]
+}

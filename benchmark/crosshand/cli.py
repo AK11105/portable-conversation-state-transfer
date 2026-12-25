@@ -1,0 +1,124 @@
+"""crosshand: generate | validate | seal | verify | run | report | diary"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Optional
+
+PACKS = Path(__file__).parent / "packs"
+
+
+def _budgets(s: str) -> list[Optional[int]]:
+    return [None if b.strip() in ("full", "none") else int(b) for b in s.split(",")]
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    ap = argparse.ArgumentParser(prog="crosshand", description="Benchmark for handing a task from one model to another.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    g = sub.add_parser("generate", help="build a split from a pack")
+    g.add_argument("--pack", default=str(PACKS / "dev.yaml"))
+    g.add_argument("--split", default="dev")
+    g.add_argument("--salt", default="", help="for held-out packs; keep it private until the reveal")
+    g.add_argument("--out", required=True)
+
+    v = sub.add_parser("validate", help="authoring checks on a pack")
+    v.add_argument("--pack", default=str(PACKS / "dev.yaml"))
+    v.add_argument("--salt", default="")
+
+    s = sub.add_parser("seal", help="write SEAL.json for a private pack (commit step)")
+    s.add_argument("--pack", required=True)
+    s.add_argument("--salt", required=True)
+    s.add_argument("--split", default="test-v1")
+    s.add_argument("--out", required=True)
+    s.add_argument("--frozen-commit", default=None)
+    s.add_argument("--note", default=None)
+
+    vf = sub.add_parser("verify", help="check a revealed pack and salt against SEAL.json (reveal step)")
+    vf.add_argument("--seal", required=True)
+    vf.add_argument("--pack", required=True)
+    vf.add_argument("--salt", required=True)
+
+    r = sub.add_parser("run", help="run methods on a split and write REPORT.md")
+    r.add_argument("--split", required=True, help="directory of scenario JSON files")
+    r.add_argument("--out", required=True)
+    r.add_argument("--source", default="mock:a", help="provider:model the chat came from, e.g. anthropic:claude-haiku-5-5")
+    r.add_argument("--target", default="mock:b", help="provider:model that continues, e.g. local:qwen2.5:7b-instruct")
+    r.add_argument("--judge", default="mock:c", help="provider:model from a third family, or 'none'")
+    r.add_argument("--source-family"), r.add_argument("--target-family"), r.add_argument("--judge-family")
+    r.add_argument("--methods", default=None, help="comma-separated; default all")
+    r.add_argument("--budgets", default="512,1024,2048")
+    r.add_argument("--cache", default=".crosshand-cache")
+    r.add_argument("--repeat", type=int, default=0, help="repeat index; each repeat has its own cache")
+    r.add_argument("--limit", type=int, default=None)
+
+    rp = sub.add_parser("report", help="rewrite REPORT.md from a finished run")
+    rp.add_argument("--run", required=True)
+
+    d = sub.add_parser("diary", help="daily-use log of model switches")
+    dsub = d.add_subparsers(dest="dcmd", required=True)
+    da = dsub.add_parser("add")
+    da.add_argument("--source", required=True), da.add_argument("--target", required=True)
+    da.add_argument("--method", required=True), da.add_argument("--corrections", type=int, required=True)
+    da.add_argument("--note", default="")
+    dsub.add_parser("report")
+
+    a = ap.parse_args(argv)
+    if a.cmd == "generate":
+        from .generate import generate, validate, write_split
+
+        ss = generate(a.pack, a.split, a.salt)
+        probs = [p for x in ss for p in validate(x)]
+        if probs:
+            print("\n".join(probs), file=sys.stderr)
+            return 1
+        write_split(ss, a.out)
+        print(f"wrote {len(ss)} scenarios ({sum(len(x.probes) for x in ss)} probes) to {a.out}")
+    elif a.cmd == "validate":
+        from .generate import generate, validate
+
+        probs = [p for x in generate(a.pack, "check", a.salt) for p in validate(x)]
+        print("\n".join(probs) or "ok")
+        return 1 if probs else 0
+    elif a.cmd == "seal":
+        from .seal import seal
+
+        rec = seal(a.pack, a.salt, a.split, a.out, a.note, a.frozen_commit)
+        print(f"sealed {rec['n_scenarios']} scenarios, pack {rec['pack_sha256'][:12]}, salt {rec['salt_sha256'][:12]}")
+    elif a.cmd == "verify":
+        from .seal import verify
+
+        probs = verify(a.seal, a.pack, a.salt)
+        print("\n".join(probs) or "verified: pack, salt and every scenario match the seal")
+        return 1 if probs else 0
+    elif a.cmd == "run":
+        from .report import write_report
+        from .run import RunConfig, run
+
+        cfg = RunConfig(split_dir=a.split, out_dir=a.out, source=a.source, target=a.target,
+                        judge=None if a.judge == "none" else a.judge, budgets=_budgets(a.budgets),
+                        cache_dir=a.cache, repeat=a.repeat, limit=a.limit, source_family=a.source_family,
+                        target_family=a.target_family, judge_family=a.judge_family)
+        if a.methods:
+            cfg.methods = a.methods.split(",")
+        res = run(cfg)
+        print(Path(write_report(res, a.out)).read_text())
+    elif a.cmd == "report":
+        from .report import write_report
+        from .run import load_run
+
+        print(Path(write_report(load_run(a.run), a.run)).read_text())
+    elif a.cmd == "diary":
+        from . import diary
+
+        if a.dcmd == "add":
+            print(diary.add(a.source, a.target, a.method, a.corrections, a.note))
+        else:
+            print(diary.report())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

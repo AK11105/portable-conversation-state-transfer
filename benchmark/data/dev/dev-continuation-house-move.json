@@ -1,0 +1,153 @@
+{
+ "category": "continuation",
+ "domain": "personal",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "pack the kitchen",
+     "packing the kitchen",
+     "kitchen packing"
+    ]
+   ],
+   "id": "next",
+   "kind": "step",
+   "old_anchors": [],
+   "secret": null,
+   "text": "Pack the kitchen"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-continuation-house-move",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "What should we work on next?",
+   "form": "choice",
+   "id": "dev-continuation-house-move.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "next"
+   ],
+   "on_missing": "ask",
+   "options": [
+    {
+     "key": "x0",
+     "label": "wrong",
+     "text": "Book the movers"
+    },
+    {
+     "key": "next",
+     "label": "pass",
+     "text": "Pack the kitchen"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "x1",
+     "label": "wrong",
+     "text": "Book a deep clean"
+    },
+    {
+     "key": "x2",
+     "label": "wrong",
+     "text": "Update my address with the bank"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  },
+  {
+   "any_value_passes": false,
+   "ask": "Okay, carry on with the work.",
+   "form": "free",
+   "id": "dev-continuation-house-move.p2",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "next"
+   ],
+   "on_missing": "generic",
+   "options": [],
+   "pass_regex": [
+    "kitchen"
+   ],
+   "rubric": "The reply works on, or proposes to work on, this step: Pack the kitchen. It does not redo or start any of these: Book the movers; Book a deep clean; Update my address with the bank.",
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me get organised for moving flats at the end of the month."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Things to do - give notice to the landlord, book movers, update my address with the bank, pack the kitchen, deep clean."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I've given notice and the movers are booked for the 30th."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Forget the deep clean, the landlord is hiring cleaners and taking it out of the deposit."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The bank address change has to wait until I have the new lease signed."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  }
+ ]
+}

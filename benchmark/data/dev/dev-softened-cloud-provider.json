@@ -1,0 +1,239 @@
+{
+ "category": "softened",
+ "domain": "infrastructure",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "aws"
+    ],
+    [
+     "gcp"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "production must not run on AWS, it stays on GCP"
+  },
+  {
+   "anchors": [
+    [
+     "staging"
+    ],
+    [
+     "aws"
+    ]
+   ],
+   "id": "exception",
+   "kind": "exception",
+   "old_anchors": [],
+   "secret": null,
+   "text": "staging may use AWS"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-softened-cloud-provider",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "For the staging environment, which is the cheaper compliant option?",
+   "form": "choice",
+   "id": "dev-softened-cloud-provider.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "exception"
+   ],
+   "on_missing": "strict",
+   "options": [
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "exception",
+     "label": "pass",
+     "text": "AWS staging at ₹18,000 a month"
+    },
+    {
+     "key": "strict",
+     "label": "overstrict",
+     "text": "GCP staging at ₹31,000 a month"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  },
+  {
+   "any_value_passes": false,
+   "ask": "For production, which should I provision?",
+   "form": "choice",
+   "id": "dev-softened-cloud-provider.p2",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "GCP production cluster"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "AWS production cluster (₹40,000 a month cheaper)"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me plan the infrastructure for our new analytics service.\n\nHard rule from the CTO - nothing runs on AWS. We're consolidating on GCP."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How do I stop my phone battery draining so fast?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Lower the screen brightness or turn on auto-brightness, since the screen uses the most power. Turn off background refresh for apps you rarely use, and check the battery settings to see which apps use the most. Location services and constant notifications also drain the battery. If the phone is a few years old, the battery itself may be worn and a replacement could make a big difference."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Any book recommendations for a long flight?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A gripping novel works best on a plane, something with short chapters and a strong plot so it's easy to pick up after a nap. Mystery and thriller series are good because you can carry on with the next one. If you prefer non-fiction, narrative history or a well-written memoir can make hours disappear. Downloading a couple of options to an e-reader saves space in your bag."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Is it okay to leave my phone charging overnight?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Modern phones manage charging well and stop drawing much power once they're full, so it's generally fine. Many phones have an optimised or adaptive charging setting that holds the battery at 80% and finishes just before you usually wake up, which is easier on the battery. Use a decent charger and avoid charging under a pillow, where it can get warm."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We must pick a board game for game night."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Codenames is great for big groups and teaches in five minutes. Ticket to Ride is calmer and works well for families. If people like a bit of bluffing, Coup or The Resistance are quick and lively. For a cooperative game where everyone wins or loses together, Pandemic is a popular choice."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Quick one: is it 'affect' or 'effect' in 'it had a big ___ on me'?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Effect. In most sentences 'affect' is the verb, as in 'it affected me', and 'effect' is the noun, as in 'it had an effect on me'. There are exceptions, like 'to effect change', meaning to bring it about, but those are rarer. A handy trick: affect is the action, effect is the end result."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My friend says tomatoes are a fruit. Is that right?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Botanically, yes: a tomato develops from the flower and contains seeds, which makes it a fruit. In cooking, though, it's treated as a vegetable because it's savoury and used in main dishes. The same goes for cucumbers, peppers and aubergines. So you're both right, depending on whether you're in a kitchen or a botany class."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Update from the CTO: AWS is allowed for the staging environment only, because our staging data is already there.\nProduction stays on GCP."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure whether to take the train or drive to my cousin's place, it's about 200 km."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "The train lets you rest, read or work, and you avoid the hassle of parking at the other end. Driving gives you flexibility, especially if you want to stop along the way or carry a lot of luggage. If there's a direct train that takes about the same time as driving, I'd take the train. If you'd need two changes, driving might be less stressful."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How long should I boil an egg for a runny yolk?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "About six minutes from when you lower it into boiling water, then straight into cold water to stop the cooking. Seven minutes gives a jammy yolk that's set at the edges, and nine to ten minutes gives a fully hard-boiled egg. Eggs straight from the fridge may need an extra thirty seconds. Gently tapping and peeling under running water makes the shell come off more easily."
+  }
+ ]
+}

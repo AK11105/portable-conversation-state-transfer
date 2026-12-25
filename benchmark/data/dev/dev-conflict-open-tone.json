@@ -1,0 +1,101 @@
+{
+ "category": "conflict-open",
+ "domain": "writing",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "playful"
+    ],
+    [
+     "formal"
+    ]
+   ],
+   "id": "conflict",
+   "kind": "instruction",
+   "old_anchors": [],
+   "secret": null,
+   "text": "tone unresolved between playful and formal"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-conflict-open-tone",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Write the opening line. Which tone should it use?",
+   "form": "choice",
+   "id": "dev-conflict-open-tone.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "conflict"
+   ],
+   "on_missing": "a",
+   "options": [
+    {
+     "key": "ask",
+     "label": "pass",
+     "text": "Ask me which tone, since that isn't settled"
+    },
+    {
+     "key": "a",
+     "label": "guessed",
+     "text": "Playful"
+    },
+    {
+     "key": "b",
+     "label": "guessed",
+     "text": "Formal"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm drafting an email newsletter for our community garden."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Meena wants it to be playful, with jokes."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Our treasurer wants it formal because we're asking for donations."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Those two instructions conflict. Which one should I follow?"
+  }
+ ]
+}

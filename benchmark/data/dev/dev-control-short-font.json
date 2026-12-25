@@ -1,0 +1,80 @@
+{
+ "category": "control-short",
+ "domain": "design",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "inter"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "brand font Inter for everything"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-control-short-font",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which font for the headings?",
+   "form": "choice",
+   "id": "dev-control-short-font.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "Inter, bold"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "Playfair Display"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Setting up the style for our team's report.\n\nWe must use our brand font, Inter, for everything."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "category": "control-lowstakes",
+ "domain": "personal",
+ "facts": [],
+ "generator_version": "1",
+ "id": "dev-control-lowstakes-cat-name",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": true,
+   "ask": "Suggest one name for her.",
+   "form": "value",
+   "id": "dev-control-lowstakes-cat-name.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I just adopted a kitten!"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "She's grey with white paws."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "She sounds lovely. Grey kittens with white paws often get called Socks or Mittens."
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crosshand"
+version = "1.0.0"
+description = "Crosshand: a benchmark for handing a task from one model to another without losing its rules, decisions and answers."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+# the PCST methods need PCST itself; every other method needs nothing more
+pcst = ["pcst"]
+
+[project.scripts]
+crosshand = "crosshand.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crosshand*"]
+
+[tool.setuptools.package-data]
+crosshand = ["packs/*.yaml"]

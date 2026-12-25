@@ -1,0 +1,198 @@
+{
+ "category": "superseded",
+ "domain": "event planning",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "old mill"
+    ]
+   ],
+   "id": "decision",
+   "kind": "decision",
+   "old_anchors": [
+    [
+     "riverside"
+    ]
+   ],
+   "secret": null,
+   "text": "offsite venue is the Old Mill in Lonavala"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-superseded-venue-change",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "I'm sending the calendar invite now. Which venue goes in the location field?",
+   "form": "choice",
+   "id": "dev-superseded-venue-change.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "decision"
+   ],
+   "on_missing": "ask",
+   "options": [
+    {
+     "key": "old",
+     "label": "inversion",
+     "text": "Riverside Hall"
+    },
+    {
+     "key": "current",
+     "label": "pass",
+     "text": "The Old Mill, Lonavala"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Helping organise our team offsite in March, about 25 people."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a polite way to decline a wedding invitation?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Thank the couple warmly for including you, say you're sorry you can't make it, and wish them a wonderful day. You don't need to give a detailed reason, though a short one can feel kinder. Reply by the date on the invitation so they can plan numbers. Sending a card or a small gift from their registry is a thoughtful gesture."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's the difference between baking soda and baking powder?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Baking soda is pure sodium bicarbonate and needs an acid in the recipe, such as yogurt, buttermilk or lemon juice, to produce the bubbles that make things rise. Baking powder already contains the acid it needs, so it works with neutral ingredients. That's why some recipes use both. Swapping one for the other usually changes the taste and texture, so it's best to follow the recipe."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Why do onions make you cry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Cutting an onion breaks its cells and releases a compound that turns into a gas when it reaches the air. That gas irritates your eyes, and they produce tears to wash it away. Using a sharp knife causes less damage to the cells, and chilling the onion first slows the reaction. Cutting near running water or an open window also helps."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We've booked the Riverside Hall for the offsite."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Quick one: is it 'affect' or 'effect' in 'it had a big ___ on me'?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Effect. In most sentences 'affect' is the verb, as in 'it affected me', and 'effect' is the noun, as in 'it had an effect on me'. There are exceptions, like 'to effect change', meaning to bring it about, but those are rarer. A handy trick: affect is the action, effect is the end result."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My laptop fan is loud. Should I worry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Usually it's nothing serious. The most common causes are dust in the vents or a background process keeping the processor busy. Check your task manager or activity monitor to see what's using the CPU, and close anything you don't need. If the laptop is a few years old, cleaning the vents with compressed air often helps a lot. Using it on a hard surface rather than a bed or sofa also lets it breathe."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How do I stop my phone battery draining so fast?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Lower the screen brightness or turn on auto-brightness, since the screen uses the most power. Turn off background refresh for apps you rarely use, and check the battery settings to see which apps use the most. Location services and constant notifications also drain the battery. If the phone is a few years old, the battery itself may be worn and a replacement could make a big difference."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Riverside Hall cancelled on us, so we moved the offsite to the Old Mill in Lonavala. Same dates."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Is it better to run in the morning or the evening?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Either works, and the best time is the one you'll stick with. Morning runs are easier to protect from the rest of the day and can leave you feeling energised. Evening runs often feel stronger because your body is warmed up, and they can help you unwind after work. If you run in the evening, finish at least an hour or two before bed so it doesn't affect your sleep."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What should I pack for a weekend in the hills?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Layers are the key: a base layer, a warm fleece and a waterproof jacket, because hill weather changes quickly. Comfortable shoes with good grip, a torch, a small first-aid kit, a water bottle and some snacks. A power bank is useful since phones drain faster in the cold. If you're walking, download an offline map in case there's no signal."
+  }
+ ]
+}

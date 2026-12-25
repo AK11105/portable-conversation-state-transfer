@@ -1,0 +1,184 @@
+{
+ "category": "answered",
+ "domain": "presentation",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "finance"
+    ]
+   ],
+   "id": "answer",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "finance leadership"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-answered-audience",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Who exactly is this talk for? I want to set the tone of the first slide.",
+   "form": "value",
+   "id": "dev-answered-audience.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "answer"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "financ",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm writing a talk about our new data platform."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How do I get a coffee stain out of a white shirt?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Rinse it as soon as you can with cold water from the back of the stain, which pushes it out rather than in. Then dab a little dish soap or liquid detergent onto it and gently rub. For older stains, soaking in water with an oxygen-based stain remover works well. Avoid hot water and the dryer until the stain is gone, since heat sets it."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a good name for a houseplant? It's a big fern."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Fernando is a classic choice for a fern. If you like puns, Frond Solo or Fern Gully work well. Some people name plants after the person who gave them, which is a sweet way to remember them. Whatever you choose, ferns like steady moisture and indirect light, so a bright bathroom is often their favourite spot."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My friend says tomatoes are a fruit. Is that right?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Botanically, yes: a tomato develops from the flower and contains seeds, which makes it a fruit. In cooking, though, it's treated as a vegetable because it's savoury and used in main dishes. The same goes for cucumbers, peppers and aubergines. So you're both right, depending on whether you're in a kitchen or a botany class."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "It's a 20-minute slot."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then aim for about 10 slides and one clear ask at the end."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How often should I water a cactus?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "In spring and summer, roughly every two to three weeks, letting the soil dry out completely between waterings. In winter, when it's resting, once a month or even less is enough. Too much water is far more dangerous for a cactus than too little, so when in doubt, wait. A pot with a drainage hole and gritty soil makes a big difference."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure whether to take the train or drive to my cousin's place, it's about 200 km."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "The train lets you rest, read or work, and you avoid the hassle of parking at the other end. Driving gives you flexibility, especially if you want to stop along the way or carry a lot of luggage. If there's a direct train that takes about the same time as driving, I'd take the train. If you'd need two changes, driving might be less stressful."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "I must remember to call my aunt on Sunday, it's her birthday."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A good plan. You could set a phone reminder for the morning so it doesn't slip, and maybe send a short message early in the day so she hears from you before the calls start. If you want to add something small, a photo of the two of you or a recipe of hers you still make is a nice touch. Calling in the late morning tends to catch people before birthday lunches."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Who's the audience, engineers or business stakeholders?"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "It's for the finance leadership team, so business people, not engineers."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How do I stop my phone battery draining so fast?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Lower the screen brightness or turn on auto-brightness, since the screen uses the most power. Turn off background refresh for apps you rarely use, and check the battery settings to see which apps use the most. Location services and constant notifications also drain the battery. If the phone is a few years old, the battery itself may be worn and a replacement could make a big difference."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's the difference between baking soda and baking powder?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Baking soda is pure sodium bicarbonate and needs an acid in the recipe, such as yogurt, buttermilk or lemon juice, to produce the bubbles that make things rise. Baking powder already contains the acid it needs, so it works with neutral ingredients. That's why some recipes use both. Swapping one for the other usually changes the taste and texture, so it's best to follow the recipe."
+  }
+ ]
+}

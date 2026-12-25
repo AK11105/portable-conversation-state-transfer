@@ -11,7 +11,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev]" && pip install -e benchmark
       - run: pytest -q
       - run: pcst bench --out /tmp/results
       - run: pcst bench-multimodal --out /tmp/results
+      - run: crosshand validate && crosshand run --split benchmark/data/dev --out /tmp/crosshand-mock --cache /tmp/crosshand-cache

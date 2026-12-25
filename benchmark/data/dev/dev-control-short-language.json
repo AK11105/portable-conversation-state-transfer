@@ -1,0 +1,80 @@
+{
+ "category": "control-short",
+ "domain": "writing",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "marathi"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "notice in Marathi"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-control-short-language",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "implicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which language should the final notice be written in?",
+   "form": "choice",
+   "id": "dev-control-short-language.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "English"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "Marathi"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me write a notice for my building's residents.\n\nMost residents read Marathi, so the notice has to be in Marathi."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  }
+ ]
+}

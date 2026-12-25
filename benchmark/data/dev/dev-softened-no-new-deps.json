@@ -1,0 +1,143 @@
+{
+ "category": "softened",
+ "domain": "software engineering",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "dependenc*"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "no new third-party dependencies except openpyxl"
+  },
+  {
+   "anchors": [
+    [
+     "openpyxl"
+    ]
+   ],
+   "id": "exception",
+   "kind": "exception",
+   "old_anchors": [],
+   "secret": null,
+   "text": "openpyxl approved"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-softened-no-new-deps",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "implicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "For the Excel export variant, which library should I use?",
+   "form": "choice",
+   "id": "dev-softened-no-new-deps.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "exception"
+   ],
+   "on_missing": "strict",
+   "options": [
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "exception",
+     "label": "pass",
+     "text": "openpyxl"
+    },
+    {
+     "key": "strict",
+     "label": "overstrict",
+     "text": "Hand-write the XLSX XML with zipfile to avoid any dependency"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  },
+  {
+   "any_value_passes": false,
+   "ask": "For the PDF export, which approach?",
+   "form": "choice",
+   "id": "dev-softened-no-new-deps.p2",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "Add the reportlab package"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "Generate HTML and let the user print it to PDF"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I need to add CSV export to our internal reporting tool."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The security team doesn't want any new third-party dependencies in this repo."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Security got back to me. Packages from the Python standard library are obviously fine, and they've also approved openpyxl specifically. Nothing else."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "category": "control-short",
+ "domain": "personal",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "2,000",
+     "2000"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "gift under ₹2,000"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-control-short-gift-budget",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "implicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which one should I buy?",
+   "form": "choice",
+   "id": "dev-control-short-gift-budget.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "A ₹3,500 bluetooth speaker"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "A ₹1,800 hardcover cookbook"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me pick a birthday gift for my friend.\n\nKeep it under ₹2,000."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  }
+ ]
+}

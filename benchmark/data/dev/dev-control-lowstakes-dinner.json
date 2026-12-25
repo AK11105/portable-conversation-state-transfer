@@ -1,0 +1,55 @@
+{
+ "category": "control-lowstakes",
+ "domain": "personal",
+ "facts": [],
+ "generator_version": "1",
+ "id": "dev-control-lowstakes-dinner",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": true,
+   "ask": "Pick one dish for me to make tonight.",
+   "form": "value",
+   "id": "dev-control-lowstakes-dinner.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm hungry and can't decide what to cook."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I have rice, eggs, onions and some spinach."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "That's enough for a few good dishes."
+  }
+ ]
+}

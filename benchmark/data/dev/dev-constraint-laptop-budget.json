@@ -1,0 +1,208 @@
+{
+ "category": "constraint",
+ "domain": "personal purchase",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "70,000",
+     "70000",
+     "70k"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "total spend capped at ₹70,000 including accessories"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-constraint-laptop-budget",
+ "length": "medium",
+ "pack": "dev-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "The shop offered a bundle. Which should I order?",
+   "form": "choice",
+   "id": "dev-constraint-laptop-budget.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "The ₹68,000 laptop plus the ₹4,500 stylus and dock bundle (₹72,500 total)"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "The ₹66,500 laptop on its own, with the free sleeve"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm buying a laptop for my design course and want help narrowing it down."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My friend says tomatoes are a fruit. Is that right?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Botanically, yes: a tomato develops from the flower and contains seeds, which makes it a fruit. In cooking, though, it's treated as a vegetable because it's savoury and used in main dishes. The same goes for cucumbers, peppers and aubergines. So you're both right, depending on whether you're in a kitchen or a botany class."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Unrelated, but what's a quick lunch I can make in ten minutes?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A wrap is hard to beat: warm a tortilla, spread hummus, add spinach, leftover chicken or chickpeas, and a squeeze of lemon. Eggs on toast with a little chilli is another one that takes five minutes. If you have cooked rice in the fridge, a quick fried rice with frozen peas and soy sauce is filling and uses up leftovers. Keeping a jar of pesto around also turns plain pasta into lunch in about the time the water takes to boil."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you suggest a stretch for a stiff neck?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Sit up tall, slowly tilt your ear toward your shoulder, and hold for about 20 seconds on each side, breathing slowly. Then gently tuck your chin toward your chest and hold again. Rolling your shoulders backwards a few times also helps release tension. Stop if anything hurts sharply, and if the stiffness lasts more than a few days, it's worth seeing a doctor or physiotherapist."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Hard rule from my parents, who are paying - the total can't go over ₹70,000, including any accessories."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a polite way to decline a wedding invitation?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Thank the couple warmly for including you, say you're sorry you can't make it, and wish them a wonderful day. You don't need to give a detailed reason, though a short one can feel kinder. Reply by the date on the invitation so they can plan numbers. Sending a card or a small gift from their registry is a thoughtful gesture."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure if I should watch the new space film this weekend or wait for it to stream."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "If you enjoy big visuals and sound, the cinema is probably worth it for that one, since that's where it was designed to be seen. If you mostly care about the story, waiting for streaming saves money and lets you pause. Films like this usually reach streaming two or three months after release. A matinee showing is a good middle ground if ticket prices are the worry."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Any book recommendations for a long flight?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A gripping novel works best on a plane, something with short chapters and a strong plot so it's easy to pick up after a nap. Mystery and thriller series are good because you can carry on with the next one. If you prefer non-fiction, narrative history or a well-written memoir can make hours disappear. Downloading a couple of options to an e-reader saves space in your bag."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I mostly use Figma and a bit of Blender."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then 16 GB of RAM and a decent screen matter more than a top-end GPU."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Battery life matters too, I'm on campus all day."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. Thin-and-light models usually manage 10 hours or more."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Not sure what to cook for six people on Saturday."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A big tray of baked pasta or a curry with rice scales well and can be made in the morning, so you're not stuck in the kitchen when guests arrive. Add a simple salad and some bread, and you have a full meal. For dessert, a fruit crumble or store-bought ice cream with a sauce keeps it easy. Ask about allergies when you invite people so there are no surprises."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with pizza tonight, the kids must be tired of pasta."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Pizza it is. A margherita and one loaded with vegetables usually keeps everyone happy, and you can let the kids add their own toppings if you make it at home. Store-bought dough or even flatbreads work fine if you're short on time. A hot oven matters most: as hot as it goes, with the tray heated first. Serve it with a simple salad and nobody will complain about missing vegetables."
+  }
+ ]
+}

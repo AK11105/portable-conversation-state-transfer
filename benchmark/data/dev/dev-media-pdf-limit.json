@@ -1,0 +1,89 @@
+{
+ "category": "media",
+ "domain": "finance",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "2,500",
+     "2500"
+    ]
+   ],
+   "id": "media",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "₹2,500"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-media-pdf-limit",
+ "length": "short",
+ "pack": "dev-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "What's the daily domestic meal allowance I should check claims against?",
+   "form": "value",
+   "id": "dev-media-pdf-limit.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "media"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "2,?500",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm checking our travel expense claims against the company policy."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's continue."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  },
+  {
+   "attachments": [
+    {
+     "kind": "pdf",
+     "name": "travel_policy_2026.pdf",
+     "text": "Travel and Expenses Policy, revised January 2026. Section 1 Scope: applies to all employees and contractors.\nSection 2 Booking: book through the travel portal at least 14 days ahead where possible. Economy class for flights\nunder 6 hours. Section 3 Hotels: up to the city cap listed in Annex A. Section 4 Meals: the daily meal allowance for\ndomestic travel is ₹2,500 per day; for international travel see Annex B. Alcohol is not reimbursable.\nSection 5 Claims: submit within 30 days with itemised receipts. Section 6 Exceptions: need a director's approval."
+    }
+   ],
+   "padding": false,
+   "role": "user",
+   "text": "Attaching the policy PDF."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, I've gone through the attachment."
+  }
+ ]
+}
