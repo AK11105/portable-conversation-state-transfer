@@ -1,4 +1,4 @@
-"""crosshand: generate | validate | seal | verify | run | report | scale | diary"""
+"""crosshand: generate | validate | seal | verify | run | report | scale | agree | diary"""
 
 from __future__ import annotations
 
@@ -63,6 +63,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     sc.add_argument("--lengths", default=None, help="comma-separated target lengths in tokens, default 500..128000")
     sc.add_argument("--seeds", default=None, help="comma-separated seeds, default 0,1")
     sc.add_argument("--charts", default=None, help="also write SVG charts here (needs matplotlib)")
+
+    ag = sub.add_parser("agree", help="agreement track: does a handover say what the user agreed to? (model-free)")
+    ag.add_argument("--out", help="run directory; leave out to only validate the pack")
+    ag.add_argument("--pack", default=str(PACKS / "agree-dev-v1.yaml"))
+    ag.add_argument("--methods", default=None, help="comma-separated, default all")
 
     d = sub.add_parser("diary", help="daily-use log of model switches")
     dsub = d.add_subparsers(dest="dcmd", required=True)
@@ -131,6 +136,17 @@ def main(argv: Optional[list[str]] = None) -> int:
 
             charts(a.out, a.charts)
         print(f"wrote {a.out}")
+    elif a.cmd == "agree":
+        from . import agree
+
+        probs = agree.validate(agree.load_pack(a.pack))
+        if probs or not a.out:
+            print("\n".join(probs) or "ok")
+            return 1 if probs else 0
+        res = agree.run(a.pack, a.out, a.methods.split(",") if a.methods else None, log=lambda *x: None)
+        for m, v in res.items():
+            print(f"{m:22} carried {v['carried']:.0%}  right status {v['status_accuracy']:.0%}  "
+                  f"false agreement {v['false_agreement']:.0%}  lost rejection {v['lost_rejection']:.0%}  {v['tokens']} tokens")
     elif a.cmd == "diary":
         from . import diary
 

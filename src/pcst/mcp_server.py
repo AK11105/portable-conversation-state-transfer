@@ -131,6 +131,14 @@ TOOLS: list[dict[str, Any]] = [
         }, "required": ["session", "id"]},
     },
     {
+        "name": "pcst_unsettled",
+        "description": "List the few items in a session that the user never settled: things the assistant suggested or stated that nobody answered, and things that were argued but not decided. Show them to the user and ask. Read-only: the user records their answers themselves with `pcst review` or in the web app, so a model can't mark something as agreed.",
+        "inputSchema": {"type": "object", "properties": {"session": {"type": "string"},
+                        "limit": {"type": "integer", "description": "How many, most important first (default 5)"}},
+                        "required": ["session"]},
+        "annotations": {"readOnlyHint": True},
+    },
+    {
         "name": "pcst_search",
         "description": "Search all saved sessions for items (goals, constraints, decisions, ...) and conversation turns containing some words.",
         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
@@ -225,6 +233,12 @@ class Server:
                 changes = {k: a[k] for k in ("text", "status", "strength", "blocking", "resolution") if a.get(k) is not None}
                 r = ops.update_item(st, a["session"], a["id"], confirm=bool(a.get("confirm")), **changes)
                 return f"Updated {a['id']} in {r['session']} (v{r['version']})."
+            if name == "pcst_unsettled":
+                items = ops.review(st, a["session"], limit=int(a.get("limit") or 5))["items"]
+                if not items:
+                    return "Nothing unsettled: every item is the user's own words or already settled."
+                return "\n".join(f"- {i['id']} ({'argued, never settled' if i['status'] == 'contested' else 'never answered'}): {i['text']}"
+                                 for i in items) + "\n\nAsk the user about these. They record answers with `pcst review " + a["session"] + "` or in the web app."
             if name == "pcst_search":
                 hits = ops.search(st, a["query"])
                 return "\n".join(f"- {h['session']} {h['id']} ({h['kind']}): {h['text']}" for h in hits) or "No matches."

@@ -167,3 +167,11 @@ def test_review_over_the_web_api(tmp_path):
     item = next(i for i in res["items"] if "compost" in i["text"])
     code, res = app.route("POST", "/api/sessions/t/review", {"answers": {item["id"]: "reject"}})
     assert code == 200 and res["rejected"] == [item["id"]]
+
+
+def test_mcp_lists_unsettled_items_read_only(tmp_path):
+    from pcst.mcp_server import TOOLS
+
+    tool = next(t for t in TOOLS if t["name"] == "pcst_unsettled")
+    assert tool["annotations"]["readOnlyHint"] is True
+    assert "can't mark something as agreed" in tool["description"]
