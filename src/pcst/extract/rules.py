@@ -20,6 +20,17 @@ rules-v3 (25 Dec 2026) changes, all structural rather than new cue words where p
   * off-topic exchanges (no shared vocabulary with the task, or an explicit "unrelated, but") are demoted:
     their items can't become hard constraints and are packed last
   * a few generic change, blocker and rule phrasings ("switching to", "can't ... until", "no exceptions")
+
+rules-v4 (25 Dec 2026), from a breakdown of what rules-v3 missed on the dev chats and the first scaling pack
+(nearly every miss was a sentence no cue matched, not a budget cut):
+  * an assistant question with one content word ("Who is officiating?") still counts, when it ends the turn
+  * plain commitments are decisions: "let's book ...", "we'll have ...", and short definite statements of the
+    current choice ("Dinner will be ...", "The colour scheme is ...")
+  * reversals worded as "drop that", "make the X ...", "not using X any more", "it's X now", "send X to"
+  * rules worded as limits without rule words: "keep the total budget under 18,000 euros", "no music after
+    10:30", "nothing may ...", "can't run longer than", "nobody posts ...", sentence-initial "No X ...",
+    "for more than", "a retry limit of three, no more", "needs a second reviewer"
+  * "I want / we need ..." from the user is kept as a soft constraint
 """
 
 from __future__ import annotations
@@ -49,7 +60,7 @@ from ..schema import (
     new_document,
 )
 
-EXTRACTOR_ID = "rules-v3"
+EXTRACTOR_ID = "rules-v4"
 
 # --------------------------------------------------------------------------- lexicons
 
@@ -63,14 +74,20 @@ HARD_CUES = re.compile(
     r"can'?t install|cannot install|no outbound|nothing that calls out|we can'?t use|only ever|"
     r"no exceptions?|not negotiable|isn'?t negotiable|absolutely (?:no|nothing|not)|nothing with|"
     r"can'?t (?:have|be|go|cost) (?:more|over|above|higher|heavier|longer)|anything (?:heavier|more|above|over|past|beyond|longer|older)|"
-    r"needs? (?:my|a|an|two|one|the|our)(?: [\w-]+){0,2} (?:sign-?off|sign off|approval|approvers?)|requires? (?:that|a|an|two)|only if|"
-    r"keep (?:it|this|them|the \w+) (?:under|below|within)|(?:under|below|within|at most|up to|over|above) (?:₹|\$|€|£|rs\.? ?)\s?\d)",
+    r"needs? (?:my|a|an|two|one|the|our)(?: [\w-]+){0,2} (?:sign-?off|sign off|approval|approvers?|reviewers?|reviews?)|requires? (?:that|a|an|two)|only if|"
+    r"keep (?:it|this|them|the \w+) (?:under|below|within)|(?:under|below|within|at most|up to|over|above) (?:₹|\$|€|£|rs\.? ?)\s?\d|"
+    r"keep (?:the |our |this |that )?(?:[\w-]+ ){0,4}(?:under|below|within)\b|"
+    r"(?:under|below|within|at most|no more than|up to) [\d][\d,.]*\s?(?:k\b)?\s?(?:euros?|dollars?|pounds?|rupees?|usd|eur|gbp|inr)\b|"
+    r"\bno\b[^.]{0,40}\b(?:after|before|past) \d|\bno\b[^.]{0,40}\b(?:longer|more|later|earlier|bigger|heavier|older) than\b|"
+    r"nothing (?:may|can|should|is allowed to)\b|can'?t (?:run|take|last) (?:\w+ )?(?:longer|more|over)|"
+    r"\b(?:can'?t|cannot|mustn'?t)\b[^.]{0,50}\bmore than\b|\bno more[.!]?$|\blimit of\b|curfew)",
     re.I,
 )
 NEG_ACTION = re.compile(
     r"\b(can'?t|cannot|won'?t|isn'?t|aren'?t|not to be|nobody|no one|don'?t|do not|doesn'?t|does not|please don'?t|never|not)\b"
     r"[^.]{0,40}?\b(claim|push|pushes|touch|touching|grow|exceed|go over|send|share|process|processed|install|retry|tune|do|want|allow|take|"
     r"refactor|refactoring|rewrite|rewriting|move|deploy|merge|ship|show|include|use|permit|leave|cross|delete|change|"
+    r"post|posts|sand|sands|replace|replaces|paint|paints|book|books|pay|pays|store|stores|"
     r"an option|allowed|permitted)\b",
     re.I,
 )
@@ -84,6 +101,8 @@ HARD_EXCLUDE = re.compile(
     r"i can'?t see|can'?t check|doesn'?t (?:say|mention))\b",
     re.I,
 )
+NO_START = re.compile(r"^(?:and |so |but )?(?:absolutely )?no (?!worries|problem|idea|rush|thanks|need\b|way\b|clue|one\b|doubt)[\w-]+", re.I)
+WANT_NEED = re.compile(r"^(?:i|we) (?:really )?(?:want|need)\b(?! (?:to know|help|you to (?:help|explain|tell)))", re.I)
 DIET = re.compile(r"\b(vegetarian|vegan|allergic|allergy|halal|kosher|gluten[- ]free|lactose)\b", re.I)
 LABEL_CARRY = re.compile(r"\b(constraint|rule[s]?|requirement|non-negotiable|important)\b\s*(from [^:]+)?:", re.I)
 ANAPHORIC = re.compile(r"^(?:(that'?s|this is|it'?s|that is|decision made|final)\b[^.]{0,30}|[a-z]+ it)[.!]?$", re.I)
@@ -116,15 +135,25 @@ DECISION_CUES = re.compile(
     r"is our \w+ going forward|\w+ it is[.!]?$|skip the|use that|let'?s keep|switch (?:all|to|the)|i switched to|"
     r"should (?:describe|use|say|be written)|i want the \w+ to|^just the|we'?re going with|we picked|we chose|"
     r"change the \w+(?: \w+)? to|change of plans?|is now for|move the \w+ slide|go for it|"
-    r"(?:we'?re |i'?m )?switching (?:\w+ ){0,3}to|switched (?:\w+ ){0,3}to|moved (?:\w+ ){0,4}to|changed (?:\w+ ){0,4}to|"
+    r"(?:we'?re |i'?m )?switching (?:\w+ ){0,3}to|^switch (?:\w+ ){1,3}to|switched (?:\w+ ){0,3}to|moved (?:\w+ ){0,4}to|changed (?:\w+ ){0,4}to|"
     r"(?:we'?re |i'?m )(?:now )?(?:aiming|going) (?:at|for)|settled on|decided on|we'?ve booked|we booked|we'?ve picked|"
-    r"the plan is to|is off the table|\w+ is out)\b",
+    r"the plan is to|is off the table|\w+ is out|"
+    r"let'?s (?:book|pick|choose|take|hire|order|buy|get|fly|stay|run|store|make|have|put|send|schedule|set)|"
+    r"we'?ll (?:have|buy|book|fly|stay|take|run|store|send|hire|order|get|make|put|go to|go for)|"
+    r"drop that|dropping that|we'?re dropping|not using (?:\w+ ){1,3}any ?more|it'?s [\w' -]{2,30} now|"
+    r"is the [\w-]+ now|^make (?:the )?[\w-]+|^send [\w-]+ to|^move the [\w-]+ to)\b",
+    re.I,
+)
+# a short definite statement of the current choice: "Dinner will be a plated meal.", "The colour scheme is sage."
+CHOICE_STATEMENT = re.compile(
+    r"^(?:the |our )?[\w' -]{2,30}? (?:will be|is going to be|is|are) (?:a |an |the )?[\w'£$€₹.,-]+(?: [\w'£$€₹.,-]+){0,6}[.!]?$",
     re.I,
 )
 SUPERSEDE_CUES = re.compile(
     r"\b(actually|scrap|scratch that|change of plans?|instead of|instead\b|switch|no longer|drop \w+|"
     r"rather stay|change the|not seed|is now for|don't want|wait,? no|i switched|rather than|skip the|"
-    r"switching|switched|moved|changed|is off the table|is out|not doing|cancelled|canceled)\b",
+    r"switching|switched|moved|changed|is off the table|is out|not doing|cancelled|canceled|drop that|dropping|"
+    r"not using|any ?more|^make\b|now\b)\b",
     re.I,
 )
 REJECT_PATTERNS = [
@@ -442,7 +471,8 @@ class RuleExtractor:
                 self._media(ctx, ev)  # artifacts only: tool output is not user authority
             return  # tool output is evidence of results, not user authority
         if ev.role == "assistant":
-            qs = [x for x in sentences(ev.content) if x.strip().endswith("?") and len(content_words(x)) >= 3]
+            all_s = sentences(ev.content)
+            qs = [x for x in all_s if x.strip().endswith("?") and (len(content_words(x)) >= 3 or (x is all_s[-1] and content_words(x)))]
             if ctx.pending_question and not self._offtopic:
                 ctx.unanswered.append(ctx.pending_question)
             if not self._offtopic:
@@ -465,6 +495,7 @@ class RuleExtractor:
                 merged[-1] = merged[-1].rstrip() + " " + sent.strip()
             else:
                 merged.append(sent)
+        before = sum(1 for e in ctx.doc.entities() if ev.event_id in e.provenance.source_refs)
         carry = False
         supersede_mode = False
         # a short user turn is one thought: keep it whole, so the reason or detail beside the cue survives
@@ -483,10 +514,32 @@ class RuleExtractor:
             ctx.prev_sentence = sent
             carry = bool(LABEL_CARRY.search(sent)) and ev.role in ("user", "system")
             self._dependencies_in(ctx, ev, sent)
+        if ev.role == "user" and not self._offtopic and len(merged) == 1 and not ev.media:
+            self._short_directive(ctx, ev, merged[0], before)
         if ev.media:
             self._media(ctx, ev)
         ctx.last_assistant = ev if ev.role == "assistant" else ctx.last_assistant
         ctx.pending_rejected = []
+
+    def _short_directive(self, ctx: _Ctx, ev: Event, sent: str, before: int) -> None:
+        """A one-sentence user turn that no cue claimed ("Store the intermediate tables as CSV.", "An island with
+        seating for four.") is still the user setting something: keep it as a decision at lower confidence."""
+        if sum(1 for e in ctx.doc.entities() if ev.event_id in e.provenance.source_refs) > before:
+            return
+        s = _PLACEHOLDER.sub("", sent).strip()
+        words = s.split()
+        if not (3 <= len(words) <= 14) or s.endswith("?") or ACCEPT.match(s) or OFFTOPIC_MARK.match(s):
+            return
+        if re.match(r"^(?:let'?s (?:keep going|continue|start|begin|get started|move on|pick up)|thanks|thank you|hi|hello|ok|okay)\b", s, re.I):
+            return
+        concrete = re.search(r"\d", s) or re.search(r"(?<!^)\b[A-Z][a-z]+", s) or len(content_words(s)) >= 3
+        if not concrete:
+            return
+        self._decision(ctx, ev, s)
+        for d in ctx.doc.state.decisions[-1:]:
+            if ev.event_id in d.provenance.source_refs and "directive" not in d.tags:
+                d.tags.append("directive")
+                d.provenance.confidence = min(d.provenance.confidence, 0.6)
 
     def _prov(self, ev: Event, sent: str, conf: float) -> Provenance:
         origin = {"user": Origin.USER, "assistant": Origin.ASSISTANT, "tool": Origin.TOOL, "system": Origin.SYSTEM}[ev.role]
@@ -571,13 +624,17 @@ class RuleExtractor:
                 self._preference(ctx, ev, s)
             elif PRIORITY_OVER.search(s) or PRIORITY_MORE.search(s):
                 self._constraint(ctx, ev, s, "hard", 0.85)
-            elif hard or DIET.search(s):
+            elif hard or DIET.search(s) or (NO_START.search(s) and len(s.split()) >= 3 and not s.endswith("?")):
                 strength = "soft" if SOFT_CUES.search(s) else "hard"
                 self._constraint(ctx, ev, s, strength, 0.9)
+            elif WANT_NEED.search(s) and len(content_words(s)) >= 3 and not s.endswith("?"):
+                self._constraint(ctx, ev, s, "soft", 0.7)
             elif carry and len(content_words(s)) >= 4 and not s.endswith("?"):
                 self._constraint(ctx, ev, s, "hard", 0.75)
 
-            if DECISION_CUES.search(s) and not s.endswith("?"):
+            is_choice = (CHOICE_STATEMENT.match(s) and len(s.split()) <= 14 and not hard and not UNCERTAIN_CUES.search(s)
+                         and not re.match(r"^(?:it|that|this|there|here|which|what|who|i|you|he|she|they|we)\b", s, re.I))
+            if (DECISION_CUES.search(s) or is_choice) and not s.endswith("?"):
                 superseded = self._decision(ctx, ev, s, supersede_mode=supersede_mode)
 
             if UNCERTAIN_CUES.search(s):

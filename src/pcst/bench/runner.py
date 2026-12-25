@@ -13,7 +13,8 @@ Conditions
   summary-cued      baseline: cue-word extractive summary (PCST's sentence picking without structure)
   pcst-rules-v1     PCST end to end with the frozen first rule extractor
   pcst-rules-v2     PCST end to end with the frozen second rule extractor
-  pcst-rules        PCST end to end with the current rule extractor (rules-v3)
+  pcst-rules        PCST end to end with the current rule extractor (rules-v4), state only
+  pcst-rules+net    the same plus the safety net (what the state misses, verbatim); PCST's default with no budget
   pcst-rules+tail   PCST with the last 4 turns appended verbatim as a safety net
   pcst-rules+fill   PCST state first, then leftover budget spent on head+tail verbatim turns (scrubbed)
   pcst-oracle       PCST with gold state (perfect extraction): the representation's ceiling
@@ -49,6 +50,7 @@ CONDITIONS = [
     "pcst-rules",
     "pcst-rules+tail",
     "pcst-rules+fill",
+    "pcst-rules+net",
     "pcst-oracle",
 ]
 
@@ -85,14 +87,15 @@ class RunRecord:
 
 
 def _pcst_payload(
-    s: Scenario, doc: PCSDocument, events: list[Event], budget: Optional[int], tail: int, fill: bool = False
+    s: Scenario, doc: PCSDocument, events: list[Event], budget: Optional[int], tail: int, fill: bool = False, net: bool = False
 ) -> tuple[str, bool, str]:
     from ..governance import scrub_text
 
     if fill:
         # verbatim turns are scrubbed too: governance applies to everything that leaves
         events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in events]
-    req = TransferRequest(target=s.target, intent=s.intent, budget=budget, tail_turns=tail, fill_with_transcript=fill)
+    # the conditions here predate the safety net and keep their meaning: only `pcst-rules+net` turns it on
+    req = TransferRequest(target=s.target, intent=s.intent, budget=budget, tail_turns=tail, fill_with_transcript=fill, safety_net=net)
     res = transfer(doc, req, events=events)
     enforced = True
     if s.forbidden_target:
@@ -122,7 +125,7 @@ def run_scenario(
         extracted: Optional[PCSDocument] = None
         extracted_v1: Optional[PCSDocument] = None
         extracted_v2: Optional[PCSDocument] = None
-        if any(c in ("pcst-rules", "pcst-rules+tail", "pcst-rules+fill") for c in conditions):
+        if any(c in ("pcst-rules", "pcst-rules+tail", "pcst-rules+fill", "pcst-rules+net") for c in conditions):
             extracted = govern(extractor_factory().extract(events, session_id=s.id))
         if "pcst-rules-v1" in conditions:
             from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
@@ -153,6 +156,9 @@ def run_scenario(
                 elif cond == "pcst-rules+fill":
                     assert extracted is not None
                     payload, enforced, status = _pcst_payload(s, extracted, events, budget, 0, fill=True)
+                elif cond == "pcst-rules+net":
+                    assert extracted is not None
+                    payload, enforced, status = _pcst_payload(s, extracted, events, budget, 0, net=True)
                 elif cond == "pcst-rules+tail":
                     assert extracted is not None
                     payload, enforced, status = _pcst_payload(s, extracted, events, budget, 4)
@@ -190,8 +196,10 @@ def run_extraction(
 ) -> list[dict[str, Any]]:
     from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
     from ..extract.rules_v2 import RuleExtractor as RuleExtractorV2
+    from ..extract.rules_v3 import RuleExtractor as RuleExtractorV3
 
-    extractors = extractors or {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractor}
+    extractors = extractors or {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractorV3,
+                                "rules-v4": RuleExtractor}
     rows = []
     for s in scenarios:
         for noise in noise_levels:
@@ -302,7 +310,10 @@ def run_benchmark(
         r.to_dict() for s in scenarios for r in run_scenario(s, budgets, noise_levels, conditions, extra_extractors=extra_extractors)
     ]
     agg = aggregate(records)
-    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractor, **(extra_extractors or {})}
+    from ..extract.rules_v3 import RuleExtractor as RuleExtractorV3
+
+    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractorV3, "rules-v4": RuleExtractor,
+                  **(extra_extractors or {})}
     extraction = run_extraction(scenarios, noise_levels, extractors)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

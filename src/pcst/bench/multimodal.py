@@ -130,7 +130,7 @@ def run_multimodal(scenario_root: str | Path = "scenarios", noise_levels: tuple[
                                 fill = cond.endswith("+fill")
                                 evs = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in captioned] if fill else events
                                 req = TransferRequest(target=target, intent=s.intent, budget=budget, capabilities=caps,
-                                                      media_store=store, fill_with_transcript=fill)
+                                                      media_store=store, fill_with_transcript=fill, safety_net=False)
                                 res = transfer(doc, req, events=evs)
                                 if not res.ok or res.payload is None:
                                     text = ""

@@ -14,7 +14,7 @@ def test_rules_extract_dev01(scenario):
     assert "Zq51HxQ2pLmN8vT4qR7wYzA0bC3dE6fG9hJ" not in doc.to_json()
     assert any(q.blocking for q in doc.state.questions)
     for e in doc.entities():
-        assert e.provenance.source_refs and e.provenance.extractor == "rules-v3"
+        assert e.provenance.source_refs and e.provenance.extractor == "rules-v4"
 
 
 def test_incremental_update_supersedes():
