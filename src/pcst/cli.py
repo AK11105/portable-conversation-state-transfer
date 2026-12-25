@@ -143,10 +143,14 @@ def cmd_diff(a: argparse.Namespace) -> int:
 
 def _do_transfer(a: argparse.Namespace, st: Store, message: Optional[str]):  # noqa: ANN202
     doc = st.load(a.session, getattr(a, "version", None))
-    events = st.events(a.session) if a.tail else None
+    events = None
+    if a.tail or a.fill:
+        from .governance import scrub_text
+
+        events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in st.events(a.session)]
     req = TransferRequest(
         target=a.target, intent=a.intent, budget=a.budget, user_message=message, tail_turns=a.tail, model=a.model,
-        allow_overflow=not a.strict,
+        allow_overflow=not a.strict, fill_with_transcript=a.fill,
     )
     res = transfer(doc, req, events=events)
     st.record_transfer(a.session, doc.session.version, a.target, a.intent, res.status, res.report())
@@ -254,7 +258,12 @@ def cmd_bench(a: argparse.Namespace) -> int:
     from .bench.runner import run_benchmark
 
     splits = a.split.split(",") if a.split else None
-    res = run_benchmark(a.scenarios, a.out, splits=splits)
+    extra = None
+    if a.extractor == "llm":
+        from .extract.llm import LLMExtractor
+
+        extra = {"llm": lambda: LLMExtractor(provider=a.provider or "anthropic", model=a.model)}
+    res = run_benchmark(a.scenarios, a.out, splits=splits, extra_extractors=extra)
     path = write_report(res, a.out)
     print(Path(path).read_text())
     return 0
@@ -317,6 +326,8 @@ def build_parser() -> argparse.ArgumentParser:
                         choices=["SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_ESCALATION"])
         sp.add_argument("--budget", "-b", type=int, default=None, help="token budget for the state")
         sp.add_argument("--tail", type=int, default=0, help="also include the last N turns verbatim")
+        sp.add_argument("--fill", action="store_true",
+                        help="spend leftover budget on verbatim turns (first user turn + most recent), secrets scrubbed")
         sp.add_argument("--model", default=None)
         sp.add_argument("--strict", action="store_true", help="fail instead of overflowing the budget for protected items")
 
@@ -359,7 +370,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("bench", help="offline fidelity benchmark")
     sp.add_argument("--scenarios", default="scenarios")
     sp.add_argument("--out", default="results")
-    sp.add_argument("--split", default=None, help="comma-separated splits, e.g. dev,heldout")
+    sp.add_argument("--split", default=None, help="comma-separated splits, e.g. dev,heldout_v2")
+    sp.add_argument("--extractor", choices=["rules", "llm"], default="rules",
+                    help="llm adds pcst-llm conditions (needs a provider key)")
+    sp.add_argument("--provider", default=None, help="for --extractor llm: anthropic | openai | local")
+    sp.add_argument("--model", default=None)
     sp.set_defaults(fn=cmd_bench)
 
     sp = sub.add_parser("bench-behavior", help="behavioral probes against a real model")

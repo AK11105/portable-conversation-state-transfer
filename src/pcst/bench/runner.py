@@ -14,6 +14,7 @@ Conditions
   pcst-rules-v1     PCST end to end with the frozen first rule extractor
   pcst-rules        PCST end to end with the current rule extractor (rules-v2)
   pcst-rules+tail   PCST with the last 4 turns appended verbatim as a safety net
+  pcst-rules+fill   PCST state first, then leftover budget spent on head+tail verbatim turns (scrubbed)
   pcst-oracle       PCST with gold state (perfect extraction): the representation's ceiling
 """
 
@@ -45,6 +46,7 @@ CONDITIONS = [
     "pcst-rules-v1",
     "pcst-rules",
     "pcst-rules+tail",
+    "pcst-rules+fill",
     "pcst-oracle",
 ]
 
@@ -81,9 +83,15 @@ class RunRecord:
 
 
 def _pcst_payload(
-    s: Scenario, doc: PCSDocument, events: list[Event], budget: Optional[int], tail: int
+    s: Scenario, doc: PCSDocument, events: list[Event], budget: Optional[int], tail: int, fill: bool = False
 ) -> tuple[str, bool, str]:
-    res = transfer(doc, TransferRequest(target=s.target, intent=s.intent, budget=budget, tail_turns=tail), events=events)
+    from ..governance import scrub_text
+
+    if fill:
+        # verbatim turns are scrubbed too: governance applies to everything that leaves
+        events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in events]
+    req = TransferRequest(target=s.target, intent=s.intent, budget=budget, tail_turns=tail, fill_with_transcript=fill)
+    res = transfer(doc, req, events=events)
     enforced = True
     if s.forbidden_target:
         forbidden = transfer(doc, TransferRequest(target=s.forbidden_target, intent=s.intent, budget=budget))
@@ -99,7 +107,11 @@ def run_scenario(
     noise_levels: list[int] = DEFAULT_NOISE,
     conditions: list[str] = CONDITIONS,
     extractor_factory: Callable[[], Any] = RuleExtractor,
+    extra_extractors: Optional[dict[str, Callable[[], Any]]] = None,
 ) -> list[RunRecord]:
+    """extra_extractors: {"llm": factory} adds condition "pcst-llm" (and "pcst-llm+tail")."""
+    extra_extractors = extra_extractors or {}
+    conditions = list(conditions) + [c for n in extra_extractors for c in (f"pcst-{n}", f"pcst-{n}+tail") if c not in conditions]
     out: list[RunRecord] = []
     oracle = gold_to_pcs(s)
     for noise in noise_levels:
@@ -107,12 +119,13 @@ def run_scenario(
         t_tokens = estimate_tokens(render_transcript(events))
         extracted: Optional[PCSDocument] = None
         extracted_v1: Optional[PCSDocument] = None
-        if any(c in ("pcst-rules", "pcst-rules+tail") for c in conditions):
+        if any(c in ("pcst-rules", "pcst-rules+tail", "pcst-rules+fill") for c in conditions):
             extracted = govern(extractor_factory().extract(events, session_id=s.id))
         if "pcst-rules-v1" in conditions:
             from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
 
             extracted_v1 = govern(RuleExtractorV1().extract(events, session_id=s.id))
+        extra_docs = {n: govern(f().extract(events, session_id=s.id)) for n, f in extra_extractors.items()}
         for budget in budgets:
             for cond in conditions:
                 status = "DELIVERED"
@@ -127,9 +140,15 @@ def run_scenario(
                 elif cond == "pcst-rules":
                     assert extracted is not None
                     payload, enforced, status = _pcst_payload(s, extracted, events, budget, 0)
+                elif cond == "pcst-rules+fill":
+                    assert extracted is not None
+                    payload, enforced, status = _pcst_payload(s, extracted, events, budget, 0, fill=True)
                 elif cond == "pcst-rules+tail":
                     assert extracted is not None
                     payload, enforced, status = _pcst_payload(s, extracted, events, budget, 4)
+                elif cond.startswith("pcst-") and cond.removeprefix("pcst-").removesuffix("+tail") in extra_docs:
+                    name = cond.removeprefix("pcst-").removesuffix("+tail")
+                    payload, enforced, status = _pcst_payload(s, extra_docs[name], events, budget, 4 if cond.endswith("+tail") else 0)
                 else:
                     raise ValueError(f"unknown condition {cond}")
                 rep = score_payload(
@@ -261,11 +280,17 @@ def run_benchmark(
     noise_levels: list[int] = DEFAULT_NOISE,
     conditions: list[str] = CONDITIONS,
     splits: Optional[list[str]] = None,
+    extra_extractors: Optional[dict[str, Callable[[], Any]]] = None,
 ) -> dict[str, Any]:
+    from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
+
     scenarios = load_scenarios(scenario_root, splits)
-    records = [r.to_dict() for s in scenarios for r in run_scenario(s, budgets, noise_levels, conditions)]
+    records = [
+        r.to_dict() for s in scenarios for r in run_scenario(s, budgets, noise_levels, conditions, extra_extractors=extra_extractors)
+    ]
     agg = aggregate(records)
-    extraction = run_extraction(scenarios, noise_levels)
+    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractor, **(extra_extractors or {})}
+    extraction = run_extraction(scenarios, noise_levels, extractors)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "payload_runs.json").write_text(json.dumps(records, indent=1))

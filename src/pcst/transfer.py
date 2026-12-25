@@ -35,6 +35,7 @@ class TransferRequest:
     user_message: Optional[str] = None
     allow_overflow: bool = True
     tail_turns: int = 0
+    fill_with_transcript: bool = False
     model: Optional[str] = None
     target_profile: Optional[str] = None  # override: hosted | local | same_environment
 
@@ -84,6 +85,7 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
         withhold_ids=elig.drop_ids,
         tail_events=events,
         tail_turns=req.tail_turns,
+        fill_events=events if req.fill_with_transcript else None,
     )
 
     # validation (RFC 12.7): protected continuity preserved, budget respected or explicitly overflowed

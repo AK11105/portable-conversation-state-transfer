@@ -133,8 +133,11 @@ def build_plan(
     with_meta: bool = True,
     tail_events: Optional[list[Event]] = None,
     tail_turns: int = 0,
+    fill_events: Optional[list[Event]] = None,
     overhead_tokens: int = 120,
 ) -> TransferPlan:
+    """fill_events: after packing state, spend whatever budget is left on verbatim turns
+    (first user turn, then the most recent turns). A safety net for extraction misses."""
     if intent not in INTENT_ORDER:
         raise ValueError(f"unknown intent {intent}; expected one of {INTENTS}")
     plan = TransferPlan(intent=intent, budget=budget)
@@ -200,6 +203,27 @@ def build_plan(
                 used += add(e, max_chars=int(room))
             else:
                 plan.dropped.append(e.id)
+
+    if fill_events:
+        events = list(fill_events)
+        room = None if budget is None else budget - used
+        picked: list[Event] = []
+        if room is None:
+            picked = events
+        elif room > 40:
+            first_user = next((e for e in events if e.role == "user"), None)
+            cand = ([first_user] if first_user else []) + [e for e in reversed(events) if e is not first_user]
+            for e in cand:
+                t = estimate_tokens(render_transcript([e])) + 1
+                if t <= room:
+                    picked.append(e)
+                    room -= t
+                elif e is not first_user:
+                    break
+            picked.sort(key=lambda e: e.index)
+        if picked:
+            plan.tail = picked
+            used += estimate_tokens(render_transcript(picked))
 
     for kind in order:
         items = [pi for pi in chosen if pi.entity.kind == kind]  # type: ignore[attr-defined]

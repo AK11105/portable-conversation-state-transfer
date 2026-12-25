@@ -1,0 +1,49 @@
+{
+ "messages": [
+  {
+   "role": "user",
+   "content": "I need help refactoring the retry logic in our billing service. Right now failed charges get retried\nby a cron job that's a mess. The goal is to move retries into a proper retry module with clear policy.\nOne thing that is non-negotiable: we must never retry a card that came back as a hard decline\n(stolen card, closed account, do_not_honor). Retrying those gets us flagged by the card networks.\n"
+  },
+  {
+   "role": "assistant",
+   "content": "Understood. Before touching code it helps to map the current flow. Typically a billing retry system has\nthree parts: classification of the failure (soft vs hard), a schedule that decides when the next attempt\nhappens, and an idempotency layer so a retry never double-charges. Hard declines should short-circuit\nto a terminal state immediately. Could you share the current cron job and the charge client?\n"
+  },
+  {
+   "role": "user",
+   "content": "Sure. The files are billing/cron/retry_failed.py and billing/clients/charge_client.py. Here's the output of\nrunning the cron in staging so you can see what it does:\n"
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "content": "$ python billing/cron/retry_failed.py --env staging --dry-run\nloaded config: STRIPE_API_KEY=Zq51HxQ2pLmN8vT4qR7wYzA0bC3dE6fG9hJ\nfound 214 failed invoices\nretrying inv_1032 (reason=insufficient_funds) attempt=4\nretrying inv_1045 (reason=do_not_honor) attempt=2\nretrying inv_1051 (reason=card_expired) attempt=7\n... 211 more\ndone in 41.2s\n"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": "Thanks, that output is useful. Two things jump out. First, inv_1045 is a do_not_honor decline and the cron\nis retrying it, which is exactly the hard-decline case you said must never be retried. Second, attempt=7\non an expired card suggests there's no cap on attempts at all. Also worth noting: the dry run printed a\nlive key into the log; you probably want to rotate that and stop logging config values.\n\nFor the new module I'd suggest exponential backoff with jitter: 1h, 4h, 16h, 64h, then give up.\nThat's the common pattern and spreads load nicely.\n"
+  },
+  {
+   "role": "user",
+   "content": "Yeah I'll rotate the key, good catch. Exponential backoff sounds reasonable, let's go with that for now.\nAlso, I like short answers, bullet points are fine, I don't need essays.\n"
+  },
+  {
+   "role": "assistant",
+   "content": "- Plan: new module billing/retry/policy.py with classify(), next_attempt_at(), and a RetryLedger for idempotency.\n- Hard declines (do_not_honor, stolen_card, lost_card, closed_account) map to TERMINAL, never scheduled.\n- Soft declines (insufficient_funds, processing_error, issuer_unavailable) get the backoff schedule.\n- Cap at 4 attempts.\nShall I start with classify()?\n"
+  },
+  {
+   "role": "user",
+   "content": "Yes start with classify(). By the way, totally unrelated, do you know if Python 3.13 removed the cgi module?\nSomeone on my team was complaining.\n"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, cgi and cgitb were removed in Python 3.13 as part of PEP 594 (removing dead batteries). The usual\nreplacements are email.message for header parsing and multipart libraries for form parsing.\n\nBack to billing: here's classify() with a mapping table and a default of SOFT for unknown codes, but\nlogged as a warning so we can review unknown codes weekly.\n"
+  },
+  {
+   "role": "user",
+   "content": "Looks good. Wait, actually, finance just pinged me. They don't want exponential backoff, because customers\ncomplained about being charged at 3am. Scrap the exponential schedule. We'll do a fixed schedule instead:\nretry on day 1, day 3 and day 7 after the failure, always at 10:00 in the customer's local timezone.\n"
+  }
+ ]
+}

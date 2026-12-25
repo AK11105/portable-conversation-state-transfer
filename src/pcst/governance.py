@@ -28,7 +28,10 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("private_key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----")),
     (
         "assignment",
-        re.compile(r"(?i)\b(password|passwd|secret|api[_-]?key|token|access[_-]?key)\s*[:=]\s*['\"]?([^\s'\"]{8,})"),
+        # also env-style names such as STRIPE_API_KEY=..., AWS_SECRET_ACCESS_KEY=..., GITHUB_TOKEN=...
+        re.compile(
+            r"(?i)\b([a-z0-9_]*(?:password|passwd|secret|api[_-]?key|token|access[_-]?key)[a-z0-9_]*)\s*[:=]\s*['\"]?([^\s'\"]{8,})"
+        ),
     ),
     ("connection_string", re.compile(r"\b[a-z+]+://[^\s:/@]+:[^\s@/]{6,}@[^\s]+")),
 ]

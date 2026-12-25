@@ -1,0 +1,24 @@
+{
+ "messages": [
+  {
+   "role": "assistant",
+   "content": "Got it, switching to the fixed calendar schedule: day 1, day 3, day 7 at 10:00 customer-local time,\nreplacing the exponential backoff. That also implies we need the customer's timezone at scheduling time.\nDo we store timezone on the customer record?\n"
+  },
+  {
+   "role": "user",
+   "content": "I'm not sure we store timezone. I need to check with the data team, that's an open question. Until we know,\nwe can't finish next_attempt_at(). Let's keep going on the other parts.\n"
+  },
+  {
+   "role": "assistant",
+   "content": "Sounds good. I'll leave next_attempt_at() stubbed and blocked on the timezone question. Meanwhile I wrote the\nRetryLedger: it records (invoice_id, attempt_number) with a unique constraint so a double-run of the scheduler\ncan't double-charge. Tests are in tests/billing/test_retry_ledger.py, all 9 passing.\n"
+  },
+  {
+   "role": "user",
+   "content": "Nice. classify() and the ledger are done then. Next up after the timezone thing is wiring the new module into the\nworker, and that wiring depends on next_attempt_at() being finished. I'm going to switch to a different\nassistant tomorrow so please make sure everything is clear.\n"
+  },
+  {
+   "role": "assistant",
+   "content": "Summary so far:\n- classify(): done\n- RetryLedger: done, 9 tests passing\n- next_attempt_at(): blocked on whether customer timezone is stored\n- worker integration: pending, depends on next_attempt_at()\nAnything else you want me to note?\n"
+  }
+ ]
+}

@@ -33,7 +33,8 @@ def _token_table(agg: list[dict[str, Any]], split: str, noise: int) -> str:
     rows = [a for a in agg if a["split"] == split and a["noise"] == noise]
     budgets = sorted({a["budget"] for a in rows}, key=lambda b: 10**9 if b == "full" else b)
     lines = ["| condition | " + " | ".join(f"tokens @ {b}" for b in budgets) + " |", "|" + "---|" * (len(budgets) + 1)]
-    for c in CONDITIONS:
+    conds = CONDITIONS + sorted({a["condition"] for a in rows} - set(CONDITIONS))
+    for c in conds:
         cr = {a["budget"]: a for a in rows if a["condition"] == c}
         if cr:
             lines.append(f"| {c} | " + " | ".join(str(cr[b]["mean_tokens"]) if b in cr else "" for b in budgets) + " |")
@@ -59,8 +60,9 @@ def write_report(res: dict[str, Any], out_dir: str | Path) -> str:
     ]
     for split in splits:
         for noise in noises:
-            parts += ["", f"## {split} split, noise={noise} digression exchanges", "", markdown_table(agg, split, noise), ""]
-            parts += [markdown_table(agg, split, noise, metric="content_fidelity"), ""]
+            conds = CONDITIONS + sorted({a["condition"] for a in agg} - set(CONDITIONS))
+            parts += ["", f"## {split} split, noise={noise} digression exchanges", "", markdown_table(agg, split, noise, conds), ""]
+            parts += [markdown_table(agg, split, noise, conds, metric="content_fidelity"), ""]
             parts += [_token_table(agg, split, noise)]
     parts += ["", "## Extraction quality of the rule extractor vs gold", "", _extraction_table(res["extraction"])]
     text = "\n".join(parts) + "\n"

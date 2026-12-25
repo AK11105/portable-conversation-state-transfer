@@ -61,7 +61,7 @@ def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
         if deg["withheld_by_policy"]:
             out.append(f"- withheld by policy: {', '.join(deg['withheld_by_policy'])}")
     if plan.tail:
-        out.append(f"{heading} Most recent turns (verbatim)")
+        out.append(f"{heading} Conversation excerpts (verbatim, for reference)")
         out.append(render_transcript(plan.tail))
     return "\n".join(out)
 
@@ -89,7 +89,7 @@ def _sections_xml(plan: TransferPlan) -> str:
     if deg["dropped"] or deg["truncated"] or deg["withheld_by_policy"]:
         out.append(f"<not_included>{json.dumps({k: deg[k] for k in ('dropped', 'truncated', 'withheld_by_policy')})}</not_included>")
     if plan.tail:
-        out.append("<recent_turns>\n" + render_transcript(plan.tail) + "\n</recent_turns>")
+        out.append("<conversation_excerpts>\n" + render_transcript(plan.tail) + "\n</conversation_excerpts>")
     out.append("</continuity_state>")
     return "\n".join(out)
 

@@ -66,3 +66,28 @@ def test_benchmark_runs_offline(tmp_path, scenarios_root):
     agg = {a["condition"]: a for a in res["aggregate"]}
     assert agg["pcst-oracle"]["fidelity"] == 1.0
     assert agg["replay-window"]["fidelity"] < agg["pcst-oracle"]["fidelity"]
+
+
+def test_benchmark_with_extra_llm_extractor_mocked(tmp_path, scenarios_root):
+    """The LLM path plugs into the benchmark; here a mock 'LLM' returns the gold state as JSON."""
+    import json
+
+    from pcst.bench.runner import run_benchmark
+    from pcst.bench.scenario import load_scenario
+    from pcst.extract.llm import LLMExtractor
+
+    s = load_scenario(scenarios_root / "dev" / "dev07_siem_rules.yaml")
+    g = s.gold
+    canned = {
+        "goals": [{"text": i.text} for i in g.goals],
+        "constraints": [{"text": i.text, "strength": "hard"} for i in g.constraints],
+        "decisions": [{"text": i.text, "rejected_alternatives": i.rejected} for i in g.decisions],
+        "questions": [{"text": i.text, "blocking": bool(i.blocking)} for i in g.questions],
+        "progress": [{"text": i.text, "status": i.status} for i in g.progress],
+        "dependencies": [{"source": i.source, "target": i.target, "text": i.text} for i in g.dependencies],
+        "artifacts": [{"name": i.name} for i in g.artifacts],
+    }
+    factory = lambda: LLMExtractor(provider="openai", client=lambda req: json.dumps(canned))  # noqa: E731
+    res = run_benchmark(scenarios_root / "dev" / "dev07_siem_rules.yaml", tmp_path, budgets=[512], noise_levels=[0], extra_extractors={"llm": factory})
+    agg = {a["condition"]: a for a in res["aggregate"]}
+    assert agg["pcst-llm"]["fidelity"] == 1.0
