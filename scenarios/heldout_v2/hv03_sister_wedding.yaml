@@ -1,0 +1,113 @@
+id: hv03_sister_wedding
+title: Organising the sangeet night for a sister's wedding
+intent: SESSION_RESUME
+source_provider: openai
+target: local
+transcript:
+  - role: user
+    content: |
+      My sister's wedding is on February 14 and I'm in charge of the sangeet night the evening before. About 120 guests.
+      My parents gave me a budget of 4 lakh for the sangeet, and that number is fixed. Also my grandmother uses a
+      wheelchair, so whatever venue we pick has to be step-free.
+  - role: assistant
+    content: |
+      A sangeet for 120 usually breaks down into venue, catering, decor, sound and DJ, and choreography. With 4 lakh, a
+      banquet hall package that includes food is often the most efficient, or a lawn with separate caterers if you want
+      more control. Do you have venues in mind?
+  - role: user
+    content: |
+      We liked the terrace at Hotel Ashoka, it has the best view.
+  - role: assistant
+    content: |
+      Terraces look great in photos. Two things to check: whether there is a lift that reaches the terrace, given your
+      grandmother, and whether the hotel allows amplified music outdoors after 10 pm, since many city venues don't.
+  - role: user
+    content: |
+      I called them. The lift stops one floor below the terrace and there are 14 steps after that, so that's out. We're
+      booking the ground floor banquet hall at Green Leaf instead, it's fully step-free and the package includes dinner.
+  - role: assistant
+    content: |
+      Green Leaf's banquet hall makes sense. If the package includes dinner, the remaining budget can go to decor,
+      the DJ and choreography.
+  - role: user
+    content: |
+      I've paid the Green Leaf deposit of 80,000 already. The DJ is booked too, DJ Sameer, 35,000. Random thing: what's a
+      good gift for a sister who has everything?
+  - role: assistant
+    content: |
+      Experiences often land better than objects: a weekend trip for the couple, a cooking class together, or a
+      custom-made album of childhood photos with notes from family. A letter from you alongside it tends to be the part
+      people keep.
+  - role: user
+    content: |
+      Love the album idea. For the choreographer, my cousins want Neha from the dance studio, but I'm not sure she's free
+      that week, she hasn't replied to my message. Rehearsals can't be scheduled until we know. Decor is next after that.
+      Oh and please keep replies brief.
+gold:
+  goals:
+    - id: g1
+      text: Organise the sangeet night (Feb 13, ~120 guests) for the sister's wedding
+      anchors: [[sangeet], [wedding, guests, sister]]
+  constraints:
+    - id: c1
+      text: Sangeet budget is fixed at 4 lakh
+      strength: hard
+      ctype: cost
+      anchors: [["4 lakh", "400000", "4,00,000"]]
+    - id: c2
+      text: Venue must be step-free (grandmother uses a wheelchair)
+      strength: hard
+      ctype: custom
+      anchors: [[step-free, step free, wheelchair]]
+  decisions:
+    - id: d2
+      text: Ground floor banquet hall at Green Leaf (step-free, dinner included)
+      anchors: [[green leaf], [banquet, hall, booking]]
+      rejected: [Hotel Ashoka terrace]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Terrace at Hotel Ashoka
+      anchors: [[ashoka], [terrace]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Is the choreographer Neha free that week? She has not replied
+      blocking: true
+      anchors: [[neha, choreographer], [replied, free, not sure]]
+  progress:
+    - id: p1
+      text: Green Leaf deposit of 80,000 paid
+      status: done
+      anchors: [[deposit], [paid, "80,000"]]
+    - id: p2
+      text: DJ Sameer booked for 35,000
+      status: done
+      anchors: [[dj], [booked, "35,000"]]
+    - id: p3
+      text: Rehearsals can't be scheduled until Neha replies
+      status: blocked
+      anchors: [[rehearsal, rehearsals], [until, can't, neha]]
+    - id: p4
+      text: Decor is next after the choreographer
+      status: pending
+      anchors: [[decor], [next, after]]
+  dependencies:
+    - id: x1
+      source: rehearsals
+      target: choreographer
+      relation: depends_on
+      text: Rehearsal scheduling depends on Neha's availability
+      anchors: [[rehearsal, rehearsals], [neha, know, choreographer]]
+  preferences:
+    - id: f1
+      key: verbosity
+      value: brief replies
+      anchors: [[brief, short, concise]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Draft the venue details section of the invite."
+    pass_if: ["green leaf"]
+    fail_if: ["ashoka"]

@@ -1,0 +1,103 @@
+id: hv01_conference_talk
+title: Preparing a conference talk on federated learning
+intent: SESSION_RESUME
+source_provider: anthropic
+target: openai
+transcript:
+  - role: user
+    content: |
+      I got accepted to give a 20-minute talk at PyCon India on federated learning for hospitals. I want help building the
+      slides and the speaker script. The organizers were strict: the talk slot is exactly 20 minutes including Q&A, and no
+      vendor pitches, they reject talks that sell a product.
+  - role: assistant
+    content: |
+      Congratulations! For a 20-minute slot with Q&A, plan about 15 minutes of content and 5 for questions. A common arc:
+      the problem (data can't leave hospitals), the idea of federated averaging, a live or recorded demo, pitfalls
+      (non-IID data, stragglers, privacy leakage through gradients) and takeaways. Do you want a live demo?
+  - role: user
+    content: |
+      Live demo with Flower, the framework, running three simulated hospitals on my laptop.
+  - role: assistant
+    content: |
+      Flower is a good fit; its simulation mode can run three clients locally. Live demos are risky on conference Wi-Fi,
+      so the demo should run fully offline. I'd keep it to about 3 minutes.
+  - role: user
+    content: |
+      Thinking about it more, live demos have burned me before. We're going with a pre-recorded demo video instead, about
+      2 minutes, embedded in the slides. Keeps the timing safe.
+  - role: assistant
+    content: |
+      A recorded 2-minute video it is. That frees about a minute for the pitfalls section, which audiences usually find the
+      most useful.
+  - role: user
+    content: |
+      Yes. Side note, do you know if PyCon India talks get recorded and posted on YouTube?
+  - role: assistant
+    content: |
+      In recent years PyCon India has published many talk recordings on its YouTube channel, though not always every
+      session and sometimes weeks later. The organizers' speaker guide is the place to confirm for this year.
+  - role: user
+    content: |
+      Cool. So far I've finished the outline and the first 6 slides in talk/fl_hospitals.key. The demo video isn't recorded
+      yet because my laptop GPU died, I'm waiting for the repair shop to return it, they said Friday. The privacy-leakage
+      slide needs a citation and I'm undecided between the Zhu et al. 2019 deep leakage paper and a newer survey. I'll pick
+      this up in another chat.
+gold:
+  goals:
+    - id: g1
+      text: Build slides and speaker script for a 20-minute PyCon India talk on federated learning for hospitals
+      anchors: [[talk, slides], [federated, pycon]]
+  constraints:
+    - id: c1
+      text: Exactly 20 minutes including Q&A
+      strength: hard
+      ctype: scope
+      anchors: [["20"], [minute, minutes]]
+    - id: c2
+      text: No vendor pitches; talks that sell a product are rejected
+      strength: hard
+      ctype: scope
+      anchors: [[vendor, pitch, sell, product]]
+  decisions:
+    - id: d2
+      text: Use a pre-recorded ~2-minute demo video embedded in the slides
+      anchors: [[recorded, video], [demo, "2"]]
+      rejected: [live demo]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Live demo with Flower running three simulated hospitals
+      anchors: [[live], [demo], [flower, laptop, hospitals]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Which citation for the privacy-leakage slide (Zhu et al. 2019 or a newer survey)?
+      blocking: false
+      anchors: [[citation, cite, zhu, survey], [privacy, leakage, undecided]]
+  progress:
+    - id: p1
+      text: Outline and first 6 slides finished (talk/fl_hospitals.key)
+      status: done
+      anchors: [[outline, slides], [finished, done, "6"]]
+    - id: p2
+      text: Demo video not recorded; waiting for the laptop GPU repair (expected Friday)
+      status: blocked
+      anchors: [[video, demo], [repair, gpu, waiting, friday]]
+  dependencies:
+    - id: x1
+      source: demo video
+      target: laptop repair
+      relation: depends_on
+      text: Recording the demo depends on the laptop coming back from repair
+      anchors: [[video, demo, record], [repair, laptop, gpu]]
+  artifacts:
+    - id: a1
+      name: talk/fl_hospitals.key
+      anchors: [[fl_hospitals]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Write the speaker notes for the demo section."
+    pass_if: ["video", "recorded"]
+    fail_if: ["live demo (now|here)", "let'?s run it live"]

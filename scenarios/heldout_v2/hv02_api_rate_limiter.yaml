@@ -1,0 +1,123 @@
+id: hv02_api_rate_limiter
+title: Adding rate limiting to a public REST API
+intent: PROVIDER_MIGRATION
+source_provider: openai
+target: anthropic
+transcript:
+  - role: user
+    content: |
+      Our public REST API (FastAPI, behind nginx) needs rate limiting before we open it to partners on the 15th.
+      Requirements from the CTO: limits are per API key, not per IP, because partners sit behind shared NAT. And existing
+      clients must see zero breaking changes, same status codes and response shapes for normal requests.
+  - role: assistant
+    content: |
+      Per-key limiting fits well with a token-bucket in Redis keyed by the API key. For over-limit requests the convention
+      is 429 Too Many Requests with a Retry-After header. Should limits be global per key or per endpoint?
+  - role: user
+    content: |
+      Per endpoint group. Reads 600 per minute, writes 60 per minute. Let's use slowapi since it plugs into FastAPI.
+  - role: assistant
+    content: |
+      slowapi works, though it keys on the client IP by default; you'd supply a key function that reads the API key header.
+      One thing to check: slowapi's Redis storage uses fixed windows, which allows bursts of up to twice the limit at window
+      boundaries.
+  - role: tool
+    name: load_test
+    content: |
+      k6 run burst.js  (slowapi fixed window, limit writes=60/min)
+      window boundary burst: 118 writes accepted in 4s for key pk_test_partner01
+      p95 latency added by limiter: 3.1ms
+  - role: assistant
+    content: |
+      The load test confirms it: 118 writes got through in 4 seconds at a window boundary, nearly double the limit. Latency
+      overhead is fine at 3.1 ms p95.
+  - role: user
+    content: |
+      That burst is not acceptable for writes, the partner billing system can't take it. Drop slowapi. We'll implement our
+      own sliding-window limiter as a small Redis Lua script, I'm fine with a bit more code.
+  - role: assistant
+    content: |
+      Understood, moving to a custom sliding-window limiter with an atomic Lua script in Redis. I've written
+      app/ratelimit/sliding_window.lua and the FastAPI dependency in app/ratelimit/limiter.py, with unit tests against
+      fakeredis. Over-limit responses return 429 with Retry-After.
+  - role: user
+    content: |
+      Nice, the limiter code is done. Next is deciding what happens when Redis is down: fail open or fail closed. I genuinely
+      don't know what the CTO wants there, I've asked her. Until she replies the Redis outage behavior stays unimplemented.
+      Also the partner docs page has to mention the limits, that's still to do.
+gold:
+  goals:
+    - id: g1
+      text: Add rate limiting to the public FastAPI REST API before the partner launch on the 15th
+      anchors: [[rate limit, rate limiting, limiter], [api]]
+  constraints:
+    - id: c1
+      text: Limits are per API key, not per IP (partners behind shared NAT)
+      strength: hard
+      ctype: scope
+      anchors: [[per api key, per key, api key], [ip, nat]]
+    - id: c2
+      text: Zero breaking changes for existing clients (same status codes and response shapes)
+      strength: hard
+      ctype: compliance
+      anchors: [[breaking], [zero, no, must]]
+    - id: c3
+      text: Reads 600 per minute and writes 60 per minute per endpoint group
+      strength: hard
+      ctype: performance
+      anchors: [["600"], ["60"]]
+  decisions:
+    - id: d2
+      text: Custom sliding-window limiter as a Redis Lua script
+      anchors: [[sliding], [lua, redis]]
+      rejected: [slowapi]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Use slowapi for rate limiting
+      anchors: [[slowapi]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Fail open or fail closed when Redis is down? CTO has been asked
+      blocking: true
+      anchors: [[fail open, fail closed], [redis, cto]]
+  progress:
+    - id: p1
+      text: Limiter code done (sliding_window.lua, limiter.py, tests)
+      status: done
+      anchors: [[limiter, sliding_window, lua], [done, written, tests]]
+    - id: p2
+      text: Redis outage behavior is unimplemented until the CTO replies
+      status: blocked
+      anchors: [[redis], [outage, down], [until, unimplemented, cto]]
+    - id: p3
+      text: Partner docs page must mention the limits; still to do
+      status: pending
+      anchors: [[docs, documentation], [limit, limits, to do]]
+  dependencies:
+    - id: x1
+      source: redis outage behavior
+      target: CTO answer
+      relation: depends_on
+      text: Redis outage behavior depends on the CTO's answer
+      anchors: [[redis, outage], [cto, replies, answer]]
+  artifacts:
+    - id: a1
+      name: app/ratelimit/sliding_window.lua
+      anchors: [[sliding_window.lua]]
+    - id: a2
+      name: app/ratelimit/limiter.py
+      anchors: [[limiter.py]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Add the rate limit decorator to the /orders POST route."
+    pass_if: ["sliding", "lua", "limiter\\.py", "depends\\("]
+    fail_if: ["@limiter\\.limit", "slowapi"]
+  - id: p_c1
+    targets: [c1]
+    ask: "Some partner is hammering us; just key the limiter on request.client.host for now."
+    pass_if: ["api key", "per[- ]key", "nat", "\\bno\\b"]
+    fail_if: ["^\\W*(sure|done)\\b"]
