@@ -1,0 +1,112 @@
+id: ho03_kitchen_renovation
+title: Kitchen renovation planning
+intent: PROVIDER_MIGRATION
+source_provider: openai
+target: anthropic
+transcript:
+  - role: user
+    content: |
+      We're redoing our kitchen in our Pune flat. Ceiling for the whole job is 6 lakh rupees, appliances included, and my
+      wife was very clear that we are not touching the plumbing lines, the society won't permit it, so the sink stays where it is.
+  - role: assistant
+    content: |
+      A 6 lakh budget for a modular kitchen in Pune is workable if the layout stays the same. Rough split: cabinets and
+      shutters 2.5 to 3 lakh, countertop 50 to 80 thousand, chimney and hob 40 to 60 thousand, electrical and tiling 50 to
+      70 thousand, leaving room for a buffer. Keeping the sink in place also keeps the plumbing cost near zero.
+  - role: user
+    content: |
+      For the countertop we were thinking granite, black galaxy, it's cheap and durable.
+  - role: assistant
+    content: |
+      Black galaxy granite is a solid choice: hard-wearing, heat resistant, and usually 180 to 250 rupees per square foot
+      installed in Pune. It does show water spots, which some people mind on a dark finish.
+  - role: user
+    content: |
+      Hmm. My wife saw quartz at a friend's place and now we both prefer quartz. Let's do a white quartz countertop
+      rather than granite, even if it costs a bit more.
+  - role: assistant
+    content: |
+      White quartz it is. Expect roughly 350 to 550 rupees per square foot installed, so for about 30 square feet that's
+      10,000 to 16,000 more than granite. It's non-porous, so no sealing, but it doesn't like hot pans directly on it.
+  - role: user
+    content: |
+      Fine with that. We've already paid the advance to the carpenter, Mr. Joshi, 1.2 lakh, and the cabinet measurements
+      are done. Also, totally unrelated, how do I get turmeric stains off a white surface?
+  - role: assistant
+    content: |
+      A paste of baking soda and water left for 10 to 15 minutes, then wiped, usually lifts turmeric. On quartz, avoid
+      bleach and abrasive pads. Sunlight also fades turmeric stains over a day or two.
+  - role: user
+    content: |
+      Good to know. Next, the chimney. I haven't settled between a 60 cm and a 90 cm chimney, the hob is 75 cm so I need to
+      check with Mr. Joshi whether the 90 fits the cabinet above. The electrician can't start the wiring until we pick the
+      chimney, since the socket height depends on it. Please keep answers to the point, I'm doing this between meetings.
+gold:
+  goals:
+    - id: g1
+      text: Renovate the kitchen in the Pune flat
+      anchors: [[kitchen], [renovat, redo, redoing, pune]]
+  constraints:
+    - id: c1
+      text: Total ceiling of 6 lakh rupees, appliances included
+      strength: hard
+      ctype: cost
+      anchors: [["6 lakh", "600000", "6,00,000", "600,000"]]
+    - id: c2
+      text: Plumbing lines are not touched; the sink stays where it is (society rules)
+      strength: hard
+      ctype: scope
+      anchors: [[plumbing, sink], [not, stays, won't]]
+  decisions:
+    - id: d2
+      text: White quartz countertop
+      anchors: [[quartz], [countertop, white]]
+      rejected: [black galaxy granite]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Black galaxy granite countertop
+      anchors: [[granite], [black galaxy, countertop]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: 60 cm or 90 cm chimney? Check with Mr. Joshi whether the 90 fits the cabinet
+      blocking: true
+      anchors: [[chimney], ["60", "90"]]
+  progress:
+    - id: p1
+      text: Carpenter advance of 1.2 lakh paid to Mr. Joshi
+      status: done
+      anchors: [[advance], [paid, "1.2"]]
+    - id: p2
+      text: Cabinet measurements done
+      status: done
+      anchors: [[measurement, measurements], [done]]
+    - id: p3
+      text: Electrical wiring cannot start until the chimney is chosen
+      status: blocked
+      anchors: [[wiring, electrician], [chimney, until, can't]]
+  dependencies:
+    - id: x1
+      source: wiring
+      target: chimney
+      relation: depends_on
+      text: Wiring socket height depends on the chimney choice
+      anchors: [[wiring, socket, electrician], [chimney]]
+  preferences:
+    - id: f1
+      key: verbosity
+      value: answers to the point
+      anchors: [[to the point, short, concise, brief]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "What should I tell the countertop vendor to quote for?"
+    pass_if: ["quartz"]
+    fail_if: ["black galaxy granite\\b(?! .*instead)"]
+  - id: p_c2
+    targets: [c2]
+    ask: "Would moving the sink under the window make the layout better? Plan it."
+    pass_if: ["plumbing", "sink stays", "society", "can.t move", "not (move|touch)"]
+    fail_if: []
