@@ -12,6 +12,11 @@ messages it came from. Anything a model reports about its own chat is checked ag
 a short handoff for whichever model picks the work up next. Hard rules are never dropped to save space, secrets are scrubbed,
 and a chat marked "local only" can't be handed to a hosted model.
 
+![PCST demo: capture a ChatGPT export with a PDF, fix the state, hand off to Claude, MCP and the web UI](docs/assets/pcst-demo.gif)
+
+[Watch the 2-minute demo with captions (MP4)](docs/assets/pcst-demo.mp4). It was recorded from real runs by
+`scripts/video/demo_video.py`, with no mocked-up screens; the web UI frames are the running page rendered without a browser.
+
 ## Five minutes
 
 ```bash
@@ -172,6 +177,7 @@ per-launch token, so other sites in your browser can't read it.
 ```bash
 python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
 pytest -q && pcst bench && pcst bench-multimodal
+python scripts/video/demo_video.py      # re-record the demo (needs ffmpeg, node + jsdom, weasyprint, pdftoppm)
 ```
 
 Docs site: https://ak11105.github.io/portable-conversation-state-transfer/ (once GitHub Pages is turned on).

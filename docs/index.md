@@ -16,6 +16,14 @@ Claude, ChatGPT, Gemini or a model running on your own machine.</p>
 
 </div>
 
+<video controls preload="metadata" poster="assets/pcst-demo.gif" style="width:100%;border-radius:8px">
+  <source src="assets/pcst-demo.mp4" type="video/mp4">
+  <img src="assets/pcst-demo.gif" alt="PCST demo">
+</video>
+
+<small>Two minutes, recorded from real runs of pcst by `scripts/video/demo_video.py`. The web UI frames are the
+running page rendered without a browser.</small>
+
 ## The problem
 
 You've spent an afternoon with one assistant working something out. Along the way you told it things that
