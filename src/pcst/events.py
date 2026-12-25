@@ -22,6 +22,34 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 Role = Literal["user", "assistant", "tool", "system"]
+Modality = Literal["image", "audio", "video", "document", "file"]
+
+
+class MediaPart(BaseModel):
+    """A non-text part of a message: an image, audio clip, video, PDF or other file.
+
+    Bytes are never kept on the event. On ingest they are moved into the content-addressed media store
+    (pcst.media) and the part keeps only the sha256, so state documents stay small and portable.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    part_id: str  # "<event_id>.m<k>", stable across re-ingestion
+    modality: Modality
+    mime: Optional[str] = None
+    name: Optional[str] = None
+    url: Optional[str] = None  # remote reference (https:// or provider file id)
+    path: Optional[str] = None  # local file (scenarios, CLI)
+    sha256: Optional[str] = None
+    size_bytes: Optional[int] = None
+    data_b64: Optional[str] = Field(default=None, exclude=True, repr=False)  # transient, moved into the store
+    derived_text: Optional[str] = None
+    derived_method: Optional[str] = None
+    derived_confidence: Optional[float] = None
+
+    def placeholder(self) -> str:
+        label = self.name or (self.url or "")[-40:] or self.part_id
+        return f"[{self.modality}: {label} ({self.part_id})]"
 
 _ROLE_ALIASES = {
     "human": "user",
@@ -48,6 +76,7 @@ class Event(BaseModel):
     content: str
     name: Optional[str] = None  # tool name, speaker name
     timestamp: Optional[str] = None
+    media: list[MediaPart] = Field(default_factory=list)
     meta: dict[str, Any] = Field(default_factory=dict)
 
     @property
@@ -73,11 +102,105 @@ def _norm_role(raw: str) -> Role:
     return role  # type: ignore[return-value]
 
 
-def _content_to_text(content: Any) -> str:
+_MIME_MODALITY = (
+    ("image/", "image"),
+    ("audio/", "audio"),
+    ("video/", "video"),
+    ("application/pdf", "document"),
+    ("text/", "document"),
+)
+_EXT_MIME = {
+    ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
+    ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".webm": "video/webm",
+    ".mp4": "video/mp4", ".mov": "video/quicktime", ".pdf": "application/pdf", ".txt": "text/plain",
+    ".md": "text/markdown", ".csv": "text/csv", ".json": "application/json",
+}
+
+
+def guess_mime(name: Optional[str]) -> Optional[str]:
+    if not name:
+        return None
+    low = name.lower().split("?")[0]
+    for ext, mime in _EXT_MIME.items():
+        if low.endswith(ext):
+            return mime
+    return None
+
+
+def modality_for(mime: Optional[str], default: str = "file") -> str:
+    for prefix, mod in _MIME_MODALITY:
+        if mime and mime.startswith(prefix):
+            return mod
+    return default
+
+
+def _data_url(url: str) -> tuple[Optional[str], Optional[str]]:
+    m = re.match(r"data:([\w/+.-]+)?(;base64)?,(.*)$", url, re.S)
+    if not m:
+        return None, None
+    return m.group(1), m.group(3)
+
+
+def _media_from_part(part: dict[str, Any]) -> Optional[dict[str, Any]]:
+    """Recognise image/audio/file parts in OpenAI (chat + responses), Anthropic and PCST-native shapes."""
+    t = part.get("type")
+    # OpenAI chat: image_url / input_audio / file
+    if t == "image_url":
+        url = (part.get("image_url") or {}).get("url") if isinstance(part.get("image_url"), dict) else part.get("image_url")
+        mime, data = _data_url(url or "")
+        return {"modality": "image", "mime": mime or guess_mime(url), "url": None if data else url, "data_b64": data}
+    if t == "input_audio":
+        a = part.get("input_audio") or {}
+        fmt = a.get("format", "wav")
+        return {"modality": "audio", "mime": f"audio/{fmt}", "data_b64": a.get("data"), "name": f"audio.{fmt}"}
+    if t in ("file", "input_file"):
+        f = part.get("file") if isinstance(part.get("file"), dict) else part
+        name = f.get("filename")
+        mime, data = _data_url(f.get("file_data") or "")
+        if data is None and f.get("file_data") and not str(f.get("file_data")).startswith("data:"):
+            data = f.get("file_data")
+        mime = mime or guess_mime(name)
+        return {"modality": modality_for(mime), "mime": mime, "name": name, "data_b64": data,
+                "url": f.get("file_url") or f.get("file_id")}
+    # OpenAI responses: input_image
+    if t == "input_image":
+        url = part.get("image_url") or part.get("file_id")
+        mime, data = _data_url(url or "")
+        return {"modality": "image", "mime": mime or guess_mime(url), "url": None if data else url, "data_b64": data}
+    # Anthropic: image / document with source {base64|url|file|text}
+    if t in ("image", "document") and isinstance(part.get("source"), dict):
+        src = part["source"]
+        st = src.get("type")
+        mime = src.get("media_type")
+        out: dict[str, Any] = {"modality": "image" if t == "image" else modality_for(mime, "document"), "mime": mime,
+                               "name": part.get("title")}
+        if st == "base64":
+            out["data_b64"] = src.get("data")
+        elif st == "text":
+            import base64 as _b64
+
+            out["data_b64"] = _b64.b64encode(str(src.get("data", "")).encode()).decode()
+            out["mime"] = mime or "text/plain"
+        elif st in ("url", "file"):
+            out["url"] = src.get("url") or src.get("file_id")
+            out["mime"] = mime or guess_mime(out["url"])
+        return out
+    # PCST-native (scenario files, CLI): {"type": "image|audio|video|document|file", "path"|"url", ...}
+    if t in ("image", "audio", "video", "document") or (t == "file" and part.get("path")):
+        name = part.get("name") or (Path(part["path"]).name if part.get("path") else None)
+        mime = part.get("mime") or guess_mime(part.get("path") or part.get("url") or name)
+        return {"modality": t if t != "file" else modality_for(mime), "mime": mime, "name": name,
+                "path": part.get("path"), "url": part.get("url"), "data_b64": part.get("data")}
+    return None
+
+
+def _split_content(content: Any, event_id: str) -> tuple[str, list[MediaPart]]:
+    """Text of a message plus its media parts. Media leave a placeholder in the text where they appeared."""
+    media: list[MediaPart] = []
     if content is None:
-        return ""
+        return "", media
     if isinstance(content, str):
-        return content
+        return content, media
     if isinstance(content, list):
         parts = []
         for part in content:
@@ -87,15 +210,27 @@ def _content_to_text(content: Any) -> str:
                 if part.get("type") in ("text", "input_text", "output_text") and "text" in part:
                     parts.append(part["text"])
                 elif part.get("type") == "tool_result":
-                    parts.append(_content_to_text(part.get("content")))
+                    sub_text, sub_media = _split_content(part.get("content"), event_id)
+                    for m in sub_media:
+                        m.part_id = f"{event_id}.m{len(media)}"
+                        media.append(m)
+                    parts.append(sub_text)
                 elif part.get("type") == "tool_use":
                     parts.append(f"[tool call {part.get('name')}: {json.dumps(part.get('input', {}))}]")
+                elif (m := _media_from_part(part)) is not None:
+                    mp = MediaPart(part_id=f"{event_id}.m{len(media)}", **{k: v for k, v in m.items() if v is not None})
+                    media.append(mp)
+                    parts.append(mp.placeholder())
                 elif "text" in part:
                     parts.append(str(part["text"]))
-        return "\n".join(p for p in parts if p)
+        return "\n".join(p for p in parts if p), media
     if isinstance(content, dict) and "text" in content:
-        return str(content["text"])
-    return json.dumps(content)
+        return str(content["text"]), media
+    return json.dumps(content), media
+
+
+def _content_to_text(content: Any) -> str:
+    return _split_content(content, "e?")[0]
 
 
 def events_from_messages(messages: Iterable[dict[str, Any]], system: Optional[str] = None) -> list[Event]:
@@ -106,7 +241,8 @@ def events_from_messages(messages: Iterable[dict[str, Any]], system: Optional[st
         role = msg.get("role") or msg.get("speaker") or msg.get("author")
         if isinstance(role, dict):  # ChatGPT export style author: {role: ...}
             role = role.get("role")
-        content = _content_to_text(msg.get("content", msg.get("text")))
+        eid = msg.get("id") or f"e{len(events)}"
+        content, media = _split_content(msg.get("content", msg.get("text")), eid)
         # Anthropic: a user message made only of tool_result parts is a tool event
         if role == "user" and isinstance(msg.get("content"), list) and msg["content"] and all(
             isinstance(p, dict) and p.get("type") == "tool_result" for p in msg["content"]
@@ -115,12 +251,13 @@ def events_from_messages(messages: Iterable[dict[str, Any]], system: Optional[st
         i = len(events)
         events.append(
             Event(
-                event_id=msg.get("id") or f"e{i}",
+                event_id=eid,
                 index=i,
                 role=_norm_role(role),
                 content=content,
                 name=msg.get("name"),
                 timestamp=msg.get("timestamp") or msg.get("created_at"),
+                media=media,
             )
         )
     return events
@@ -179,10 +316,16 @@ def load_transcript(path: str | Path) -> list[Event]:
     p = Path(path)
     raw = p.read_text(encoding="utf-8")
     if p.suffix in (".yaml", ".yml"):
-        return parse_transcript(yaml.safe_load(raw))
-    if p.suffix == ".jsonl":
-        return events_from_messages(json.loads(line) for line in raw.splitlines() if line.strip())
-    return parse_transcript(raw)
+        events = parse_transcript(yaml.safe_load(raw))
+    elif p.suffix == ".jsonl":
+        events = events_from_messages(json.loads(line) for line in raw.splitlines() if line.strip())
+    else:
+        events = parse_transcript(raw)
+    for e in events:  # media paths are relative to the transcript file
+        for m in e.media:
+            if m.path and not Path(m.path).is_absolute():
+                m.path = str((p.parent / m.path).resolve())
+    return events
 
 
 def render_transcript(events: Iterable[Event]) -> str:

@@ -50,7 +50,8 @@ def scrub_text(text: str) -> tuple[str, list[str]]:
     return text, kinds
 
 
-_TEXT_FIELDS = ("text", "rationale", "resolution", "name", "uri", "value")
+_TEXT_FIELDS = ("text", "rationale", "resolution", "name", "uri", "value", "derived_text")
+SECRET_IN_MEDIA = "pcst.dev/secret_in_media"
 
 
 def scrub_document(doc: PCSDocument) -> int:
@@ -64,6 +65,9 @@ def scrub_document(doc: PCSDocument) -> int:
                 if kinds:
                     setattr(e, f, new)
                     total += len(kinds)
+                    if f == "derived_text":
+                        # the original still shows the secret: it must never be sent natively
+                        e.extensions[SECRET_IN_MEDIA] = True
                     for k in set(kinds):
                         doc.governance.redactions.append(Redaction(entity_id=e.id, kind=k, count=kinds.count(k)))
         if e.provenance.evidence:

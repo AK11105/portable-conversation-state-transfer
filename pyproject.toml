@@ -15,7 +15,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+media = ["pypdf>=4"]
+dev = ["pytest>=7", "pypdf>=4"]
 
 [project.scripts]
 pcst = "pcst.cli:main"

@@ -290,6 +290,8 @@ class RuleExtractor:
         self._artifacts(ctx, ev)
         if ev.role == "tool":
             self._tool_progress(ctx, ev)
+            if ev.media:
+                self._media(ctx, ev)  # artifacts only: tool output is not user authority
             return  # tool output is evidence of results, not user authority
         sents = sentences(ev.content)
         merged: list[str] = []
@@ -314,6 +316,8 @@ class RuleExtractor:
             ctx.prev_sentence = sent
             carry = bool(LABEL_CARRY.search(sent)) and ev.role in ("user", "system")
             self._dependencies_in(ctx, ev, sent)
+        if ev.media:
+            self._media(ctx, ev)
         ctx.last_assistant = ev if ev.role == "assistant" else ctx.last_assistant
         ctx.pending_rejected = []
 
@@ -321,7 +325,47 @@ class RuleExtractor:
         origin = {"user": Origin.USER, "assistant": Origin.ASSISTANT, "tool": Origin.TOOL, "system": Origin.SYSTEM}[ev.role]
         if ev.role == "assistant":
             conf = min(conf, 0.7)
+        via = getattr(self, "_via", None)
+        if via:  # read from media: provenance points at the artifact and how it was read
+            art_id, method, dconf = via
+            return Provenance(
+                source_refs=[ev.event_id], origin=origin, extractor=self.name, confidence=round(conf * dconf, 2),
+                evidence=sent[:280], via_artifact=art_id, method=method,
+            )
         return Provenance(source_refs=[ev.event_id], origin=origin, extractor=self.name, confidence=round(conf, 2), evidence=sent[:280])
+
+    def _media(self, ctx: _Ctx, ev: Event) -> None:
+        """Every media part becomes an Artifact; facts in its derived text become ordinary state items."""
+        for m in ev.media:
+            art = None
+            for a in ctx.doc.state.artifacts:
+                if (m.sha256 and a.checksum == m.sha256) or a.part_id == m.part_id:
+                    art = a
+                    break
+            if art is None:
+                uri = m.url or (f"pcst://media/{m.sha256}" if m.sha256 else None)
+                name = m.name or m.part_id
+                restricted = bool(re.search(r"/secure/|phi|patient|confidential", (m.path or "") + name, re.I))
+                art = Artifact(
+                    id=ctx.next_id("a"), text=f"{m.modality} {name}", name=name, uri=uri,
+                    atype={"image": "image", "audio": "audio", "video": "video", "document": "document"}.get(m.modality, "file"),
+                    checksum=m.sha256, classification="restricted" if restricted else "internal", accessible=bool(m.sha256 or m.url),
+                    modality=m.modality, mime=m.mime, size_bytes=m.size_bytes, part_id=m.part_id,
+                    derived_text=m.derived_text, derived_method=m.derived_method, derived_confidence=m.derived_confidence,
+                    provenance=self._prov(ev, m.placeholder(), 0.95),
+                )
+                ctx.doc.add(art)
+            if not m.derived_text or ev.role == "tool" or (m.derived_confidence or 0) <= 0.2:
+                continue
+            self._via = (art.id, m.derived_method or "unknown", float(m.derived_confidence or 0.5))
+            try:
+                for sent in sentences(m.derived_text):
+                    sent = re.sub(r"^(TEXT|DESCRIPTION):\s*", "", sent).strip()
+                    if sent:
+                        self._sentence(ctx, ev, sent)
+                        self._dependencies_in(ctx, ev, sent)
+            finally:
+                self._via = None
 
     def _sentence(self, ctx: _Ctx, ev: Event, sent: str, carry: bool = False, supersede_mode: bool = False) -> bool:
         """Classify one sentence. Returns True if it created a superseding decision."""
@@ -631,8 +675,11 @@ class RuleExtractor:
     def _artifacts(self, ctx: _Ctx, ev: Event) -> None:
         text = ev.content
         found = [m.group(1) for m in PATH.finditer(text)] + URL.findall(text)
+        media_names = {m.name for m in ev.media if m.name}
         for raw in found:
             name = raw.rstrip(".,)")
+            if name in media_names or any(name.endswith("/" + n) for n in media_names):
+                continue
             if len(name) < 5 or name.count("/") == 0 and "." not in name:
                 continue
             if re.search(r"\b(sk_live|sk_test|ghp_|AKIA)", name):

@@ -54,7 +54,8 @@ Rules:
 - When something was changed later, keep the old item with status "superseded" and give the new one. Never present a superseded choice as current.
 - Hard constraints are things that must or must not happen. Keep numbers, names and limits exactly.
 - A blocking question is one that work is waiting on. Say who must answer.
-- "events" lists the event ids (like "e3") the item comes from.
+- "events" lists the event ids (like "e3") the item comes from. If it was read from an image, audio clip or file,
+  cite the media part id (like "e3.m0") as well. Facts in media count exactly like facts in text.
 - Do not include secrets, keys or passwords.
 """
 
@@ -64,6 +65,10 @@ def _format_events(events: Iterable[Event]) -> str:
     for e in events:
         text, _ = scrub_text(e.content)
         label = e.role + (f":{e.name}" if e.name else "")
+        for m in e.media:
+            if m.derived_text:
+                dt, _ = scrub_text(m.derived_text)
+                text += f"\n  [{m.part_id}] {m.modality} '{m.name or ''}' read via {m.derived_method}: {dt}"
         lines.append(f"[{e.event_id}] {label}: {text}")
     return "\n\n".join(lines)
 
@@ -185,6 +190,30 @@ def to_document(data: dict[str, Any], doc: PCSDocument, origin_default: Origin =
     return doc, rejected
 
 
+def _media_artifacts(doc: PCSDocument, events: list[Event]) -> dict[str, str]:
+    """Create an Artifact per media part (same shape as the rule extractor). Returns part_id -> artifact id."""
+    out: dict[str, str] = {}
+    n = sum(1 for _ in doc.state.artifacts)
+    for e in events:
+        for m in e.media:
+            n += 1
+            aid = f"a{n}m"
+            doc.add(
+                Artifact(
+                    id=aid, text=f"{m.modality} {m.name or m.part_id}", name=m.name or m.part_id,
+                    uri=m.url or (f"pcst://media/{m.sha256}" if m.sha256 else None), checksum=m.sha256,
+                    atype={"image": "image", "audio": "audio", "video": "video", "document": "document"}.get(m.modality, "file"),
+                    accessible=bool(m.sha256 or m.url), modality=m.modality, mime=m.mime, size_bytes=m.size_bytes,
+                    part_id=m.part_id, derived_text=m.derived_text, derived_method=m.derived_method,
+                    derived_confidence=m.derived_confidence,
+                    provenance=Provenance(source_refs=[e.event_id], origin=Origin.USER if e.role == "user" else Origin.ASSISTANT,
+                                          extractor=EXTRACTOR_ID, confidence=0.95),
+                )
+            )
+            out[m.part_id] = aid
+    return out
+
+
 class LLMExtractor:
     name = EXTRACTOR_ID
 
@@ -205,6 +234,17 @@ class LLMExtractor:
         self.client = client
         self.last_rejected = 0
 
+    def _link_media(self, doc: PCSDocument, events: list[Event]) -> None:
+        part_to_art = _media_artifacts(doc, events)
+        conf = {m.part_id: (m.derived_method, m.derived_confidence or 0.5) for e in events for m in e.media}
+        for ent in doc.entities():
+            for ref in ent.provenance.source_refs:
+                if ref in part_to_art and ent.kind != "artifact":  # type: ignore[attr-defined]
+                    ent.provenance.via_artifact = part_to_art[ref]
+                    ent.provenance.method = conf[ref][0]
+                    ent.provenance.confidence = round(ent.provenance.confidence * conf[ref][1], 2)
+                    break
+
     def extract(self, events: Iterable[Event], base: Optional[PCSDocument] = None, session_id: str = "session") -> PCSDocument:
         events = list(events)
         if estimate_tokens(_format_events(events)) > self.max_chunk_tokens:
@@ -222,6 +262,7 @@ class LLMExtractor:
             # v0 merge policy for LLM extraction: replace state with the fresh full extraction
             doc.state = new_document(session_id).state
         doc, self.last_rejected = to_document(data, doc)
+        self._link_media(doc, events)
         doc.session.event_count = len(events)
         doc.log("extract", actor=self.name, events=len(events), rejected_items=self.last_rejected, provider=self.provider)
         return doc

@@ -25,7 +25,7 @@ from typing import Any, Iterator, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.2.0"  # 0.2.0: additive multimodal fields (backward compatible with 0.1.x)
 
 
 def utcnow() -> str:
@@ -57,6 +57,10 @@ class Provenance(BaseModel):
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
     validated: bool = False
     evidence: Optional[str] = Field(default=None, description="Short quote that supports the claim")
+    via_artifact: Optional[str] = Field(
+        default=None, description="Artifact id when the claim was read from media (screenshot, voice note, PDF)"
+    )
+    method: Optional[str] = Field(default=None, description="How it was read from media, e.g. vision:anthropic, asr:whisper-1")
 
 
 class Entity(BaseModel):
@@ -165,10 +169,18 @@ class Artifact(Entity):
     kind: Literal["artifact"] = "artifact"
     name: str
     uri: Optional[str] = None
-    atype: Literal["file", "code", "document", "dataset", "api_response", "url", "image", "custom"] = "file"
+    atype: Literal["file", "code", "document", "dataset", "api_response", "url", "image", "audio", "video", "custom"] = "file"
     checksum: Optional[str] = None
     classification: Literal["public", "internal", "restricted", "confidential"] = "internal"
     accessible: bool = Field(default=True, description="False means reference only; content not carried")
+    # multimodal (0.2.0)
+    modality: Optional[Literal["image", "audio", "video", "document", "file"]] = None
+    mime: Optional[str] = None
+    size_bytes: Optional[int] = None
+    part_id: Optional[str] = Field(default=None, description="Source media part, e.g. e4.m0")
+    derived_text: Optional[str] = Field(default=None, description="Text form derived once (OCR/caption, transcript, PDF text)")
+    derived_method: Optional[str] = None
+    derived_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
 
 
 class Capability(Entity):

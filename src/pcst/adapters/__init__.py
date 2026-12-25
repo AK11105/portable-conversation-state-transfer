@@ -32,12 +32,35 @@ PREAMBLE = (
 class ProviderPayload:
     provider: str
     request: dict[str, Any]
-    text: str  # everything the target model will read as context
+    text: str  # everything the target model will read as context (text part)
     tokens: int
     degradation: dict[str, Any] = field(default_factory=dict)
+    native_media: list[dict[str, Any]] = field(default_factory=list)  # originals attached for the target to read
+
+    def media_proxy_text(self) -> str:
+        """Stand-in for what the target reads from attached originals: their derived text. Used only for scoring."""
+        return "\n".join(m.get("derived_text") or "" for m in self.native_media)
 
     def to_json(self) -> str:
         return json.dumps({"provider": self.provider, "request": self.request, "degradation": self.degradation}, indent=2, ensure_ascii=False)
+
+
+def _media_derived_lines(plan: TransferPlan) -> list[str]:
+    out = []
+    for md in plan.media:
+        a = md.artifact
+        name = getattr(a, "name", a.id)
+        if md.mode == "derived_text":
+            conf = getattr(a, "derived_confidence", None)
+            out.append(
+                f"- [{a.id}|{getattr(a, 'modality', '')}|read via {getattr(a, 'derived_method', '?')}"
+                f"|conf {conf if conf is not None else '?'}] {name}: {md.text.strip()}"
+            )
+        elif md.mode == "native":
+            out.append(f"- [{a.id}|{getattr(a, 'modality', '')}] {name}: original attached to this request")
+        else:
+            out.append(f"- [{a.id}|{getattr(a, 'modality', '')}] {name}: content not available here ({md.reason})")
+    return out
 
 
 def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
@@ -48,6 +71,10 @@ def _sections_markdown(plan: TransferPlan, heading: str = "##") -> str:
     for kind, items in plan.sections.items():
         out.append(f"{heading} {SECTION_TITLES[kind]}")
         out.extend(pi.text for pi in items)
+    media_lines = _media_derived_lines(plan)
+    if media_lines:
+        out.append(f"{heading} Media contents (originals, or text read from them)")
+        out.extend(media_lines)
     if plan.conflicts:
         out.append(f"{heading} Unresolved conflicts (ask the user)")
         out.extend(f"- {c}" for c in plan.conflicts)
@@ -83,6 +110,9 @@ def _sections_xml(plan: TransferPlan) -> str:
         out.append("<transfer_restrictions>\n" + "\n".join(f"- {r}" for r in plan.restrictions) + "\n</transfer_restrictions>")
     for kind, items in plan.sections.items():
         out.append(f"<{tag[kind]}>\n" + "\n".join(pi.text for pi in items) + f"\n</{tag[kind]}>")
+    media_lines = _media_derived_lines(plan)
+    if media_lines:
+        out.append("<media>\n" + "\n".join(media_lines) + "\n</media>")
     if plan.conflicts:
         out.append("<unresolved_conflicts>\n" + "\n".join(f"- {c}" for c in plan.conflicts) + "\n</unresolved_conflicts>")
     deg = plan.degradation_report()
@@ -94,36 +124,103 @@ def _sections_xml(plan: TransferPlan) -> str:
     return "\n".join(out)
 
 
-def render_anthropic(plan: TransferPlan, user_message: Optional[str] = None, model: str = "claude-sonnet-5-6") -> ProviderPayload:
+def _native(plan: TransferPlan, media_store: Any) -> list[dict[str, Any]]:
+    out = []
+    for md in plan.media:
+        if md.mode != "native":
+            continue
+        a = md.artifact
+        item = {"artifact": a.id, "name": getattr(a, "name", a.id), "modality": getattr(a, "modality", None),
+                "mime": getattr(a, "mime", None), "uri": getattr(a, "uri", None), "derived_text": getattr(a, "derived_text", None),
+                "tokens": md.tokens, "b64": None}
+        sha = getattr(a, "checksum", None)
+        if media_store is not None and sha and media_store.has(sha):
+            import base64
+
+            item["b64"] = base64.b64encode(media_store.get(sha)).decode()
+        out.append(item)
+    return out
+
+
+def _anthropic_block(m: dict[str, Any]) -> Optional[dict[str, Any]]:
+    src = ({"type": "base64", "media_type": m["mime"], "data": m["b64"]} if m["b64"] else {"type": "url", "url": m["uri"]})
+    if m["modality"] == "image":
+        return {"type": "image", "source": src}
+    if m["modality"] == "document" and (m["mime"] == "application/pdf" or not m["b64"]):
+        return {"type": "document", "source": src, "title": m["name"]}
+    return None
+
+
+def _openai_part(m: dict[str, Any]) -> Optional[dict[str, Any]]:
+    data_url = f"data:{m['mime']};base64,{m['b64']}" if m["b64"] else m["uri"]
+    if m["modality"] == "image":
+        return {"type": "image_url", "image_url": {"url": data_url}}
+    if m["modality"] == "audio" and m["b64"] and m["mime"] in ("audio/wav", "audio/mpeg"):
+        return {"type": "input_audio", "input_audio": {"data": m["b64"], "format": "wav" if m["mime"] == "audio/wav" else "mp3"}}
+    if m["modality"] == "document" and m["b64"]:
+        return {"type": "file", "file": {"filename": m["name"], "file_data": data_url}}
+    return None
+
+
+def render_anthropic(
+    plan: TransferPlan, user_message: Optional[str] = None, model: str = "claude-sonnet-5-6", media_store: Any = None
+) -> ProviderPayload:
     system = PREAMBLE + "\n\n" + _sections_xml(plan)
-    messages = [{"role": "user", "content": user_message}] if user_message else []
+    native = _native(plan, media_store)
+    content: list[dict[str, Any]] = []
+    for m in native:
+        block = _anthropic_block(m)
+        if block:
+            content += [{"type": "text", "text": f"[{m['artifact']}] {m['name']}"}, block]
+    messages: list[dict[str, Any]] = []
+    if content or user_message:
+        if user_message:
+            content.append({"type": "text", "text": user_message})
+        messages = [{"role": "user", "content": content if native else user_message}]
     req = {"model": model, "max_tokens": 1024, "system": system, "messages": messages}
-    return ProviderPayload("anthropic", req, system, estimate_tokens(system), plan.degradation_report())
+    tokens = estimate_tokens(system) + sum(m["tokens"] for m in native)
+    return ProviderPayload("anthropic", req, system, tokens, plan.degradation_report(), native)
 
 
-def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model: str = "gpt-5") -> ProviderPayload:
-    content = PREAMBLE + "\n\n# Continuity state\n" + _sections_markdown(plan)
-    messages: list[dict[str, Any]] = [{"role": "developer", "content": content}]
-    if user_message:
+def _openai_messages(content: str, sys_role: str, plan_native: list[dict[str, Any]], user_message: Optional[str]) -> list[dict[str, Any]]:
+    messages: list[dict[str, Any]] = [{"role": sys_role, "content": content}]
+    parts: list[dict[str, Any]] = []
+    for m in plan_native:
+        p = _openai_part(m)
+        if p:
+            parts += [{"type": "text", "text": f"[{m['artifact']}] {m['name']}"}, p]
+    if parts:
+        if user_message:
+            parts.append({"type": "text", "text": user_message})
+        messages.append({"role": "user", "content": parts})
+    elif user_message:
         messages.append({"role": "user", "content": user_message})
-    req = {"model": model, "messages": messages}
-    return ProviderPayload("openai", req, content, estimate_tokens(content), plan.degradation_report())
+    return messages
 
 
-def render_local(plan: TransferPlan, user_message: Optional[str] = None, model: str = "qwen2.5:7b-instruct") -> ProviderPayload:
+def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model: str = "gpt-5", media_store: Any = None) -> ProviderPayload:
+    content = PREAMBLE + "\n\n# Continuity state\n" + _sections_markdown(plan)
+    native = _native(plan, media_store)
+    req = {"model": model, "messages": _openai_messages(content, "developer", native, user_message)}
+    tokens = estimate_tokens(content) + sum(m["tokens"] for m in native)
+    return ProviderPayload("openai", req, content, tokens, plan.degradation_report(), native)
+
+
+def render_local(
+    plan: TransferPlan, user_message: Optional[str] = None, model: str = "qwen2.5:7b-instruct", media_store: Any = None
+) -> ProviderPayload:
     short_preamble = (
         "Continue this task. Rules: obey HARD CONSTRAINTS; decisions are settled; do not reopen ruled-out options; "
         "do not do work blocked by an open question."
     )
     content = short_preamble + "\n\n" + _sections_markdown(plan, heading="###")
-    messages: list[dict[str, Any]] = [{"role": "system", "content": content}]
-    if user_message:
-        messages.append({"role": "user", "content": user_message})
-    req = {"model": model, "messages": messages, "stream": False}
-    return ProviderPayload("local", req, content, estimate_tokens(content), plan.degradation_report())
+    native = _native(plan, media_store)  # only if the local model was declared image-capable (e.g. a VLM)
+    req = {"model": model, "messages": _openai_messages(content, "system", native, user_message), "stream": False}
+    tokens = estimate_tokens(content) + sum(m["tokens"] for m in native)
+    return ProviderPayload("local", req, content, tokens, plan.degradation_report(), native)
 
 
-def render_json(plan: TransferPlan, user_message: Optional[str] = None, model: str = "") -> ProviderPayload:
+def render_json(plan: TransferPlan, user_message: Optional[str] = None, model: str = "", media_store: Any = None) -> ProviderPayload:
     state = {
         "intent": plan.intent,
         "restrictions": plan.restrictions,

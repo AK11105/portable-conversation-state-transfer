@@ -15,7 +15,7 @@ Rules:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Any, Optional
 
 from .events import Event, estimate_tokens, render_transcript
 from .schema import ContinuityClass, Entity, PCSDocument
@@ -51,6 +51,30 @@ class PlanItem:
     truncated: bool = False
 
 
+# rough per-item token cost when an original is sent natively (provider-specific in reality; documented estimate)
+NATIVE_COST = {"image": 1100, "audio": 1200, "video": 3000, "document": 1500, "file": 1500}
+
+
+@dataclass
+class MediaDelivery:
+    artifact: Entity
+    mode: str  # native | derived_text | reference
+    tokens: int
+    reason: str
+    text: str = ""  # derived text when mode == derived_text
+
+    def report(self) -> dict:
+        a = self.artifact
+        return {
+            "artifact": a.id,
+            "modality": getattr(a, "modality", None),
+            "delivered": self.mode,
+            "method": getattr(a, "derived_method", None),
+            "confidence": getattr(a, "derived_confidence", None),
+            "reason": self.reason,
+        }
+
+
 @dataclass
 class TransferPlan:
     intent: str
@@ -65,9 +89,11 @@ class TransferPlan:
     budget: Optional[int] = None
     tokens: int = 0
     over_budget: bool = False
+    media: list[MediaDelivery] = field(default_factory=list)
 
     def degradation_report(self) -> dict:
         return {
+            "media": [m.report() for m in self.media],
             "included": len(self.included),
             "dropped": self.dropped,
             "truncated": self.truncated,
@@ -134,6 +160,8 @@ def build_plan(
     tail_events: Optional[list[Event]] = None,
     tail_turns: int = 0,
     fill_events: Optional[list[Event]] = None,
+    capabilities: Optional[set[str]] = None,
+    media_available: Optional[Any] = None,
     overhead_tokens: int = 120,
 ) -> TransferPlan:
     """fill_events: after packing state, spend whatever budget is left on verbatim turns
@@ -158,11 +186,16 @@ def build_plan(
     current = [e for e in current if e.id not in withhold]
 
     protected = [e for e in current if e.continuity_class == ContinuityClass.PROTECTED]
+    # an artifact that a protected fact was read from travels with it (at least as a reference)
+    source_ids = {e.provenance.via_artifact for e in protected if e.provenance.via_artifact}
+    protected += [e for e in current if e.id in source_ids and e not in protected]
+    protected_ids = {e.id for e in protected}
     high = sorted(
-        [e for e in current if e.continuity_class == ContinuityClass.HIGH_VALUE], key=lambda e: _priority(e, intent, order_idx, recency)
+        [e for e in current if e.continuity_class == ContinuityClass.HIGH_VALUE and e.id not in protected_ids],
+        key=lambda e: _priority(e, intent, order_idx, recency),
     )
     opp = sorted(
-        [e for e in current if e.continuity_class == ContinuityClass.OPPORTUNISTIC],
+        [e for e in current if e.continuity_class == ContinuityClass.OPPORTUNISTIC and e.id not in protected_ids],
         key=lambda e: _priority(e, intent, order_idx, recency),
     )
 
@@ -203,6 +236,36 @@ def build_plan(
                 used += add(e, max_chars=int(room))
             else:
                 plan.dropped.append(e.id)
+
+    caps = capabilities or set()
+    available = media_available or (lambda a: (getattr(a, "uri", "") or "").startswith("http"))
+    for pi in chosen:
+        a = pi.entity
+        mod = getattr(a, "modality", None)
+        if a.kind != "artifact" or not mod:  # type: ignore[attr-defined]
+            continue
+        derived = getattr(a, "derived_text", None)
+        room = None if budget is None else budget - used
+        cost = NATIVE_COST.get(mod, 1500)
+        secret = bool(a.extensions.get("pcst.dev/secret_in_media"))
+        if mod in caps and available(a) and not secret and (room is None or cost <= room):
+            plan.media.append(MediaDelivery(a, "native", cost, f"target reads {mod}"))
+            used += cost
+            continue
+        why = ("original shows a secret; sending redacted text instead" if secret and mod in caps else
+               f"target cannot read {mod}" if mod not in caps else
+               "original not available" if not available(a) else "no budget for the original")
+        if derived:
+            text = derived
+            t = estimate_tokens(text)
+            if room is not None and t > max(room, 0):
+                text = text[: max(0, room) * 4].rstrip() + " ..."
+                t = estimate_tokens(text)
+            if text.strip(" ."):
+                plan.media.append(MediaDelivery(a, "derived_text", t, why, text))
+                used += t
+                continue
+        plan.media.append(MediaDelivery(a, "reference", 0, why + ("; no derived text" if not derived else "; no budget left")))
 
     if fill_events:
         events = list(fill_events)

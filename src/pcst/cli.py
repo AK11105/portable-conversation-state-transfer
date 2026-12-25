@@ -65,8 +65,40 @@ def _print_state(doc: PCSDocument, show_superseded: bool = False) -> None:
             print(f"  {c}")
 
 
+def _prepare_media(events: list[Event], a: argparse.Namespace, base_dir: Path):  # noqa: ANN202
+    """Absorb media into the store and derive text once (cached). Returns the MediaStore or None."""
+    if not any(e.media for e in events):
+        return None
+    from .media import FixtureDeriver, MediaStore, absorb, default_derivers, derive_all
+
+    store = MediaStore(Path(a.db).parent / "media" if a.db else None)
+    absorb(events, store, base_dir=base_dir)
+    derivers = default_derivers(getattr(a, "media_provider", None))
+    if getattr(a, "media_fixtures", None):
+        import yaml
+
+        derivers.append(FixtureDeriver(yaml.safe_load(Path(a.media_fixtures).read_text())))
+    derive_all(events, derivers, store)
+    for e in events:
+        for m in e.media:
+            how = m.derived_method or "no derivation (configure --media-provider)"
+            print(f"  media {m.part_id} {m.modality} {m.name or ''} -> {how}", file=sys.stderr)
+    return store
+
+
+def _media_store(a: argparse.Namespace):  # noqa: ANN202
+    from .media import MediaStore
+
+    root = Path(a.db).parent / "media" if a.db else None
+    try:
+        return MediaStore(root)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def cmd_ingest(a: argparse.Namespace) -> int:
     events = load_transcript(a.file)
+    _prepare_media(events, a, Path(a.file).resolve().parent)
     with Store(a.db) as st:
         if st.exists(a.session) and not a.force:
             print(f"session {a.session} exists; use `pcst update` to add turns or --force to rebuild", file=sys.stderr)
@@ -89,6 +121,7 @@ def cmd_ingest(a: argparse.Namespace) -> int:
 
 def cmd_update(a: argparse.Namespace) -> int:
     new_events = load_transcript(a.file)
+    _prepare_media(new_events, a, Path(a.file).resolve().parent)
     with Store(a.db) as st:
         doc = st.load(a.session)
         known = {e.content for e in st.events(a.session)}
@@ -148,9 +181,10 @@ def _do_transfer(a: argparse.Namespace, st: Store, message: Optional[str]):  # n
         from .governance import scrub_text
 
         events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in st.events(a.session)]
+    caps = set(a.caps.split(",")) if getattr(a, "caps", None) is not None else None
     req = TransferRequest(
         target=a.target, intent=a.intent, budget=a.budget, user_message=message, tail_turns=a.tail, model=a.model,
-        allow_overflow=not a.strict, fill_with_transcript=a.fill,
+        allow_overflow=not a.strict, fill_with_transcript=a.fill, capabilities=caps, media_store=_media_store(a),
     )
     res = transfer(doc, req, events=events)
     st.record_transfer(a.session, doc.session.version, a.target, a.intent, res.status, res.report())
@@ -269,6 +303,14 @@ def cmd_bench(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bench_multimodal(a: argparse.Namespace) -> int:
+    from .bench.multimodal import run_multimodal, write_mm_report
+
+    res = run_multimodal(a.scenarios)
+    print(Path(write_mm_report(res, a.out)).read_text())
+    return 0
+
+
 def cmd_bench_behavior(a: argparse.Namespace) -> int:
     from .bench.behavior import run_behavior
 
@@ -286,6 +328,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def ex_args(sp: argparse.ArgumentParser) -> None:
+        sp.add_argument("--media-provider", default=None,
+                        help="provider for image captions/OCR and video frames: anthropic | openai (PDF/text need none)")
+        sp.add_argument("--media-fixtures", default=None, help="YAML of pre-written derivations keyed by file name")
         sp.add_argument("--extractor", choices=["rules", "llm"], default="rules")
         sp.add_argument("--provider", default=None, help="LLM extractor provider: anthropic | openai | local")
         sp.add_argument("--model", default=None)
@@ -330,6 +375,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="spend leftover budget on verbatim turns (first user turn + most recent), secrets scrubbed")
         sp.add_argument("--model", default=None)
         sp.add_argument("--strict", action="store_true", help="fail instead of overflowing the budget for protected items")
+        sp.add_argument("--caps", default=None,
+                        help="modalities the target reads natively, e.g. image,document ('' for text-only); default per target")
 
     sp = sub.add_parser("render", help="build the payload for a target")
     tr_args(sp)
@@ -376,6 +423,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--provider", default=None, help="for --extractor llm: anthropic | openai | local")
     sp.add_argument("--model", default=None)
     sp.set_defaults(fn=cmd_bench)
+
+    sp = sub.add_parser("bench-multimodal", help="offline benchmark for facts that live in images, audio and PDFs")
+    sp.add_argument("--scenarios", default="scenarios")
+    sp.add_argument("--out", default="results")
+    sp.set_defaults(fn=cmd_bench_multimodal)
 
     sp = sub.add_parser("bench-behavior", help="behavioral probes against a real model")
     sp.add_argument("--provider", required=True, choices=["anthropic", "openai", "local"])

@@ -16,6 +16,17 @@ from .events import Event
 from .governance import check_eligibility, govern
 from .schema import ContinuityClass, PCSDocument
 
+# Capability envelope (RFC 14.3): which modalities each target reads natively. Override per request.
+TARGET_CAPABILITIES: dict[str, set[str]] = {
+    "anthropic": {"image", "document"},
+    "openai": {"image", "document"},
+    "gemini": {"image", "document", "audio", "video"},
+    "local": set(),
+    "ollama": set(),
+    "vllm": set(),
+    "json": set(),
+}
+
 TARGET_PROFILES = {
     "anthropic": "hosted",
     "openai": "hosted",
@@ -36,6 +47,8 @@ class TransferRequest:
     allow_overflow: bool = True
     tail_turns: int = 0
     fill_with_transcript: bool = False
+    capabilities: Optional[set[str]] = None  # override the target's modality envelope, e.g. {"image"} for a local VLM
+    media_store: Any = None  # pcst.media.MediaStore, to attach originals
     model: Optional[str] = None
     target_profile: Optional[str] = None  # override: hosted | local | same_environment
 
@@ -66,6 +79,16 @@ class TransferResult:
         }
 
 
+def _availability(store: Any):  # noqa: ANN202
+    def available(a: Any) -> bool:
+        sha = getattr(a, "checksum", None)
+        if store is not None and sha and store.has(sha):
+            return True
+        return (getattr(a, "uri", "") or "").startswith("http")
+
+    return available
+
+
 def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event]] = None) -> TransferResult:
     doc = doc.model_copy(deep=True)
     govern(doc)  # governance precedes external transfer (INV-002)
@@ -86,6 +109,8 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
         tail_events=events,
         tail_turns=req.tail_turns,
         fill_events=events if req.fill_with_transcript else None,
+        capabilities=req.capabilities if req.capabilities is not None else TARGET_CAPABILITIES.get(req.target, set()),
+        media_available=_availability(req.media_store),
     )
 
     # validation (RFC 12.7): protected continuity preserved, budget respected or explicitly overflowed
@@ -101,7 +126,9 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
             degradation=plan.degradation_report(),
         )
 
-    kw = {"model": req.model} if req.model else {}
+    kw: dict[str, Any] = {"model": req.model} if req.model else {}
+    if req.media_store is not None:
+        kw["media_store"] = req.media_store
     payload = render(req.target, plan, req.user_message, **kw)
     status = "DELIVERED_WITH_MODIFICATION" if (elig.outcome == "ALLOW_WITH_MODIFICATION" or plan.dropped) else "DELIVERED"
     doc.log("transfer", actor="pcst", target=req.target, intent=req.intent, status=status, tokens=payload.tokens)
