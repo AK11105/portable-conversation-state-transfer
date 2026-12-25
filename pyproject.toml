@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pcst"
-version = "0.1.0"
+version = "0.5.0"
 description = "Portable Conversational State Transfer: carry a task's operational state between LLMs as typed, governed state instead of transcripts."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,7 +25,7 @@ pcst = "pcst.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-pcst = ["py.typed"]
+pcst = ["py.typed", "data/*.json", "webui/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

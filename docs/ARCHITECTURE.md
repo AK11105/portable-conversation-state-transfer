@@ -77,3 +77,20 @@ providers.py            stdlib clients; `pcst send --fold-back` feeds replies ba
    `origin=human_edit`), which the arbitration already ranks highest.
 4. Real transcripts from your own work as a third held-out split.
 5. Only then: Postgres + pgvector for many sessions, and retrieval across sessions.
+
+## Product surfaces (0.5)
+
+Everything below sits on the same IR, store, governance and planner; none of it has its own copy of the state.
+
+| module | role |
+|---|---|
+| `config.py` | `~/.pcst` home, `config.json`, detection of keys and Ollama, extractor choice with rule fallback |
+| `importers.py` | ChatGPT export (zip or conversations.json, mapping tree, images, attachments), Claude.ai export, Google Takeout Gemini activity, pasted chat-page text |
+| `ops.py` | the operations every surface calls: capture, update, list, state, search, edit, save_structured, handoff |
+| `handoff.py` | paste-ready text per web target (Claude XML, ChatGPT/Gemini markdown, compact local), clipboard, media export |
+| `mcp_server.py` | MCP over stdio: tools, prompts, resources; the host model writes state through `save_structured` |
+| `connect.py` | config snippets and `--write` for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf |
+| `webui.py`, `webui/index.html` | localhost UI (stdlib HTTP server, per-launch token, Host check, CSP), vanilla JS |
+
+The `sources` table maps an export conversation (`chatgpt:<id>`) to its session, so capturing the same export
+again updates the session instead of creating a duplicate.

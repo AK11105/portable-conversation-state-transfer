@@ -1,153 +1,173 @@
-# PCST: Portable Conversational State Transfer
+# PCST: carry a task between AI chats without losing the plot
 
-Move a task from one model to another without losing what matters, and without piling up markdown "memory" files.
+Move a piece of work from ChatGPT to Claude, from Claude to Gemini, or to a local model, and have the next model
+know what the last one knew: the goal, the rules you set, what you already decided (and ruled out), what's blocked
+and on whom, what's done. No pile of markdown "memory" files, no pasting a 40-message transcript.
 
-PCST reads a working session (an OpenAI, Anthropic or plain-text transcript), extracts its **operational state**
-as typed, versioned objects with provenance, and renders that state for whichever model continues the work:
+PCST reads your chat (an official export, a copied chat page, or the live conversation through MCP), keeps its
+**working state** as typed, versioned items with a note of where each one came from, and writes a short handoff
+for whichever model picks the work up next. Hard rules are never dropped to save space, secrets are scrubbed,
+and a chat marked "local only" can't be handed to a hosted model.
+
+## Five minutes
+
+```bash
+pipx install git+https://github.com/AK11105/portable-conversation-state-transfer   # or: pip install -e ".[media]"
+pcst init        # finds an API key or Ollama if you have one; works offline without either
+pcst demo        # loads two sample chats and prints a handoff, so you can see the shape of it
+pcst ui          # opens a local page to browse, edit and copy handoffs
+```
+
+Then with your own chats:
+
+```bash
+# 1. save a chat
+pcst capture ~/Downloads/chatgpt-export.zip --list          # what's in the export
+pcst capture ~/Downloads/chatgpt-export.zip --pick 3         # or --pick "billing", or --all
+pcst capture claude-export/                                  # Claude.ai export (folder or zip)
+pcst capture takeout.zip                                     # Google Takeout, Gemini Apps activity
+pbpaste | pcst capture - --session pricing                   # a chat page you selected and copied
+
+# 2. continue somewhere else
+pcst handoff pricing --to claude --copy      # paste it as the first message of a new chat
+pcst handoff pricing --to chatgpt --copy
+pcst handoff pricing --to local --out handoff.txt
+
+# 3. keep it current
+pcst capture ~/Downloads/chatgpt-export.zip --pick 3         # same chat again: only new turns are read
+pcst edit pricing add constraint "Prices must stay in INR"   # or fix things in `pcst ui`
+pcst state pricing                                           # what PCST thinks the task is
+```
+
+Capturing the same conversation again updates its session instead of making a new one.
+
+## Let the model save and resume for you (MCP)
+
+With the MCP server, the model you're already talking to writes the state itself, so extraction quality is the
+model's, and no API key is needed.
+
+```bash
+pcst connect claude-desktop --write    # or: claude-code, cursor, vscode, windsurf (without --write it only prints)
+```
+
+Restart the app, then say *"save this task to pcst as pricing"*. Later, in any connected app: *"resume pricing
+from pcst"*. Exact snippets for each app are in [docs/MCP.md](docs/MCP.md).
+
+## Getting good extraction
+
+| how the state gets written | quality | needs |
+|---|---|---|
+| The host model, through MCP (`pcst_save_state`) | as good as the model you're chatting with | nothing extra |
+| LLM extractor on capture | good | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or Ollama running |
+| Rule extractor | fine on chats that state things plainly, misses a lot on others | nothing |
+
+`pcst init` picks the best one you have, and capture falls back to rules if a model call fails. Whatever it
+gets wrong, fix in `pcst ui` or with `pcst edit`: your edits are marked as confirmed and win over extraction.
+
+## What a handoff looks like
+
+This one came from state saved through MCP (`pcst handoff billing-retries --to chatgpt --fill off`):
 
 ```
-PCS := (G, C, D, Q, P, X, A, K, T)
-goals · hard constraints · settled decisions (with what was ruled out) · open questions and blockers ·
-progress · dependencies · artifacts · capability assumptions · trust and governance metadata
+I'm continuing a task from another AI session. Below is its state, extracted with PCST. Treat it as
+authoritative: follow every hard constraint, don't reopen settled decisions or suggest options marked as
+ruled out, and don't start work that waits on an open question; tell me what it's waiting on instead.
+
+# Task: Billing retry refactor
+## Goals
+- Move payment retries out of the cron job into billing/retry/policy.py with a clear policy
+## Hard constraints (must be followed)
+- Never retry a hard decline (do_not_honor, stolen_card, lost_card, closed_account)
+## Progress
+- [BLOCKED] next_attempt_at()
+- [to do] Wire the module into the worker
+- [done] RetryLedger, 9 tests passing
+- [done] classify()
+## Open questions and blockers
+- Do we store the customer's timezone? (blocking; waiting on data team)
+## Settled decisions (do not reopen unless the user does)
+- Retry on day 1, 3 and 7 at 10:00 in the customer's local timezone, at most 4 attempts. Ruled out: exponential backoff.
+## Preferences (follow unless I say otherwise)
+- Keep answers short; bullet points are fine
+
+First reply with two lines: where the task stands, and what you'd do next. Then wait for my go-ahead.
 ```
 
-The test of a transfer is not whether the next model saw the same words. It is whether it still honours
-"accuracy over speed", doesn't reopen last week's decision, and doesn't start work that waits on someone else.
+With the default `--fill on`, the most relevant recent turns follow the state, verbatim and with secrets
+scrubbed, up to the token budget. The rule extractor's version of the same chat (`pcst demo`) is wordier and
+noisier, which is why MCP or a model is the better way to capture.
 
-## Status
+Each target gets its own format: XML for Claude, markdown for ChatGPT and Gemini, compact text for small local
+models. Files and screenshots from the chat travel as their extracted text; `--media-dir` exports the originals
+for you to attach.
 
-A working prototype for one user. Everything runs offline with no API key. Real-model paths exist behind env vars.
+## Images, voice notes, PDFs
 
-| part | state |
-|---|---|
-| Canonical IR, JSON Schema, versioned store, export/import | working |
-| Rule extractor (offline) | working, but generalises poorly (see results) |
-| LLM extractor (Anthropic, OpenAI, local) | implemented and tested with a mock; **not yet benchmarked** |
-| Governance: secret scrubbing, restrictions, conflicts | working |
-| Adapters: Anthropic, OpenAI, Ollama/vLLM, JSON | working |
-| Offline fidelity benchmark vs 4 baselines | working, results below |
-| Behavioral benchmark against a real model | implemented; **not run** (no key in the build environment) |
-| Multimodal: images, audio, PDFs, video in chats | working; PDF extraction real, image/audio derivation via vision/speech models (benchmarked with fixtures) |
+Screenshots, whiteboard photos, voice notes and PDFs are stored once by hash, turned into text once, and mined
+for state like any other turn. A rule that only appears in a screenshot is still a hard constraint, with a note
+saying which image it came from. PDF text works offline (`pypdf`); images and audio need a vision or speech model.
+Details: [docs/MULTIMODAL.md](docs/MULTIMODAL.md).
 
-## Results so far (offline, payload-level; full detail in [docs/EVALUATION.md](docs/EVALUATION.md))
+## Does it work? (offline benchmark, held-out chats)
 
-Long sessions, 512-token budget for the carried context, fidelity on held-out scenarios the extractor never saw:
+Long sessions, 512-token budget, scenarios the extractor never saw during development:
 
-| strategy | fidelity | protected items kept | secrets leaked |
+| strategy | fidelity | hard rules kept | secrets leaked |
 |---|---|---|---|
-| replay, most recent turns | 0.33 | 50% | yes |
-| replay, first turn + recent | 0.70 | 89% | yes |
+| paste the most recent turns | 0.33 | 50% | yes |
+| paste the first turn + recent | 0.70 | 89% | yes |
 | extractive summary | 0.49 | 50% | yes |
 | PCST, rule extractor | 0.51 | 78% | no |
-| PCST, rule extractor + verbatim fill | **0.77** | 89% | no |
-| PCST, perfect extraction (ceiling) | **1.00** | 100% | no |
+| PCST, rule extractor + recent turns | **0.77** | 89% | no |
+| PCST, correct state (what MCP or a good LLM extractor aims for) | **1.00** | 100% | no |
 
-What this says:
+With correct state, a handoff keeps every hard rule in about 400 tokens where a transcript needs four times
+that and still leaks secrets. The rule extractor is the weak link, which is why MCP and LLM extraction are the
+recommended paths. Method and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 
-1. **The representation works.** With correct state, PCST keeps every protected item, never reverses a decision,
-   never leaks a secret and refuses forbidden targets, in about 400 tokens. A transcript needs ~4x the tokens to
-   carry the same content, and still leaks.
-2. **Extraction is the bottleneck.** Hand-written rules score 0.97 on the scenarios they were developed on and
-   0.20 to 0.32 on scenarios written afterwards, across two rounds. The LLM extractor is the path; its numbers are
-   the next measurement.
-3. **Use `--fill` today.** State first, then verbatim turns with whatever budget is left, secrets scrubbed. It beats
-   the best transcript baseline on unseen data and is the only strategy that reaches 1.0 at full budget.
+## Commands
 
-These are lexical, payload-level measurements on 17 scenarios written by one author. They tell you whether the
-next model *receives* the right state, not whether it *acts* on it. See the limits section in EVALUATION.md.
-
-## Multimodal chats
-
-Screenshots, whiteboard photos, voice notes and PDFs are stored once by hash, turned into text once (OCR and
-captions, speech-to-text, PDF text), and mined for state like any other turn. A rule that only appears in a
-screenshot is still a hard constraint, with provenance pointing at the image. Each target gets the original
-when it can read that medium and the derived text when it can't, and the transfer report says which.
-An image whose text shows a secret is never sent as an original. Details and results: [docs/MULTIMODAL.md](docs/MULTIMODAL.md).
-
-## Install
-
-```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"        # includes pypdf for PDF text; plain `pip install -e .` works without it
-pytest -q
-```
-
-Python 3.10+. Dependencies: `pydantic`, `pyyaml`. Provider calls use the standard library.
-
-## Use
-
-```bash
-# 1. capture a session (any supported export format)
-pcst ingest examples/billing_part1.anthropic.json -s billing --title "Billing retry refactor" --source anthropic
-
-# 2. keep it current as the work continues (state is updated, not rebuilt)
-pcst update examples/billing_part2.openai.json -s billing
-
-# 3. look at it, and at what changed
-pcst show billing            # current state, with classes, status and confidence
-pcst show billing --all      # include superseded items
-pcst diff billing 1 2
-
-# 4. hand it to another model
-pcst render billing -t openai -i PROVIDER_MIGRATION -b 800 --fill -m "Write the schedule constants"
-pcst render billing -t anthropic --format request -o request.json    # exact API request body
-pcst send billing -t anthropic -m "Continue with next_attempt_at()" --fold-back   # needs ANTHROPIC_API_KEY
-
-# 5. carry it anywhere as one file
-pcst export billing -o billing.pcs.json
-pcst import billing.pcs.json --session billing-laptop
-pcst schema -o pcs.schema.json
-```
-
-Targets: `anthropic`, `openai`, `local` (any OpenAI-compatible server: Ollama, vLLM, llama.cpp), `json`.
-Intents: `SESSION_RESUME`, `PROVIDER_MIGRATION`, `AGENT_HANDOFF`, `COMPLIANCE_ESCALATION`.
-State lives in `./.pcst/pcst.sqlite`, or under `$PCST_HOME`.
-
-LLM extraction: `pcst ingest chat.json -s s1 --extractor llm --provider anthropic` (or `openai`, `local`).
-
-| variable | used for |
+| command | does |
 |---|---|
-| `ANTHROPIC_API_KEY`, `PCST_ANTHROPIC_BASE_URL` | Anthropic extractor, `send`, benchmarks |
-| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | OpenAI |
-| `PCST_LOCAL_BASE_URL` (default `http://localhost:11434/v1`), `PCST_LOCAL_API_KEY` | Ollama, vLLM, llama.cpp |
+| `pcst init` | detect keys and Ollama, write `~/.pcst/config.json` |
+| `pcst capture FILE\|DIR\|-` | save a chat (`--list`, `--pick`, `--all`, `--session`, `--replace`) |
+| `pcst list` / `pcst state S` / `pcst search WORDS` | see what's saved |
+| `pcst edit S add\|set\|confirm\|rm ...` | fix the state by hand |
+| `pcst handoff S --to claude\|chatgpt\|gemini\|local\|generic` | `--copy`, `--out`, `-b TOKENS`, `--fill off`, `--media-dir` |
+| `pcst ui` | local web page on http://localhost:8765 |
+| `pcst mcp` / `pcst connect APP` | MCP server, and its config for each app |
+| `pcst export S` / `pcst import FILE` | one portable JSON file per task |
+| `pcst diff S 1 2` / `pcst history S` | what changed between versions |
+| `pcst render` / `pcst send` | API request bodies, or send to a provider directly (needs a key) |
+| `pcst bench`, `bench-multimodal`, `bench-behavior` | the benchmarks |
 
-## Benchmarks
+Everything lives in `~/.pcst` (set `PCST_HOME` to move it). The web UI listens on localhost only and needs a
+per-launch token, so other sites in your browser can't read it.
+
+| variable | for |
+|---|---|
+| `ANTHROPIC_API_KEY` | LLM extraction, image and PDF reading, `send` |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | the same with OpenAI; speech-to-text |
+| `PCST_LOCAL_BASE_URL` (default `http://localhost:11434/v1`) | Ollama, vLLM, llama.cpp |
+| `PCST_HOME` | where sessions and config live |
+| `PCST_DEBUG=1` | full tracebacks instead of one-line errors |
+
+## Honest limits
+
+- Rule extraction misses things on chats that don't state rules and decisions plainly. Use MCP or a model.
+- The LLM extractor, vision and speech paths are tested against mocks; they haven't been benchmarked against real
+  models yet, and neither has the behavioral benchmark (`pcst bench-behavior`) that checks what the next model does.
+- The importers follow the documented shapes of the ChatGPT, Claude.ai and Google Takeout exports. Export formats
+  change without notice; if yours doesn't load, `pcst capture -` with the chat copied from the page always works.
+  Gemini Takeout has no conversation boundaries, so turns are grouped by a 30-minute gap.
+- `--copy` uses your system clipboard tool (pbcopy, wl-copy, xclip, xsel or clip); without one, use `--out`.
+
+## Develop
 
 ```bash
-pcst bench                                              # offline, ~3 s, writes results/REPORT.md
-pcst bench --extractor llm --provider anthropic --out results/llm
-pcst bench-behavior --provider anthropic --split heldout_v1,heldout_v2
-pcst bench-multimodal                                   # facts that live only in images, audio and PDFs
+python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
+pytest -q && pcst bench && pcst bench-multimodal
 ```
 
-Scenarios are YAML in `scenarios/`: a transcript, the gold state with anchors, and behavioral probes.
-Add your own real sessions there as a new split; that is the most valuable next dataset.
-
-## Layout
-
-```
-src/pcst/
-  schema.py        canonical IR (Pydantic) and JSON Schema
-  events.py        transcript parsers (text and media parts), token estimate
-  media.py         content-addressed media store, derivers (vision, speech, video, PDF), derivation cache
-  extract/         rules.py (v2), rules_v1.py (frozen), llm.py
-  governance.py    secrets, conflicts, arbitration, eligibility
-  compile.py       intent-aware, budgeted planning
-  adapters/        provider renderers
-  transfer.py      governed transfer lifecycle
-  store.py         SQLite store and audit log
-  providers.py     Anthropic / OpenAI / local / mock clients
-  fidelity.py      RFC 16 fidelity model
-  baselines.py     replay and summary baselines
-  bench/           scenario loader, padding, runner, behavior harness, report
-  cli.py
-scenarios/         dev, heldout_v1, heldout_v2, multimodal (with media/)
-results/           benchmark output (REPORT.md, JSON)
-docs/              EVALUATION.md, ARCHITECTURE.md
-```
-
-## Docs
-
-- [docs/EVALUATION.md](docs/EVALUATION.md): method, full results, limits, and the decision rule for the thesis
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the PRAS, RFC and TDS map to this code, and what was deferred
-- [docs/MULTIMODAL.md](docs/MULTIMODAL.md): images, audio, PDFs and video: design, usage, results, limits
+Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) (how the specs map to code), [EVALUATION](docs/EVALUATION.md),
+[MULTIMODAL](docs/MULTIMODAL.md), [MCP](docs/MCP.md).
