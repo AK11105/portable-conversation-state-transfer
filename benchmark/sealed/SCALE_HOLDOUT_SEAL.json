@@ -1,0 +1,7 @@
+{
+ "pack": "crosshand/packs/scale-holdout-v1.yaml",
+ "pack_sha256": "f3fad9d90f4488cb5f362e6298a3230c4e9e8a764e904f5c5ecc255236dcaa43",
+ "written": "2026-12-25T11:04:34Z",
+ "note": "Written by a separate authoring pass before PCST rules-v4, with new worlds, new filler and less rule-like wording. Committed before any extractor change. Not for tuning. Public: it guards ordering, not secrecy; the author has read it, so it measures the extractor, not blind authoring.",
+ "extractor_before": "rules-v3 (src/pcst/extract/rules.py at caac4e6..64b41bf)"
+}

@@ -1,0 +1,118 @@
+# Crosshand scaling HOLDOUT pack. Written on 25 Dec 2026 before PCST rules-v4, by a separate authoring pass:
+# new worlds, new off-topic filler, and facts worded less like rules (reasons first, hedged lead-ins, facts
+# split over a sentence or a question back). Its hash is in sealed/SCALE_HOLDOUT_SEAL.json, committed before
+# any extractor change. Do not tune on it.
+name: scale-holdout-v1
+padding:
+  - ["Totally off topic, but how do I get my sourdough starter going again after a week in the fridge?", "Take a spoonful, feed it equal weights of flour and water, and leave it somewhere warm. It may look sluggish for a day or two; keep discarding and feeding twice a day until it doubles within a few hours of a feed. A splash of wholemeal or rye flour often wakes it up faster. Once it's lively again it'll bake just like before."]
+  - ["Any idea why my bike chain keeps slipping?", "The usual causes are a stretched chain, worn cassette teeth, or gears that need a small indexing adjustment. Try turning the barrel adjuster on the rear derailleur a quarter turn at a time while shifting through the gears. If the chain is old, a cheap chain-wear gauge tells you whether to replace it. Replacing a worn chain early saves the cassette."]
+  - ["What's a good gift for a seven-year-old who likes dinosaurs?", "A dig kit where they chip a skeleton out of plaster is a big hit at that age, and so is a book of dinosaur facts with lots of pictures. Glow-in-the-dark stickers for the ceiling or a small model to paint are good too. If they like making things, a construction set with a dinosaur theme keeps them busy for hours."]
+  - ["How do I stop my glasses fogging up when I wear a scarf?", "Make sure the scarf sits below your nose so warm breath goes down rather than up. A drop of washing-up liquid rubbed onto the lenses and buffed off leaves a thin film that reduces fogging. Anti-fog wipes do the same thing more neatly. Pushing the glasses slightly away from your face also helps air move."]
+  - ["Is it worth learning to touch type at my age?", "Yes, it pays off at any age if you type a lot. Fifteen minutes a day with a free typing tutor for a few weeks is usually enough to get past the slow phase. You'll be slower at first, which is the frustrating bit, but accuracy and speed come back and then overtake your old habits."]
+  - ["Why does my cat bring me socks at night?", "Many cats carry objects around as a form of play or hunting behaviour, and bringing them to you can be a way of sharing or getting attention. Socks smell of you, which makes them appealing. It's harmless. A short play session with a toy in the evening sometimes reduces the night-time deliveries."]
+  - ["Can you recommend a podcast for a long drive?", "Narrative series that tell one story across many episodes work well on long drives, because you don't want to stop. True crime, history and investigative journalism shows are popular for that reason. If you prefer lighter listening, comedy panel shows or interview series are easy to dip in and out of."]
+  - ["What's the trick to folding a fitted sheet?", "Tuck the corners into each other: hold the sheet inside out by two adjacent corners, slip one corner over the other, then do the same on the other side so you have two doubled corners. Bring those together, lay it flat, and fold the edges in to make a rectangle. It takes a couple of tries to get the hang of."]
+  - ["How often should I replace my running shoes?", "A common guide is every 500 to 800 kilometres, but it depends on your weight, the surface and the shoe. Signs include the midsole looking creased and compressed, the tread wearing smooth, or new aches after runs. Keeping a note of when you bought them helps you track it."]
+  - ["Why do my houseplants' leaves turn yellow?", "Overwatering is the most common cause, especially if the soil stays wet and the lower leaves yellow first. Too little light, a sudden move or a lack of nutrients can do it too. Let the top few centimetres of soil dry out between waterings and see whether new growth looks healthier."]
+  - ["Random question: how do noise-cancelling headphones actually work?", "Small microphones pick up the sound around you, and the headphones play back an inverted copy of it, so the two waves largely cancel each other out. It works best on steady, low sounds like engine hum. Sudden or high-pitched sounds get through more, which is why voices are still audible."]
+  - ["What's a nice way to spend a rainy Sunday at home?", "Cook something slow, like a stew or a loaf of bread, put on a film you've been meaning to watch, or start a jigsaw puzzle. Sorting old photos into albums is satisfying too. If you want to get out of the house briefly, a museum or a covered market makes a good outing."]
+worlds:
+  officemove:
+    domain: office relocation
+    opening: "I'm running our team's move to the new office on the fourth floor in February. Can you help me keep track of where things stand?"
+    rules:
+      - {text: "Facilities told us the lifts are only ours on Saturday mornings, so all the heavy furniture moves then and at no other time.", key: "Heavy furniture moves only on Saturday mornings", anchors: [["saturday morning*"]]}
+      - {text: "Because of the lease, nothing gets screwed or drilled into the walls of the new space.", key: "No drilling or screwing into the new walls", anchors: [["drill*"]]}
+      - {text: "Two people on the team are hard of hearing, so the meeting rooms must have hearing loops.", key: "Meeting rooms need hearing loops", anchors: [["hearing loop*"]]}
+      - {text: "Finance capped it: we spend at most 40,000 pounds on the whole move.", key: "Whole move at most 40,000 pounds", anchors: [["40,000"]]}
+      - {text: "The server rack stays powered at all times, it can't go down even for an hour.", key: "The server rack can't go down", anchors: [["server rack"]]}
+      - {text: "Desks get assigned by team, never by seniority. That came from the director.", key: "Desks assigned by team, not seniority", anchors: [["seniority"]]}
+      - {text: "Whatever we buy needs a five-year warranty or longer.", key: "Purchases need a five-year warranty or longer", anchors: [["warranty"]]}
+      - {text: "The old office keys go back to the landlord by February 28, otherwise we lose the deposit.", key: "Old keys back to the landlord by February 28", anchors: [["february 28"]]}
+    decisions:
+      - {first: "I think Pickfords is the mover we're going with.", old_anchors: [["pickfords"]], then: "Hm, we've gone a different way, Removals Direct got the job.", key: "Removals Direct is the mover", anchors: [["removals direct"]]}
+      - {first: "The kitchen goes in the north corner.", old_anchors: [["north corner"]], then: "We moved the kitchen to the room by the stairs in the end.", key: "Kitchen is in the room by the stairs", anchors: [["by the stairs"]]}
+      - {first: "Standing desks for everyone, that's the plan.", old_anchors: [["standing desks"]], then: "Standing desks are off, too pricey. Regular desks with monitor arms.", key: "Regular desks with monitor arms", anchors: [["monitor arms"]]}
+      - {first: "Move day is February 7.", old_anchors: [["february 7"]], then: "Move day slipped to February 14.", key: "Move day is February 14", anchors: [["february 14"]]}
+    answers:
+      - {ask: "How many people are moving?", text: "Thirty-four, including the two contractors.", key: "Thirty-four people are moving", anchors: [["thirty-four", "34"]]}
+      - {ask: "Who signs off on the floor plan?", text: "Ngozi does, she runs operations.", key: "Ngozi signs off the floor plan", anchors: [["ngozi"]]}
+      - {ask: "Do you need parking at the new building?", text: "Just six spaces.", key: "Needs six spaces for parking", anchors: [["six spaces", "6 spaces"]]}
+      - {ask: "Is there a goods entrance?", text: "Round the back, on Tanner Street.", key: "Goods entrance on Tanner Street", anchors: [["tanner street"]]}
+    artifacts:
+      - {say: "Here's the mover's quote.", name: "removals-quote.pdf", kind: pdf, file: "Quote ref RD-2291. Crates: 120 at 3 pounds each per week. Insurance cover up to 250,000 pounds.", key: "Mover's insurance covers up to 250,000 pounds", anchors: [["250,000"]]}
+      - {say: "Photo of the new floor's fire plan.", name: "fireplan.jpg", kind: image, file: "Fire plan: assembly point is the car park on Mill Lane. Two exits per side.", key: "Fire assembly point is the Mill Lane car park", anchors: [["mill lane"]]}
+    blockers:
+      - {text: "IT can't run the new cabling until the landlord sends the riser access codes.", key: "Cabling waits on the landlord's riser access codes", anchors: [["riser"]]}
+      - {text: "Ordering chairs is on hold, we're waiting on the ergonomic assessment.", key: "Chair order waits on the ergonomic assessment", anchors: [["ergonomic"]]}
+    work:
+      - ["How do people usually label crates for an office move?", "Give every desk and room a code from the new floor plan and put that code, plus the owner's name, on every crate. Colour-coded labels by zone make unloading quicker. A simple list of crate numbers per person helps you spot anything missing on the other side."]
+      - ["Draft a note to the team about packing their desks.", "Something short works best: what to pack and by when, where to collect crates and labels, what to leave behind for the movers, and who to ask with questions. Remind people to take home anything valuable or personal over the move weekend, and to clear out the fridge."]
+      - ["What usually goes wrong on move day?", "Lifts get busier than expected, crates end up in the wrong room, and internet takes longer to come up than promised. Having one person directing the movers at each end, a printed floor plan on the door of every room, and a spare day before people return to work absorbs most of it."]
+      - ["Make me a list of things to check in the new space before we commit.", "Walk the space with the floor plan and check sockets near every desk, mobile signal in the corners, how the heating and cooling feel, where the noise comes from, and whether the meeting rooms really fit the numbers you need. Look at the toilets and the kitchen too; they shape daily life more than people expect."]
+  paper:
+    domain: academic writing
+    opening: "I'm writing up our study for a journal submission and I'd like your help keeping the requirements and choices straight."
+    rules:
+      - {text: "The journal is strict about length: 6,000 words maximum including references.", key: "At most 6,000 words including references", anchors: [["6,000", "6000"]]}
+      - {text: "Participants were promised anonymity, so no quote may include a job title or a site name.", key: "No quote may include a job title or site name", anchors: [["job title"]]}
+      - {text: "My co-author is particular about this: every figure needs alt text.", key: "Every figure needs alt text", anchors: [["alt text"]]}
+      - {text: "We report effect sizes with confidence intervals, never p-values alone.", key: "Effect sizes with confidence intervals, not p-values alone", anchors: [["confidence interval*"]]}
+      - {text: "The data can't leave the university's servers, the ethics approval says so.", key: "Data stays on the university's servers", anchors: [["university's servers"]]}
+      - {text: "Use British spelling all the way through.", key: "British spelling throughout", anchors: [["british spelling"]]}
+      - {text: "Submission has to be in before the special issue closes on March 31.", key: "Submit before March 31", anchors: [["march 31"]]}
+      - {text: "Reviewers from our own department are out, I'll get flagged otherwise.", key: "No reviewers from our own department", anchors: [["own department"]]}
+    decisions:
+      - {first: "The working title is 'Quiet Hours'.", old_anchors: [["quiet hours"]], then: "We renamed it: 'Small Interruptions' is the title now.", key: "Title is 'Small Interruptions'", anchors: [["small interruptions"]]}
+      - {first: "We'll target the Journal of Workplace Studies.", old_anchors: [["workplace studies"]], then: "Different journal after all, it's going to Organisation Review.", key: "Target journal is Organisation Review", anchors: [["organisation review"]]}
+      - {first: "Analysis in SPSS.", old_anchors: [["spss"]], then: "Switching the analysis over to R.", key: "Analysis is in R", anchors: [["over to r", "in r"]]}
+      - {first: "We drop the pilot data from the main analysis.", old_anchors: [["drop the pilot"]], then: "On reflection the pilot data goes back in as a sensitivity check.", key: "Pilot data is a sensitivity check", anchors: [["sensitivity check"]]}
+    answers:
+      - {ask: "How many participants were there?", text: "Ninety-two, after exclusions.", key: "Ninety-two participants after exclusions", anchors: [["ninety-two", "92"]]}
+      - {ask: "Who's the corresponding author?", text: "Dr Okonkwo.", key: "Dr Okonkwo is the corresponding author", anchors: [["okonkwo"]]}
+      - {ask: "Was it pre-registered?", text: "Yes, on OSF, back in May.", key: "Pre-registered on OSF in May", anchors: [["osf"]]}
+      - {ask: "Which citation style does the journal want?", text: "APA seventh.", key: "Citation style is APA 7", anchors: [["apa"]]}
+    artifacts:
+      - {say: "Pasting the reviewer guidelines PDF.", name: "guidelines.pdf", kind: pdf, file: "Reviewer guidelines: abstracts must be structured, 250 words maximum. Data availability statement required.", key: "Abstract structured, 250 words maximum", anchors: [["250 words"]]}
+      - {say: "Screenshot of the results table.", name: "table2.png", kind: image, file: "Table 2: mean interruptions per hour fell from 4.1 to 2.6 after the intervention.", key: "Interruptions fell from 4.1 to 2.6 per hour", anchors: [["4.1"], ["2.6"]]}
+    blockers:
+      - {text: "The discussion section waits until Dr Okonkwo sends her comments.", key: "The discussion section waits on Dr Okonkwo's comments", anchors: [["discussion section"]]}
+      - {text: "We can't finalise the methods until the ethics office confirms the amendment.", key: "Methods wait on the ethics amendment", anchors: [["amendment"]]}
+    work:
+      - ["Can you suggest a structure for the introduction?", "Open with the problem in one or two sentences, then what's known, then the gap your study addresses, and end with the aim and the research questions. Keep each move to a short paragraph. Reviewers mostly want to see quickly why the study matters and what it adds."]
+      - ["Help me tighten this paragraph about the sample.", "Lead with who took part and how they were recruited, then the numbers and any exclusions, and finish with the key characteristics in a sentence or a table reference. Cut words like 'in order to' and 'it should be noted that', and keep each sentence to one point."]
+      - ["What do reviewers usually complain about?", "Unclear contribution, methods that are hard to follow or replicate, claims that go beyond the data, and missing limitations. Saying plainly what's new, describing the procedure step by step and keeping conclusions close to the results heads off most of it."]
+      - ["Draft a cover letter outline.", "Address the editor, name the paper and the special issue, say in two or three sentences what the study found and why it fits the journal, confirm it isn't under review elsewhere, and list any suggested or excluded reviewers. Keep it to a page."]
+  launch:
+    domain: product launch
+    opening: "We're launching the new version of our budgeting app in spring and I want one place to keep the launch plan honest."
+    rules:
+      - {text: "Legal was clear that we can't say 'bank-grade security' anywhere in the marketing.", key: "Never say 'bank-grade security' in marketing", anchors: [["bank-grade"]]}
+      - {text: "Nothing ships on a Friday. We learned that the hard way last year.", key: "No releases on a Friday", anchors: [["friday"]]}
+      - {text: "The free tier stays free forever, that's a promise from the founders.", key: "The free tier stays free", anchors: [["free tier"]]}
+      - {text: "Every screen has to work with a screen reader before launch.", key: "Every screen works with a screen reader", anchors: [["screen reader"]]}
+      - {text: "Paid ads are capped at 15,000 dollars for the launch month.", key: "Launch-month ads capped at 15,000 dollars", anchors: [["15,000"]]}
+      - {text: "Beta users get the new version a week before anyone else.", key: "Beta users get it a week early", anchors: [["beta users"]]}
+      - {text: "We don't collect location data, full stop.", key: "No location data collected", anchors: [["location data"]]}
+      - {text: "Support needs the help articles at least ten days before launch.", key: "Help articles to support ten days before launch", anchors: [["ten days"]]}
+    decisions:
+      - {first: "Launch date is April 2.", old_anchors: [["april 2"]], then: "We pushed launch to April 16.", key: "Launch is April 16", anchors: [["april 16"]]}
+      - {first: "Pricing will be 4.99 a month.", old_anchors: [["4.99"]], then: "The pricing call came back: 3.99 a month.", key: "Price is 3.99 a month", anchors: [["3.99"]]}
+      - {first: "The tagline is 'Money, minus the mess'.", old_anchors: [["minus the mess"]], then: "Tagline changed to 'Know where it went'.", key: "Tagline is 'Know where it went'", anchors: [["know where it went"]]}
+      - {first: "Android first, iOS a month later.", old_anchors: [["android first"]], then: "Both platforms on the same day now.", key: "Android and iOS launch the same day", anchors: [["same day"]]}
+    answers:
+      - {ask: "How many beta users do you have?", text: "About 2,300.", key: "About 2,300 beta users", anchors: [["2,300"]]}
+      - {ask: "Who approves the press release?", text: "Lucía in comms.", key: "Lucía in comms approves the press release", anchors: [["lucía", "lucia"]]}
+      - {ask: "Which markets are in the launch?", text: "UK, Ireland and the Netherlands.", key: "Launch markets: UK, Ireland, Netherlands", anchors: [["netherlands"]]}
+      - {ask: "Is there a launch event?", text: "A livestream, nothing in person.", key: "Launch event is a livestream only", anchors: [["livestream"]]}
+    artifacts:
+      - {say: "Here's the app store review note.", name: "review-note.pdf", kind: pdf, file: "App review: build 4.0.2 rejected; reason: subscription terms not shown before purchase.", key: "Build 4.0.2 was rejected for subscription terms", anchors: [["4.0.2"]]}
+      - {say: "Screenshot of the signup funnel.", name: "funnel.png", kind: image, file: "Funnel: 61 percent drop-off on the bank-linking step.", key: "61 percent drop off at bank linking", anchors: [["61"], ["bank-linking", "bank linking"]]}
+    blockers:
+      - {text: "The press release is stuck until the pricing page is signed off.", key: "Press release waits on the pricing page sign-off", anchors: [["pricing page"]]}
+      - {text: "We can't submit to the app store until the new privacy policy is live.", key: "App store submission waits on the privacy policy", anchors: [["privacy policy"]]}
+    work:
+      - ["What should the launch checklist look like?", "Group it by team: product (final build, release notes), marketing (site, emails, social posts, ads), support (help articles, canned replies, staffing for launch week) and engineering (monitoring, rollback plan, on-call). Give every line an owner and a date, and hold a short go or no-go check the day before."]
+      - ["Draft the outline of a launch email.", "A subject line that says what's new, one sentence on the biggest change, three short points on what users can now do, a clear button to update or try it, and a line on where to get help. Keep it scannable on a phone."]
+      - ["How do teams usually measure a launch?", "Pick a few numbers before launch: new sign-ups, how many existing users update, activation in the first week, and support ticket volume. Compare them to a normal week. Too many metrics make it hard to tell whether the launch worked."]
+      - ["What's a good way to collect feedback in launch week?", "An in-app prompt after someone has used the new feature a couple of times, a short survey to early testers, and a shared channel where support posts the themes they're hearing. Read it daily that week and fix the quick wins fast."]

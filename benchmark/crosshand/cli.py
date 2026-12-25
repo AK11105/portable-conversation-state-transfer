@@ -59,6 +59,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     sc = sub.add_parser("scale", help="model-free checks on chats of growing length and complexity")
     sc.add_argument("--out", help="run directory; leave out to only validate the scaling pack")
+    sc.add_argument("--pack", default=str(PACKS / "scale.yaml"))
     sc.add_argument("--lengths", default=None, help="comma-separated target lengths in tokens, default 500..128000")
     sc.add_argument("--seeds", default=None, help="comma-separated seeds, default 0,1")
     sc.add_argument("--charts", default=None, help="also write SVG charts here (needs matplotlib)")
@@ -119,12 +120,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     elif a.cmd == "scale":
         from . import scale
 
-        probs = scale.validate(scale.load_pack())
+        probs = scale.validate(scale.load_pack(a.pack))
         if probs or not a.out:
             print("\n".join(probs) or "ok")
             return 1 if probs else 0
         ints = lambda v: [int(x) for x in v.split(",")] if v else None  # noqa: E731
-        scale.run(a.out, lengths=ints(a.lengths), seeds=ints(a.seeds))
+        scale.run(a.out, lengths=ints(a.lengths), seeds=ints(a.seeds), pack_path=a.pack)
         if a.charts:
             from .scale_report import charts
 

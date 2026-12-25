@@ -65,8 +65,13 @@ def load_pack(path: str | Path = PACK) -> dict[str, Any]:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
+def _padding(pack: dict[str, Any]) -> list[tuple[str, str]]:
+    """Off-topic filler: the pack's own bank if it has one (the holdout pack does), else the shared bank."""
+    return [tuple(p) for p in pack["padding"]] if pack.get("padding") else list(PADDING)
+
+
 def _filler_bank(pack: dict[str, Any]) -> str:
-    parts = [u + " " + a for u, a in PADDING]
+    parts = [u + " " + a for u, a in _padding(pack)]
     for w in pack["worlds"].values():
         parts += [u + " " + a for u, a in w["work"]]
     return " ".join(parts).lower()
@@ -137,7 +142,7 @@ def build(pack: dict[str, Any], world_name: str, complexity: int, length: int, s
     # filler pairs until the target length is reached: on-topic work turns and off-topic digressions alternate
     filler: list[tuple[list[Turn], bool]] = []
     used, last = core_tokens, None
-    work, off = world["work"], PADDING
+    work, off = world["work"], _padding(pack)
     while used < length:
         on_topic = len(filler) % 2 == 0
         bank = work if on_topic else off
@@ -220,8 +225,10 @@ def run(out_dir: str | Path, lengths: list[int] | None = None, seeds: list[int] 
     ctx = Ctx(parse_model("mock:a"), parse_model("mock:b"), Client(None, mock=mock_responder))
     rows: list[dict] = []
     t0 = time.time()
-    for n, (s, info) in enumerate(scenarios(lengths=lengths, seeds=seeds), 1):
-        for method, budgets in METHOD_BUDGETS.items():
+    pack = load_pack(pack_path)
+    n = 0
+    for n, (s, info) in enumerate(scenarios(pack, lengths=lengths, seeds=seeds), 1):
+        for method, budgets in (method_budgets or METHOD_BUDGETS).items():
             if methods and method not in methods:
                 continue
             for budget in budgets:
@@ -245,8 +252,8 @@ def run(out_dir: str | Path, lengths: list[int] | None = None, seeds: list[int] 
     with (out / "rows.jsonl").open("w", encoding="utf-8") as fh:
         for r in rows:
             fh.write(json.dumps(r) + "\n")
-    meta = {"scale_version": SCALE_VERSION, "pack": load_pack().get("name"), "complexity": COMPLEXITY,
-            "lengths": lengths or LENGTHS, "seeds": seeds or SEEDS, "method_budgets": METHOD_BUDGETS,
+    meta = {"scale_version": SCALE_VERSION, "pack": pack.get("name"), "complexity": COMPLEXITY,
+            "lengths": lengths or LENGTHS, "seeds": seeds or SEEDS, "method_budgets": method_budgets or METHOD_BUDGETS,
             "chats": n, "seconds": round(time.time() - t0, 1), "mock_models": "none called; every method here is model-free",
             "finished": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     (out / "run.json").write_text(json.dumps(meta, indent=1))
