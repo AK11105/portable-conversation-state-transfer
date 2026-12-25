@@ -131,13 +131,20 @@ def m_key_oracle(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
 
 
 def _pcst_events(s: Scenario):
-    from pcst.events import parse_transcript
+    """Scenario turns as PCST events. Attachments become PCST media parts carrying the same text every other
+    method sees inline (what reading the file yields), so PCST gets exactly the same information."""
+    from pcst.events import MediaPart, parse_transcript
 
-    msgs = []
-    for t in s.turns:
-        body = render_turn(t).split(": ", 1)[1]
-        msgs.append({"role": t.role, "content": body})
-    return parse_transcript(msgs)
+    events = parse_transcript([{"role": t.role, "content": t.text} for t in s.turns])
+    for e, t in zip(events, s.turns):
+        media = []
+        for k, a in enumerate(t.attachments):
+            modality = {"image": "image", "audio": "audio", "pdf": "document", "text": "document"}.get(a.kind, "document")
+            media.append(MediaPart(part_id=f"{e.event_id}.m{k}", modality=modality, name=a.name, derived_text=a.text,
+                                   derived_method="export-text", derived_confidence=0.9))
+        if media:
+            e.media = media
+    return events
 
 
 def _pcst_target(m: Model) -> str:

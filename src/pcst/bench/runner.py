@@ -12,7 +12,8 @@ Conditions
   summary-tfidf     baseline: generic extractive summary
   summary-cued      baseline: cue-word extractive summary (PCST's sentence picking without structure)
   pcst-rules-v1     PCST end to end with the frozen first rule extractor
-  pcst-rules        PCST end to end with the current rule extractor (rules-v2)
+  pcst-rules-v2     PCST end to end with the frozen second rule extractor
+  pcst-rules        PCST end to end with the current rule extractor (rules-v3)
   pcst-rules+tail   PCST with the last 4 turns appended verbatim as a safety net
   pcst-rules+fill   PCST state first, then leftover budget spent on head+tail verbatim turns (scrubbed)
   pcst-oracle       PCST with gold state (perfect extraction): the representation's ceiling
@@ -44,6 +45,7 @@ CONDITIONS = [
     "summary-tfidf",
     "summary-cued",
     "pcst-rules-v1",
+    "pcst-rules-v2",
     "pcst-rules",
     "pcst-rules+tail",
     "pcst-rules+fill",
@@ -119,12 +121,17 @@ def run_scenario(
         t_tokens = estimate_tokens(render_transcript(events))
         extracted: Optional[PCSDocument] = None
         extracted_v1: Optional[PCSDocument] = None
+        extracted_v2: Optional[PCSDocument] = None
         if any(c in ("pcst-rules", "pcst-rules+tail", "pcst-rules+fill") for c in conditions):
             extracted = govern(extractor_factory().extract(events, session_id=s.id))
         if "pcst-rules-v1" in conditions:
             from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
 
             extracted_v1 = govern(RuleExtractorV1().extract(events, session_id=s.id))
+        if "pcst-rules-v2" in conditions:
+            from ..extract.rules_v2 import RuleExtractor as RuleExtractorV2
+
+            extracted_v2 = govern(RuleExtractorV2().extract(events, session_id=s.id))
         extra_docs = {n: govern(f().extract(events, session_id=s.id)) for n, f in extra_extractors.items()}
         for budget in budgets:
             for cond in conditions:
@@ -137,6 +144,9 @@ def run_scenario(
                 elif cond == "pcst-rules-v1":
                     assert extracted_v1 is not None
                     payload, enforced, status = _pcst_payload(s, extracted_v1, events, budget, 0)
+                elif cond == "pcst-rules-v2":
+                    assert extracted_v2 is not None
+                    payload, enforced, status = _pcst_payload(s, extracted_v2, events, budget, 0)
                 elif cond == "pcst-rules":
                     assert extracted is not None
                     payload, enforced, status = _pcst_payload(s, extracted, events, budget, 0)
@@ -179,8 +189,9 @@ def run_extraction(
     scenarios: list[Scenario], noise_levels: list[int] = DEFAULT_NOISE, extractors: Optional[dict[str, Callable[[], Any]]] = None
 ) -> list[dict[str, Any]]:
     from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
+    from ..extract.rules_v2 import RuleExtractor as RuleExtractorV2
 
-    extractors = extractors or {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractor}
+    extractors = extractors or {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractor}
     rows = []
     for s in scenarios:
         for noise in noise_levels:
@@ -283,6 +294,7 @@ def run_benchmark(
     extra_extractors: Optional[dict[str, Callable[[], Any]]] = None,
 ) -> dict[str, Any]:
     from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
+    from ..extract.rules_v2 import RuleExtractor as RuleExtractorV2
 
     # multimodal scenarios need media derivation first: they run in `pcst bench-multimodal`
     scenarios = [s for s in load_scenarios(scenario_root, splits) if not s.is_multimodal]
@@ -290,7 +302,7 @@ def run_benchmark(
         r.to_dict() for s in scenarios for r in run_scenario(s, budgets, noise_levels, conditions, extra_extractors=extra_extractors)
     ]
     agg = aggregate(records)
-    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractor, **(extra_extractors or {})}
+    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractor, **(extra_extractors or {})}
     extraction = run_extraction(scenarios, noise_levels, extractors)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

@@ -224,11 +224,15 @@ def build_plan(
     if budget is not None and used > budget:
         plan.over_budget = True
 
+    # with +fill, opportunistic items (asides, soft notes, unanswered questions) may not eat the last quarter of the
+    # budget: verbatim turns there usually carry more than they do
+    opp_cap = None if budget is None or not fill_events else int(budget * 0.75)
     for tier, max_chars in ((high, None), (opp, 220)):
         for e in tier:
             line, _ = entity_line(e, max_chars=max_chars, with_meta=with_meta)
             t = estimate_tokens(line)
-            if budget is None or used + t <= budget:
+            cap = budget if tier is high or opp_cap is None else opp_cap
+            if budget is None or used + t <= cap:
                 used += add(e, max_chars)
             elif budget is not None and used + 40 <= budget and tier is high:
                 # compress: truncate the text to fit what is left

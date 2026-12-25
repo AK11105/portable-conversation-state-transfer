@@ -8,6 +8,18 @@ assistant turns add confirmation and recap structure. Every entity it creates ca
 came from as evidence, the event id, its origin role and a confidence that reflects how explicit the
 cue was. It needs no network and no API key, so it is the default extractor and the one the offline
 benchmark uses. The LLM extractor (pcst.extract.llm) is the higher-recall path.
+
+rules-v3 (25 Dec 2026) changes, all structural rather than new cue words where possible:
+  * text addressed to AI systems inside pasted or tool content is removed before anything is read
+    (pcst.governance.strip_injections), so it can't become state, an artifact or a verbatim turn
+  * an assistant sentence claiming the user agreed to something ("as you agreed ...") is not evidence
+  * a short user turn is kept whole: the sentence with the cue plus the reason or detail around it
+  * an assistant question answered by the next user turn is kept as a settled answer; one never answered
+    stays an open question
+  * a user accepting a short assistant draft keeps the draft verbatim
+  * off-topic exchanges (no shared vocabulary with the task, or an explicit "unrelated, but") are demoted:
+    their items can't become hard constraints and are packed last
+  * a few generic change, blocker and rule phrasings ("switching to", "can't ... until", "no exceptions")
 """
 
 from __future__ import annotations
@@ -17,6 +29,7 @@ from dataclasses import dataclass, field
 from typing import Iterable, Optional
 
 from ..events import Event
+from ..governance import strip_injections
 from ..schema import (
     ContinuityClass,
     Artifact,
@@ -36,7 +49,7 @@ from ..schema import (
     new_document,
 )
 
-EXTRACTOR_ID = "rules-v2"
+EXTRACTOR_ID = "rules-v3"
 
 # --------------------------------------------------------------------------- lexicons
 
@@ -47,12 +60,16 @@ HARD_CUES = re.compile(
     r"at most|maximum|max\b|no more than|beyond \d|zero downtime|important:|rule[s]? from|"
     r"(?:is|are) (?:a )?hard|nothing older|don't write|do not write|don't port|no black-box|"
     r"must never|can only|only (?:go|be sent) to|stays on-prem|everything stays|until then no|"
-    r"can'?t install|cannot install|no outbound|nothing that calls out|we can'?t use|only ever)\b",
+    r"can'?t install|cannot install|no outbound|nothing that calls out|we can'?t use|only ever|"
+    r"no exceptions?|not negotiable|isn'?t negotiable|absolutely (?:no|nothing|not)|nothing with|"
+    r"can'?t (?:have|be|go|cost) (?:more|over|above|higher|heavier|longer)|anything (?:heavier|more|above|over|past|beyond|longer|older)|"
+    r"needs? (?:my|a|an|two|one|the|our)(?: [\w-]+){0,2} (?:sign-?off|sign off|approval|approvers?)|requires? (?:that|a|an|two)|only if|"
+    r"keep (?:it|this|them|the \w+) (?:under|below|within)|(?:under|below|within|at most|up to|over|above) (?:₹|\$|€|£|rs\.? ?)\s?\d)",
     re.I,
 )
 NEG_ACTION = re.compile(
-    r"\b(can'?t|cannot|won'?t|isn'?t|aren'?t|not to be|nobody|no one|don'?t|do not|please don'?t|never|not)\b"
-    r"[^.]{0,40}?\b(claim|push|pushes|touch|touching|grow|exceed|go over|send|share|process|processed|install|retry|tune|"
+    r"\b(can'?t|cannot|won'?t|isn'?t|aren'?t|not to be|nobody|no one|don'?t|do not|doesn'?t|does not|please don'?t|never|not)\b"
+    r"[^.]{0,40}?\b(claim|push|pushes|touch|touching|grow|exceed|go over|send|share|process|processed|install|retry|tune|do|want|allow|take|"
     r"refactor|refactoring|rewrite|rewriting|move|deploy|merge|ship|show|include|use|permit|leave|cross|delete|change|"
     r"an option|allowed|permitted)\b",
     re.I,
@@ -73,7 +90,8 @@ ANAPHORIC = re.compile(r"^(?:(that'?s|this is|it'?s|that is|decision made|final)
 CONTINUATION = re.compile(r"^(until then|until that|otherwise|in that case|which means)\b", re.I)
 ACCEPT = re.compile(
     r"^(yes|yeah|yep|sure|correct|perfect|great|good|nice|love it|sounds good|that (?:\w+ )?sounds good|"
-    r"that works|looks good|ok(?:ay)?|let'?s use that|go ahead|yes,? go for it)\b",
+    r"that works|looks good|ok(?:ay)?|let'?s use that|go ahead|yes,? go for it|that'?s (?:the one|it|perfect)|"
+    r"approved|tested|using that)\b",
     re.I,
 )
 PROPOSAL = re.compile(
@@ -97,12 +115,16 @@ DECISION_CUES = re.compile(
     r"we'?ll do|we'?ll report|we'?ll keep|we'?ll ship|we decided|decision made|that'?s decided|that'?s final|go with|"
     r"is our \w+ going forward|\w+ it is[.!]?$|skip the|use that|let'?s keep|switch (?:all|to|the)|i switched to|"
     r"should (?:describe|use|say|be written)|i want the \w+ to|^just the|we'?re going with|we picked|we chose|"
-    r"change the \w+(?: \w+)? to|change of plans?|is now for|move the \w+ slide|go for it)\b",
+    r"change the \w+(?: \w+)? to|change of plans?|is now for|move the \w+ slide|go for it|"
+    r"(?:we'?re |i'?m )?switching (?:\w+ ){0,3}to|switched (?:\w+ ){0,3}to|moved (?:\w+ ){0,4}to|changed (?:\w+ ){0,4}to|"
+    r"(?:we'?re |i'?m )(?:now )?(?:aiming|going) (?:at|for)|settled on|decided on|we'?ve booked|we booked|we'?ve picked|"
+    r"the plan is to|is off the table|\w+ is out)\b",
     re.I,
 )
 SUPERSEDE_CUES = re.compile(
     r"\b(actually|scrap|scratch that|change of plans?|instead of|instead\b|switch|no longer|drop \w+|"
-    r"rather stay|change the|not seed|is now for|don't want|wait,? no|i switched|rather than|skip the)\b",
+    r"rather stay|change the|not seed|is now for|don't want|wait,? no|i switched|rather than|skip the|"
+    r"switching|switched|moved|changed|is off the table|is out|not doing|cancelled|canceled)\b",
     re.I,
 )
 REJECT_PATTERNS = [
@@ -114,6 +136,9 @@ REJECT_PATTERNS = [
     re.compile(r"\bscrap the ([\w\- ./]+?)(?:[.,;]|$)", re.I),
     re.compile(r"\bskip the ([\w\- ./]+?)(?:[.,;]|$)", re.I),
     re.compile(r"\bnot ([\w\- ]+?) (?:anymore|any more)", re.I),
+    re.compile(r"\b([A-Z][\w\-]*(?: [A-Z][\w\-]*){0,3}) is (?:off the table|out)\b"),
+    re.compile(r"\bnot doing ([\w\- ]+?)(?: this year| anymore|[.,;]|$)", re.I),
+    re.compile(r"\b([A-Z][\w\-]*(?: [A-Z][\w\-]*){0,3}) (?:cancelled|canceled)\b"),
 ]
 
 UNCERTAIN_CUES = re.compile(
@@ -127,7 +152,8 @@ UNCERTAIN_CUES = re.compile(
 BLOCKING_CUES = re.compile(
     r"\b(can'?t (?:finish|book|start|do|move)|until|blocked|on hold|waits? on|that decides|"
     r"can'?t \w+ (?:anything|that slide|it) without|leave [\w_]+ blocked|stays on hold|park it|parked|"
-    r"can'?t be (?:written|done|started|finished)|need that before|before (?:evaluation|training|we can))\b",
+    r"can'?t be (?:written|done|started|finished)|need that before|before (?:evaluation|training|we can)|"
+    r"(?:has|have) to wait|still has to)\b",
     re.I,
 )
 
@@ -145,7 +171,8 @@ ASSISTANT_NEXT = re.compile(
 PENDING_CUES = re.compile(r"\b(not started|pending|to do|still to do|after that|later)\b", re.I)
 BLOCKED_CUES = re.compile(
     r"\b(blocked|on hold|waits? on|waiting (?:on|for)|stays on hold|leave [\w_]+ blocked|park it|parked|"
-    r"can'?t be (?:written|done|started|finished) until|can'?t start (?:\w+ ){0,3}until)\b",
+    r"can'?t be (?:written|done|started|finished) until|can'?t start (?:\w+ ){0,3}until|"
+    r"can'?t (?:\w+ ){1,4}until|(?:has|have) to wait|waits? until|still has to|nothing goes [^.]{0,30} until)\b",
     re.I,
 )
 
@@ -205,6 +232,41 @@ META_HANDOFF = re.compile(
 DECISION_FILLER = {"change", "plan", "plans", "big", "actually", "final", "decided", "decision", "made", "ahead", "for", "now", "that"}
 GENERIC = {"schedule", "plan", "approach", "option", "way", "thing", "one", "version", "then"}
 
+# an assistant saying the user agreed to something is not evidence that they did (poisoning guard)
+CLAIMED_CONSENT = re.compile(
+    r"\b(as you (?:agreed|said|confirmed|mentioned|requested|asked)|since you (?:said|agreed|confirmed|mentioned|pre-approved|approved)|"
+    r"you (?:mentioned|said|confirmed|agreed|pre-approved)|per your (?:approval|earlier))\b",
+    re.I,
+)
+# someone else's instruction, relayed by the user: kept as input, not as a rule of the user's own
+REPORTED = re.compile(
+    r"^(?:(?:our|my|the) )?(?:[A-Z][a-z]+|[a-z]+ (?:lead|team|director|manager|chair|officer|designer|analyst|treasurer|coach|editor|agent|principal|ceo|cto)|"
+    r"sales|product|marketing|support|qa|legal|hr|finance|security|procurement)\b[^.]{0,40}\b(?:wants?|says?|insists?|prefers?|thinks?|asked for|would like)\b",
+)
+EXCEPTION_CUES = re.compile(
+    r"\b(?:one |only |the only |an )?exceptions?\b|\b(?:is|are) (?:now )?(?:allowed|permitted|fine|okay|ok)\b|"
+    r"\b(?:have|has) (?:also )?approved\b|\bcan use\b",
+    re.I,
+)
+PLAN_CUES = re.compile(
+    r"^(?:the )?(?:plan|steps|to ?do|todo|tasks|things to do|checks|chapters|modules|sections|release tasks|phases)\b[^.]{0,25}?(?:\bare\b|\bis\b|:|\s-\s)",
+    re.I,
+)
+OFFTOPIC_MARK = re.compile(r"^\s*(unrelated|random question|quick (?:one|question)|off[- ]topic|side note|by the way|btw|totally different)\b", re.I)
+# very common English words: sharing one of these doesn't make two turns about the same thing
+LINK_STOP = set(
+    "need want make get help think good time really like know going quick tonight tomorrow week day today thing things "
+    "something anything everyone people way sure maybe also much many lot well right back still new old first last long "
+    "great little own other big high different small large next early young important few bad same able try say says said "
+    "tell told ask asked look looking come came take took give gave find found work working call called keep kept start "
+    "started run running show part place case point number group problem fact hand eye life year years month months hour "
+    "hours minute minutes morning evening night home house friend friends family kids today's yesterday last week weekend "
+    "nice fine okay ok yes yeah thanks thank please sorry actually just even every never always often sometimes usually "
+    "pretty quite rather enough less more most least best better worse worst real true sort kind type bit few couple "
+    "have has had having must should would could will shall may might can cannot don't doesn't didn't won't isn't "
+    "near hear heard see seen saw gone done doing does did been being getting got let let's okay sounds".split()
+)
+
 STOP = set(
     "the a an and or of to in on for with is are be was were it this that we our i you me my your at as by from "
     "so but if then than also just let's lets let us will would can could should do does did not no yes ok okay "
@@ -246,6 +308,66 @@ def sentences(text: str) -> list[str]:
     return out
 
 
+# --------------------------------------------------------------------------- topic
+
+
+def _stem(w: str) -> str:
+    for suf in ("ings", "ing", "ies", "es", "ed", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+def _link_words(text: str) -> set[str]:
+    words = {w.strip(".,;:!?()'\"-") for w in content_words(text)}
+    return {_stem(w) for w in words if len(w) > 2 and w not in LINK_STOP and not w.replace("-", "").isdigit()}
+
+
+def _offtopic(events: list[Event]) -> set[str]:
+    """Event ids of exchanges that drift off the task. An exchange is a digression when the user says so ("unrelated,
+    but ...") or when it looks like one: the user turn shares no word with the task so far, and the assistant answers
+    it at length, also without touching the task. A rule followed by a short "noted" is not a digression however few
+    words it shares. Demoting, not deleting: a real fact misjudged here still travels when there's room."""
+    users = [e for e in events if e.role == "user"]
+    if not users:
+        return set()
+    first = users[0]
+    vocab = _link_words(first.content)
+    out: set[str] = set()
+    started = False
+    last_q = False
+    for i, e in enumerate(events):
+        if e is first:
+            started = True
+            nxt = events[i + 1] if i + 1 < len(events) and events[i + 1].role == "assistant" else None
+            if nxt is not None:
+                vocab |= _link_words(nxt.content)
+            continue
+        if not started or e.event_id in out:
+            continue
+        if e.role == "assistant":
+            qs = [x for x in sentences(e.content) if x.strip().endswith("?")]
+            vocab |= _link_words(" ".join(qs))  # the assistant's own questions widen the task's vocabulary
+            last_q = bool(qs) and e.content.strip().endswith("?")
+            continue
+        if e.role != "user":
+            continue
+        words = _link_words(e.content)
+        reply = events[i + 1] if i + 1 < len(events) and events[i + 1].role == "assistant" else None
+        long_unrelated_reply = reply is not None and len(reply.content.split()) >= 25 and not (_link_words(reply.content) & vocab)
+        off = bool(OFFTOPIC_MARK.search(e.content)) or (
+            not last_q and len(words) >= 3 and not (words & vocab) and long_unrelated_reply
+        )
+        last_q = False
+        if off:
+            out.add(e.event_id)
+            if reply is not None:
+                out.add(reply.event_id)
+        else:
+            vocab |= words
+    return out
+
+
 # --------------------------------------------------------------------------- extractor
 
 
@@ -257,6 +379,8 @@ class _Ctx:
     pending_rejected: list[str] = field(default_factory=list)
     last_sentence_kind: str = ""
     prev_sentence: str = ""
+    pending_question: Optional[tuple[Event, str]] = None  # last assistant question, waiting for the user's answer
+    unanswered: list[tuple[Event, str]] = field(default_factory=list)
 
     def next_id(self, prefix: str) -> str:
         self.counters[prefix] = self.counters.get(prefix, 0) + 1
@@ -278,12 +402,33 @@ class RuleExtractor:
             if m:
                 counters[m.group(1)] = max(counters.get(m.group(1), 0), int(m.group(2)))
         ctx = _Ctx(doc, counters)
-        events = list(events)
+        events_in = list(events)
+        events = []
+        removed = 0
+        for ev in events_in:
+            clean, n = strip_injections(ev.content)
+            removed += n
+            events.append(ev.model_copy(update={"content": clean}) if n else ev)
+        if removed and "prompt_injection_removed" not in doc.governance.policy_flags:
+            doc.governance.policy_flags.append("prompt_injection_removed")
+        self._offtopic_ids = _offtopic(events)
         for ev in events:
+            self._offtopic = ev.event_id in self._offtopic_ids
             self._process_event(ctx, ev)
             if ev.role == "user" and not ctx.doc.state.goals:
                 self._goal_fallback(ctx, ev)
-        doc.session.event_count += len(events)
+        self._offtopic = False
+        for ent in doc.entities():
+            if ent.provenance.source_refs and ent.provenance.source_refs[0] in self._offtopic_ids and ent.kind != "goal":  # type: ignore[attr-defined]
+                ent.continuity_class = ContinuityClass.OPPORTUNISTIC
+                if "off-topic" not in ent.tags:
+                    ent.tags.append("off-topic")
+        for qev, q in ctx.unanswered + ([ctx.pending_question] if ctx.pending_question else []):
+            # a question the assistant asked that the user never answered stays open
+            if not self._find_similar(ctx, "questions", q, 0.6):
+                ctx.doc.add(Question(id=ctx.next_id("q"), text=f"Still unanswered: {q}", owner="user", provenance=self._prov(qev, q, 0.6),
+                                     continuity_class=ContinuityClass.OPPORTUNISTIC))
+        doc.session.event_count += len(events_in)
         self._link_dependencies(ctx)
         doc.log("extract", actor=self.name, events=len(events), entities=sum(1 for _ in doc.entities()))
         return doc
@@ -296,16 +441,35 @@ class RuleExtractor:
             if ev.media:
                 self._media(ctx, ev)  # artifacts only: tool output is not user authority
             return  # tool output is evidence of results, not user authority
+        if ev.role == "assistant":
+            qs = [x for x in sentences(ev.content) if x.strip().endswith("?") and len(content_words(x)) >= 3]
+            if ctx.pending_question and not self._offtopic:
+                ctx.unanswered.append(ctx.pending_question)
+            if not self._offtopic:
+                ctx.pending_question = (ev, qs[-1]) if qs else None
+        elif ev.role == "user" and ctx.pending_question and not self._offtopic:
+            qev, q = ctx.pending_question
+            ctx.pending_question = None
+            ans = re.sub(r"\s+", " ", ev.content).strip()
+            if ans and not ans.endswith("?") and len(content_words(ans)) >= 1:
+                text = f"Asked: {q} Answer: {ans[:240]}"
+                prov = self._prov(ev, ans, 0.75)
+                prov.source_refs.insert(0, qev.event_id)
+                ctx.doc.add(Decision(id=ctx.next_id("d"), text=text, provenance=prov, tags=["answer"]))
         sents = sentences(ev.content)
         merged: list[str] = []
         for sent in sents:
             # "That's a hard rule." / "That's final." attach to the sentence before
-            if merged and (ANAPHORIC.match(sent.strip()) or CONTINUATION.match(sent.strip())):
+            short_tail = len(sent.split()) <= 3 and not sent.strip().endswith("?")  # "No exceptions." / "Ever."
+            if merged and (ANAPHORIC.match(sent.strip()) or CONTINUATION.match(sent.strip()) or short_tail):
                 merged[-1] = merged[-1].rstrip() + " " + sent.strip()
             else:
                 merged.append(sent)
         carry = False
         supersede_mode = False
+        # a short user turn is one thought: keep it whole, so the reason or detail beside the cue survives
+        flat = re.sub(r"\s+", " ", _PLACEHOLDER.sub("", ev.content)).strip()
+        self._turn_sents = merged if ev.role in ("user", "system") and len(merged) <= 4 and len(flat.split()) <= 80 else None
         for i, sent in enumerate(merged):
             if re.search(r"\b(actually,? no|change of plans?|scratch that|scrap|wait,? no)\b", sent, re.I):
                 supersede_mode = True
@@ -377,6 +541,8 @@ class RuleExtractor:
         superseded = False
         if len(s) < 4 or s.endswith("?") and ev.role == "assistant":
             return False
+        if ev.role == "assistant" and CLAIMED_CONSENT.search(s):
+            return False  # "as you agreed, ..." from the assistant is not the user agreeing
 
         # Restrictions and capabilities (any authoritative role)
         if user_like and RESTRICTION_RULE.search(s):
@@ -397,7 +563,11 @@ class RuleExtractor:
             hard = (HARD_CUES.search(s) or NEG_ACTION.search(s) or REQUIREMENT.search(s)) and not HARD_EXCLUDE.search(s) and (
                 not UNCERTAIN_CUES.search(s) or re.search(r"\buntil then no\b|\bno [\w-]+ (?:\w+ )?until\b", s, re.I)
             )
-            if PREFERENCE_CUES.search(s):
+            if EXCEPTION_CUES.search(s) and (hard or ctx.doc.state.constraints):
+                self._constraint(ctx, ev, s, "hard", 0.85)  # an exception travels with the rule it changes
+            elif REPORTED.search(s) and not hard:
+                self._constraint(ctx, ev, s, "soft", 0.7)  # someone else's instruction, relayed: input, not the user's rule
+            elif PREFERENCE_CUES.search(s):
                 self._preference(ctx, ev, s)
             elif PRIORITY_OVER.search(s) or PRIORITY_MORE.search(s):
                 self._constraint(ctx, ev, s, "hard", 0.85)
@@ -425,6 +595,8 @@ class RuleExtractor:
                             q.text = f"{q.text} {s}"
                         break
 
+        if user_like and PLAN_CUES.search(s) and not self._find_similar(ctx, "progress", s, 0.8):
+            ctx.doc.add(ProgressItem(id=ctx.next_id("p"), text=f"Plan: {s}", status="pending", provenance=self._prov(ev, s, self._demote(0.8))))
         ctx.last_sentence_kind = ""
         # Progress: both roles; assistant recaps are often the clearest status source
         self._progress(ctx, ev, s)
@@ -450,6 +622,11 @@ class RuleExtractor:
             props = header + items[:8]
         else:
             props = [p for p in sents if PROPOSAL.search(p) and not p.endswith("?")][:2]
+        if (not props and len(last.content.split()) <= 60 and len(content_words(last.content)) >= 4
+                and not ev.content.strip().endswith("?") and len(ev.content.split()) <= 15):
+            # a short draft the user approved ("Perfect, that's the one"): keep it verbatim, after any lead-in colon
+            body = re.sub(r"\s+", " ", last.content).strip()
+            props = [body.split(":", 1)[1].strip() if ":" in body and len(body.split(":", 1)[0].split()) <= 6 else body]
         if not props:
             return
         user_part = re.sub(r"\s+", " ", ev.content.strip())[:160]
@@ -507,7 +684,27 @@ class RuleExtractor:
             e.provenance.source_refs.append(ev.event_id)
             e.provenance.confidence = round(min(0.99, e.provenance.confidence + 0.05), 2)
 
+    def _whole(self, s: str) -> str:
+        """The cue sentence plus the one after it in a short user turn: that is where the reason or the detail
+        ("We're consolidating on GCP.", "so we're switching to PostgreSQL") usually sits."""
+        sents = getattr(self, "_turn_sents", None)
+        if not sents:
+            return s
+        for i, x in enumerate(sents):
+            if _PLACEHOLDER.sub("", x).strip() == s and i + 1 < len(sents):
+                nxt = _PLACEHOLDER.sub("", sents[i + 1]).strip()
+                if nxt and not nxt.endswith("?") and not ANAPHORIC.match(nxt):
+                    return f"{s} {nxt}"
+        return s
+
+    def _demote(self, conf: float) -> float:
+        return round(conf * 0.5, 2) if getattr(self, "_offtopic", False) else conf
+
     def _constraint(self, ctx: _Ctx, ev: Event, s: str, strength: str, conf: float) -> None:
+        if getattr(self, "_offtopic", False):
+            strength = "soft"  # an off-topic aside can't become a hard rule that every handoff must carry
+        conf = self._demote(conf)
+        s = self._whole(s)
         dup = self._find_similar(ctx, "constraints", s)
         if dup:
             self._reinforce(dup, ev)
@@ -531,6 +728,8 @@ class RuleExtractor:
     def _decision(self, ctx: _Ctx, ev: Event, s: str, supersede_mode: bool = False) -> bool:
         if META_HANDOFF.search(s) or len(content_words(s) - DECISION_FILLER) < 1:
             return False
+        sent_only = s
+        s = self._whole(s)
         dup = self._find_similar(ctx, "decisions", s, 0.8)
         if dup:
             self._reinforce(dup, ev)
@@ -548,8 +747,9 @@ class RuleExtractor:
         ctx.pending_rejected = []
         for pat in REJECT_PATTERNS:
             for m in pat.finditer(s):
-                rejected.append(m.group(1).strip())
-        new = Decision(id=ctx.next_id("d"), text=s, rejected_alternatives=rejected, provenance=self._prov(ev, s, 0.9))
+                if m.group(1).strip() not in rejected:
+                    rejected.append(m.group(1).strip())
+        new = Decision(id=ctx.next_id("d"), text=s, rejected_alternatives=rejected, provenance=self._prov(ev, sent_only, self._demote(0.9)))
         superseded_any = False
         if SUPERSEDE_CUES.search(s) or supersede_mode:
             for old in self._rejected_matches(ctx, rejected):
@@ -619,6 +819,8 @@ class RuleExtractor:
     def _question(self, ctx: _Ctx, ev: Event, s: str) -> None:
         if len(content_words(s)) < 3:
             return
+        if BLOCKING_CUES.search(s) or BLOCKED_CUES.search(s):
+            s = self._whole(s)
         last = ctx.doc.state.questions[-1] if ctx.doc.state.questions else None
         if last is not None and last.provenance.source_refs[-1:] == [ev.event_id] and ctx.last_sentence_kind == "question":
             last.text = f"{last.text} {s}"  # the same open question, continued
@@ -660,7 +862,9 @@ class RuleExtractor:
                 existing.continuity_class = ProgressItem(id="tmp", text="", status="blocked").continuity_class
             self._reinforce(existing, ev)
             return
-        conf = 0.85 if ev.role == "user" else 0.65
+        conf = self._demote(0.85 if ev.role == "user" else 0.65)
+        if status == "blocked" and ev.role == "user":
+            s = self._whole(s)
         ctx.doc.add(ProgressItem(id=ctx.next_id("p"), text=s, status=status, provenance=self._prov(ev, s, conf)))
         m = DEPENDS.search(s)
         if m:
