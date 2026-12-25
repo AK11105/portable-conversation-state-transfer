@@ -311,9 +311,14 @@ def cmd_bench_behavior(a: argparse.Namespace) -> int:
     from .bench.behavior import run_behavior
 
     splits = a.split.split(",") if a.split else None
-    res = run_behavior(a.scenarios, provider=a.provider, model=a.model, out_dir=a.out, splits=splits)
+    res = run_behavior(a.scenarios, provider=a.provider, model=a.model, out_dir=a.out, splits=splits,
+                       source_provider=a.source_provider, source_model=a.source_model, wrapper=a.wrapper)
+    if res["same_model"]:
+        print("note: source and target are the same model, so summary-llm and pcst-llm are not a real handoff. "
+              "Pass --source-provider/--source-model for a cross-model test.")
     for k, v in sorted(res["summary"].items()):
-        print(f"{k:35s} pass rate {v:.3f}")
+        rate = "n/a" if v is None else f"{v:.3f}"
+        print(f"{k:35s} pass rate {rate}  errors {res['errors'].get(k, 0)}")
     return 0
 
 
@@ -774,8 +779,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(fn=cmd_bench_multimodal)
 
     sp = sub.add_parser("bench-behavior", help="behavioral probes against a real model")
-    sp.add_argument("--provider", required=True, choices=["anthropic", "openai", "local"])
-    sp.add_argument("--model", default=None)
+    sp.add_argument("--provider", required=True, choices=["anthropic", "openai", "local"], help="target model's provider")
+    sp.add_argument("--model", default=None, help="target model")
+    sp.add_argument("--source-provider", default=None, choices=["anthropic", "openai", "local"],
+                    help="the model the chat came from: writes summary-llm and runs the pcst-llm extractor")
+    sp.add_argument("--source-model", default=None)
+    sp.add_argument("--wrapper", choices=["native", "neutral"], default="native",
+                    help="neutral gives every condition the same framing, so PCST's preamble isn't credited to the state")
     sp.add_argument("--scenarios", default="scenarios")
     sp.add_argument("--out", default="results/behavior")
     sp.add_argument("--split", default=None)
