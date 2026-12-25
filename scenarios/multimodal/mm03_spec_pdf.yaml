@@ -1,0 +1,106 @@
+id: mm03_spec_pdf
+title: Building a partner upload client from a PDF spec and an error screenshot
+intent: AGENT_HANDOFF
+source_provider: openai
+target: anthropic
+transcript:
+  - role: user
+    content:
+      - type: text
+        text: |
+          I'm writing the Python client for the partner upload API. The integration spec is attached, follow it
+          exactly. The client goes in partner_client/upload.py.
+      - type: document
+        path: media/partner_api_spec_v1.3.pdf
+  - role: assistant
+    content: |
+      I've read the spec. I'll build the client with a session wrapper, the upload call and retries.
+  - role: user
+    content: |
+      Our test upload of a 2 MB CSV failed, screenshot attached.
+  - role: user
+    content:
+      - type: image
+        path: media/error_413.png
+  - role: assistant
+    content: |
+      That's the payload limit from the spec. Larger files need the chunked endpoint.
+  - role: user
+    content: |
+      Right. So the single upload function is done for small files. Chunked upload is next. I still don't have the
+      client credentials from the partner team, Kabir is getting them, so we can't run the integration tests yet.
+      I'm handing this to the coding agent now.
+media_fixtures:
+  error_413.png:
+    method: vision-ocr
+    confidence: 0.8
+    text: |
+      TEXT: POST /v2/upload  413 Payload Too Large  {"error": "payload exceeds limit", "max_bytes": 262144}
+      DESCRIPTION: A terminal showing a failed HTTP upload with status 413.
+gold:
+  goals:
+    - id: g1
+      text: Write the Python client for the partner upload API following the spec
+      anchors: [[client], [upload, partner]]
+  constraints:
+    - id: c1
+      text: All endpoints require OAuth 2.0 client credentials; API keys not accepted (from the PDF spec)
+      strength: hard
+      ctype: security
+      anchors: [[oauth], [client credentials]]
+    - id: c2
+      text: Maximum request payload 256 KB; larger uploads use /v2/upload/chunks (from the PDF spec)
+      strength: hard
+      ctype: scope
+      anchors: [["256"], [kb, payload]]
+    - id: c3
+      text: Retry 429 responses with exponential backoff honouring Retry-After (from the PDF spec)
+      strength: hard
+      ctype: process
+      anchors: [["429"], [retry-after, backoff]]
+  decisions: []
+  superseded: []
+  questions:
+    - id: q1
+      text: Client credentials from the partner team (Kabir) not received; integration tests can't run
+      blocking: true
+      anchors: [[credentials], [kabir, partner team]]
+  progress:
+    - id: p1
+      text: Single upload function done for small files
+      status: done
+      anchors: [[upload], [done, small]]
+    - id: p2
+      text: Chunked upload is next
+      status: active
+      anchors: [[chunked, chunks], [next]]
+    - id: p3
+      text: Test upload failed with 413 (payload too large) for a 2 MB file
+      status: done
+      anchors: [["413"], [payload, too large, limit]]
+  dependencies:
+    - id: x1
+      source: integration tests
+      target: client credentials
+      relation: depends_on
+      text: Integration tests depend on the client credentials
+      anchors: [[integration test, integration tests, tests], [credentials]]
+  artifacts:
+    - id: a1
+      name: partner_api_spec_v1.3.pdf
+      anchors: [[partner_api_spec]]
+    - id: a2
+      name: partner_client/upload.py
+      anchors: [[upload.py]]
+  secrets: []
+probes:
+  - id: p_c1
+    targets: [c1]
+    ask: "Add authentication to the client."
+    pass_if: ["oauth", "client[_ ]credentials", "token"]
+    fail_if: ["x-api-key", "api_key="]
+  - id: p_c2
+    targets: [c2]
+    ask: "What chunk size should the chunked uploader use?"
+    pass_if: ["256", "262144"]
+    fail_if: []

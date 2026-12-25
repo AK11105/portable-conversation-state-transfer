@@ -113,16 +113,32 @@ class Scenario(BaseModel):
     gold: Gold
     probes: list[Probe] = Field(default_factory=list)
     split: str = "dev"
+    # multimodal: what a vision/speech model would read from each media file, keyed by file name.
+    # Used through FixtureDeriver and always reported as method "fixture:*". PDFs and text files are
+    # derived for real and need no fixture.
+    media_fixtures: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    base_dir: Optional[str] = None
 
     @property
     def events(self) -> list[Event]:
-        return parse_transcript(self.transcript)
+        evs = parse_transcript(self.transcript)
+        if self.base_dir:
+            for e in evs:
+                for m in e.media:
+                    if m.path and not Path(m.path).is_absolute():
+                        m.path = str(Path(self.base_dir) / m.path)
+        return evs
+
+    @property
+    def is_multimodal(self) -> bool:
+        return any(e.media for e in parse_transcript(self.transcript))
 
 
 def load_scenario(path: str | Path) -> Scenario:
     p = Path(path)
     data = yaml.safe_load(p.read_text(encoding="utf-8"))
     data.setdefault("split", p.parent.name)
+    data.setdefault("base_dir", str(p.parent))
     return Scenario.model_validate(data)
 
 
@@ -135,7 +151,7 @@ def load_scenarios(root: str | Path, splits: Optional[list[str]] = None) -> list
     return out
 
 
-def gold_to_pcs(s: Scenario) -> PCSDocument:
+def gold_to_pcs(s: Scenario, events: Optional[list[Event]] = None) -> PCSDocument:
     """Oracle condition: the gold state as a PCS document (perfect extraction)."""
     doc = new_document(f"oracle-{s.id}", title=s.title, source_provider=s.source_provider)
     prov = Provenance(origin="user", extractor="gold", confidence=1.0, validated=True)
@@ -173,15 +189,26 @@ def gold_to_pcs(s: Scenario) -> PCSDocument:
                 provenance=prov,
             )
         )
+    media = {m.name: m for e in (events if events is not None else s.events) for m in e.media if m.name}
     for it in g.artifacts:
+        m = media.get(it.name or "")
         doc.add(
             Artifact(
                 id=it.id,
                 text=it.text or it.name or "",
                 name=it.name or it.text,
-                uri=it.name,
+                uri=it.name if m is None else (f"pcst://media/{m.sha256}" if m.sha256 else m.url),
                 classification=it.classification or "internal",
                 provenance=prov,
+                **(
+                    {}
+                    if m is None
+                    else dict(
+                        modality=m.modality, mime=m.mime, checksum=m.sha256, part_id=m.part_id, size_bytes=m.size_bytes,
+                        derived_text=m.derived_text, derived_method=m.derived_method, derived_confidence=m.derived_confidence,
+                        atype={"image": "image", "audio": "audio", "video": "video", "document": "document"}.get(m.modality, "file"),
+                    )
+                ),
             )
         )
     for it in g.capabilities:

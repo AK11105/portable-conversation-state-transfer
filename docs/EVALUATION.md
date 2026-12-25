@@ -138,7 +138,15 @@ ambiguity and governance, not on raw availability.
 - **Padding is synthetic** and is inserted away from the first two and last two turns.
 - **Baselines are deterministic.** A good LLM summary would be stronger than `summary-tfidf`.
 
-## 7. How to get the missing numbers
+## 7. Multimodal
+
+Four more scenarios put the key fact only inside an image, a voice note or a PDF. They run in their own benchmark
+(`pcst bench-multimodal`) because media have to be derived first. Results and limits are in
+[MULTIMODAL.md](MULTIMODAL.md). In short, a text-only target that gets the transcript keeps 0.43 of the state.
+Inlining captions raises that to 0.86, but it leaks a password shown in a screenshot. PCST with `+fill` scores
+1.0 with no leak. Image and audio derivations there are fixtures; the PDF is extracted for real.
+
+## 8. How to get the missing numbers
 
 ```bash
 export ANTHROPIC_API_KEY=...            # or OPENAI_API_KEY, or PCST_LOCAL_BASE_URL for Ollama/vLLM

@@ -51,6 +51,7 @@ providers.py            stdlib clients; `pcst send --fold-back` feeds replies ba
 | Audit (INV-003) | `PCSDocument.audit`, `transfers` table | done |
 | Fidelity model (RFC 16) | `fidelity.py` | done: per-dimension, drift classes, protected penalty |
 | Golden scenario evaluation (RFC 24.9) | `bench/` + `scenarios/` | done offline; behavioral harness ready, not run |
+| Artifact-first continuity for media (PRAS 10.6, RFC 14.3 capability envelope) | `media.py`, `compile.py`, `adapters/` | done: content-addressed store, derive-once cache, native vs derived delivery per target, see MULTIMODAL.md |
 | Graph store, vector retrieval, Redis, S3, multi-tenancy, SSO, RBAC | n/a | deliberately deferred: single-user v0, the state fits in one JSON document |
 
 ## Design choices worth knowing

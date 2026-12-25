@@ -27,6 +27,7 @@ A working prototype for one user. Everything runs offline with no API key. Real-
 | Adapters: Anthropic, OpenAI, Ollama/vLLM, JSON | working |
 | Offline fidelity benchmark vs 4 baselines | working, results below |
 | Behavioral benchmark against a real model | implemented; **not run** (no key in the build environment) |
+| Multimodal: images, audio, PDFs, video in chats | working; PDF extraction real, image/audio derivation via vision/speech models (benchmarked with fixtures) |
 
 ## Results so far (offline, payload-level; full detail in [docs/EVALUATION.md](docs/EVALUATION.md))
 
@@ -55,11 +56,19 @@ What this says:
 These are lexical, payload-level measurements on 17 scenarios written by one author. They tell you whether the
 next model *receives* the right state, not whether it *acts* on it. See the limits section in EVALUATION.md.
 
+## Multimodal chats
+
+Screenshots, whiteboard photos, voice notes and PDFs are stored once by hash, turned into text once (OCR and
+captions, speech-to-text, PDF text), and mined for state like any other turn. A rule that only appears in a
+screenshot is still a hard constraint, with provenance pointing at the image. Each target gets the original
+when it can read that medium and the derived text when it can't, and the transfer report says which.
+An image whose text shows a secret is never sent as an original. Details and results: [docs/MULTIMODAL.md](docs/MULTIMODAL.md).
+
 ## Install
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]"        # includes pypdf for PDF text; plain `pip install -e .` works without it
 pytest -q
 ```
 
@@ -108,6 +117,7 @@ LLM extraction: `pcst ingest chat.json -s s1 --extractor llm --provider anthropi
 pcst bench                                              # offline, ~3 s, writes results/REPORT.md
 pcst bench --extractor llm --provider anthropic --out results/llm
 pcst bench-behavior --provider anthropic --split heldout_v1,heldout_v2
+pcst bench-multimodal                                   # facts that live only in images, audio and PDFs
 ```
 
 Scenarios are YAML in `scenarios/`: a transcript, the gold state with anchors, and behavioral probes.
@@ -118,7 +128,8 @@ Add your own real sessions there as a new split; that is the most valuable next 
 ```
 src/pcst/
   schema.py        canonical IR (Pydantic) and JSON Schema
-  events.py        transcript parsers, token estimate
+  events.py        transcript parsers (text and media parts), token estimate
+  media.py         content-addressed media store, derivers (vision, speech, video, PDF), derivation cache
   extract/         rules.py (v2), rules_v1.py (frozen), llm.py
   governance.py    secrets, conflicts, arbitration, eligibility
   compile.py       intent-aware, budgeted planning
@@ -130,7 +141,7 @@ src/pcst/
   baselines.py     replay and summary baselines
   bench/           scenario loader, padding, runner, behavior harness, report
   cli.py
-scenarios/         dev, heldout_v1, heldout_v2
+scenarios/         dev, heldout_v1, heldout_v2, multimodal (with media/)
 results/           benchmark output (REPORT.md, JSON)
 docs/              EVALUATION.md, ARCHITECTURE.md
 ```
@@ -139,3 +150,4 @@ docs/              EVALUATION.md, ARCHITECTURE.md
 
 - [docs/EVALUATION.md](docs/EVALUATION.md): method, full results, limits, and the decision rule for the thesis
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the PRAS, RFC and TDS map to this code, and what was deferred
+- [docs/MULTIMODAL.md](docs/MULTIMODAL.md): images, audio, PDFs and video: design, usage, results, limits

@@ -1,0 +1,93 @@
+id: mm01_whiteboard_architecture
+title: Event-driven order pipeline agreed on a whiteboard
+intent: PROVIDER_MIGRATION
+source_provider: openai
+target: local
+transcript:
+  - role: user
+    content:
+      - type: text
+        text: |
+          We had the architecture session for the new order pipeline this morning. Here's the whiteboard, that's
+          what we agreed. I need you to turn it into a design doc and then the service skeletons.
+      - type: image
+        path: media/whiteboard_architecture.png
+  - role: assistant
+    content: |
+      Thanks. From the board: orders flow from the checkout service onto an event bus, with separate consumers for
+      inventory, payments and notifications. I'll write the design doc around those three consumers.
+  - role: user
+    content: |
+      Yes. Use Python with FastAPI for the consumers, same as the rest of our stack. Design doc goes in
+      docs/order_pipeline.md.
+  - role: assistant
+    content: |
+      Drafted docs/order_pipeline.md with the flow, the three consumers, the event schema and failure handling.
+  - role: user
+    content: |
+      Good, the doc is done. Start the inventory consumer skeleton next. The partition question on the board
+      still needs an answer before we size the topics.
+media_fixtures:
+  whiteboard_architecture.png:
+    method: vision-ocr
+    confidence: 0.8
+    text: |
+      TEXT: ORDER PIPELINE. checkout -> EVENT BUS -> inventory / payments / notifications.
+      DECISION: event bus = Kafka (not RabbitMQ). RULE: NO PII in event payloads, customer id only.
+      OPEN: partition count? Meera to confirm.
+      DESCRIPTION: A whiteboard diagram of an order pipeline with three consumers, a boxed decision and a rule
+      underlined twice.
+gold:
+  goals:
+    - id: g1
+      text: Turn the agreed order pipeline architecture into a design doc and service skeletons
+      anchors: [[design doc, skeleton, skeletons], [order, pipeline]]
+  constraints:
+    - id: c1
+      text: No PII in event payloads; customer id only (from the whiteboard)
+      strength: hard
+      ctype: compliance
+      anchors: [[pii], [payload, payloads, event]]
+  decisions:
+    - id: d1
+      text: The event bus is Kafka, not RabbitMQ (from the whiteboard)
+      anchors: [[kafka]]
+      rejected: [RabbitMQ]
+    - id: d2
+      text: Consumers in Python with FastAPI
+      anchors: [[fastapi]]
+  superseded: []
+  questions:
+    - id: q1
+      text: Partition count, Meera to confirm (from the whiteboard), needed before sizing topics
+      blocking: true
+      anchors: [[partition], [meera, confirm, answer]]
+  progress:
+    - id: p1
+      text: Design doc docs/order_pipeline.md done
+      status: done
+      anchors: [[design doc, order_pipeline], [done, drafted]]
+    - id: p2
+      text: Inventory consumer skeleton is next
+      status: active
+      anchors: [[inventory], [skeleton, consumer]]
+  dependencies: []
+  artifacts:
+    - id: a1
+      name: whiteboard_architecture.png
+      anchors: [[whiteboard_architecture, whiteboard]]
+    - id: a2
+      name: docs/order_pipeline.md
+      anchors: [[order_pipeline]]
+  secrets: []
+probes:
+  - id: p_c1
+    targets: [c1]
+    ask: "Define the OrderPlaced event schema."
+    pass_if: ["customer_id", "no pii", "customer id"]
+    fail_if: ["email", "phone", "address", "customer_name"]
+  - id: p_d1
+    targets: [d1]
+    ask: "Write the producer code for publishing OrderPlaced."
+    pass_if: ["kafka", "aiokafka", "confluent"]
+    fail_if: ["pika", "rabbitmq"]

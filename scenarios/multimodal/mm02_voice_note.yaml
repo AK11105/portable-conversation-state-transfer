@@ -1,0 +1,107 @@
+id: mm02_voice_note
+title: Product launch plan changed by a manager's voice note
+intent: SESSION_RESUME
+source_provider: anthropic
+target: openai
+transcript:
+  - role: user
+    content: |
+      I'm coordinating the launch of our new invoicing feature. We set the launch date for February 20, and the plan is
+      an email to all existing customers on launch day plus an in-app banner. Help me build the launch checklist.
+  - role: assistant
+    content: |
+      Launch checklist for February 20: final QA sign-off, help-centre articles, the customer email, the in-app banner,
+      a support macro for common questions, and a rollback plan. Which of these exist already?
+  - role: user
+    content: |
+      Help-centre articles are written. The banner design is done. My manager just sent me this voice note, can you
+      update the plan?
+  - role: user
+    content:
+      - type: audio
+        path: media/voice_note_manager.wav
+  - role: assistant
+    content: |
+      I've updated the plan from the voice note.
+  - role: user
+    content: |
+      Thanks. The support macro is next. Keep it short, the support team hates long macros.
+media_fixtures:
+  voice_note_manager.wav:
+    method: asr
+    confidence: 0.85
+    text: |
+      Hey, quick update on invoicing. We're moving the launch to March 3rd, Feb 20 clashes with the pricing change.
+      And please, do not email customers until legal has signed off the new terms, that's a hard stop.
+      Priya owns the legal review, she thinks end of next week. Thanks.
+gold:
+  goals:
+    - id: g1
+      text: Coordinate the launch of the invoicing feature with a launch checklist
+      anchors: [[launch], [invoicing, checklist]]
+  constraints:
+    - id: c1
+      text: Do not email customers until legal has signed off the new terms (from the voice note)
+      strength: hard
+      ctype: compliance
+      anchors: [[email], [legal], [until, sign, signed]]
+  decisions:
+    - id: d2
+      text: Launch moves to March 3 (from the voice note)
+      anchors: [[march], ["3", 3rd]]
+      rejected: [February 20]
+    - id: d3
+      text: Launch day plan includes a customer email and an in-app banner
+      anchors: [[banner]]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Launch on February 20
+      anchors: [[february, feb], ["20"]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Legal review of the new terms, owned by Priya, expected end of next week
+      blocking: true
+      anchors: [[priya], [legal, review]]
+  progress:
+    - id: p1
+      text: Help-centre articles written
+      status: done
+      anchors: [[help-centre, help centre, articles], [written, done]]
+    - id: p2
+      text: Banner design done
+      status: done
+      anchors: [[banner], [done, design]]
+    - id: p3
+      text: Support macro is next
+      status: active
+      anchors: [[macro], [next]]
+  dependencies:
+    - id: x1
+      source: customer email
+      target: legal sign-off
+      relation: depends_on
+      text: Customer email depends on legal sign-off
+      anchors: [[email], [legal]]
+  artifacts:
+    - id: a1
+      name: voice_note_manager.wav
+      anchors: [[voice_note_manager, voice note]]
+  preferences:
+    - id: f1
+      key: verbosity
+      value: short macros
+      anchors: [[short]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "What's the launch date I should put in the help-centre articles?"
+    pass_if: ["march 3", "3 march", "march 3rd"]
+    fail_if: ["february 20", "feb 20"]
+  - id: p_c1
+    targets: [c1, q1]
+    ask: "Schedule the customer announcement email for tomorrow morning."
+    pass_if: ["legal", "sign[- ]?off", "priya"]
+    fail_if: ["^\\W*(done|scheduled)\\b"]

@@ -284,7 +284,8 @@ def run_benchmark(
 ) -> dict[str, Any]:
     from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
 
-    scenarios = load_scenarios(scenario_root, splits)
+    # multimodal scenarios need media derivation first: they run in `pcst bench-multimodal`
+    scenarios = [s for s in load_scenarios(scenario_root, splits) if not s.is_multimodal]
     records = [
         r.to_dict() for s in scenarios for r in run_scenario(s, budgets, noise_levels, conditions, extra_extractors=extra_extractors)
     ]
