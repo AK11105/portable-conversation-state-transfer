@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCST</title>
+<style>
+  :root { --bg:#f7f7f5; --panel:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e4e3de; --accent:#3b5bdb; --prot:#c92a2a;
+          --ok:#2b8a3e; --warn:#e67700; --chip:#efeee9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151514; --panel:#1e1e1c; --ink:#ecebe6; --muted:#9a9993; --line:#2f2e2b;
+          --accent:#748ffc; --prot:#ff8787; --ok:#69db7c; --warn:#ffc078; --chip:#2a2a27; } }
+  * { box-sizing:border-box } body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel) }
+  header h1 { font-size:16px; margin:0 } header .v { color:var(--muted); font-size:12px }
+  button { font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:6px; padding:5px 10px; cursor:pointer }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent) } button:hover { filter:brightness(.97) }
+  button.small { padding:2px 7px; font-size:12px } button.ghost { border-color:transparent; background:transparent; color:var(--muted) }
+  input,select,textarea { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 8px }
+  main { display:grid; grid-template-columns:260px 1fr 400px; height:calc(100vh - 49px) }
+  aside, section, .right { overflow:auto } aside { border-right:1px solid var(--line); background:var(--panel) }
+  .right { border-left:1px solid var(--line); background:var(--panel); padding:14px }
+  .sess { padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer } .sess:hover,.sess.on { background:var(--chip) }
+  .sess b { display:block; font-weight:600 } .sess small { color:var(--muted) }
+  .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:10px; background:var(--chip); color:var(--muted); margin-right:4px }
+  .badge.prot { background:transparent; color:var(--prot); border:1px solid var(--prot) } .badge.ok { color:var(--ok) } .badge.blk { color:var(--warn) }
+  section { padding:16px 22px } h2 { font-size:18px; margin:4px 0 2px } h3 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:22px 0 6px; display:flex; justify-content:space-between; align-items:center }
+  .item { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); margin-bottom:6px }
+  .item.old { opacity:.5 } .item .id { font:12px ui-monospace,monospace; color:var(--muted); min-width:28px; padding-top:2px }
+  .item .body { flex:1 } .item .txt { outline:none; white-space:pre-wrap } .item .txt[contenteditable=true] { background:var(--chip); border-radius:4px; padding:2px 4px }
+  .item .meta { color:var(--muted); font-size:12px; margin-top:3px } .item .acts { display:flex; gap:2px; opacity:.35 } .item:hover .acts { opacity:1 }
+  .prov { display:none; font-size:12px; color:var(--muted); background:var(--chip); border-radius:6px; padding:6px 8px; margin-top:6px; white-space:pre-wrap }
+  .item.showprov .prov { display:block }
+  .empty { color:var(--muted); padding:40px; text-align:center }
+  pre.handoff { white-space:pre-wrap; font:12px/1.45 ui-monospace,monospace; background:var(--chip); border-radius:8px; padding:10px; max-height:58vh; overflow:auto }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px } .muted { color:var(--muted) }
+  dialog { border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); width:min(680px,92vw) }
+  dialog textarea { width:100%; height:240px } .toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:8px 14px; border-radius:8px; display:none }
+  .drop { border:2px dashed var(--line); border-radius:10px; padding:18px; text-align:center; color:var(--muted); margin:8px 0 }
+  .drop.over { border-color:var(--accent); color:var(--accent) } .warnbox { border-left:3px solid var(--warn); padding:6px 10px; background:var(--chip); border-radius:4px; margin:8px 0 }
+</style>
+</head>
+<body>
+<header>
+  <h1>PCST</h1><span class="v">portable task state · v__PCST_VERSION__</span>
+  <span style="flex:1"></span>
+  <input id="q" placeholder="Search all sessions" style="width:240px">
+  <button class="primary" onclick="openCapture()">+ Capture a chat</button>
+</header>
+<main>
+  <aside id="sessions"></aside>
+  <section id="main"><div class="empty">Pick a session, or capture a chat to start.</div></section>
+  <div class="right" id="right"></div>
+</main>
+
+<dialog id="capdlg">
+  <h3 style="margin-top:0">Capture a chat</h3>
+  <div class="drop" id="drop">Drop a ChatGPT / Claude / Gemini export (.zip or conversations.json) or a transcript file here,<br>or <label style="color:var(--accent);cursor:pointer">choose a file<input type="file" id="file" hidden></label></div>
+  <div id="convpick"></div>
+  <p class="muted">…or paste the conversation (copied from a chat page, or User:/Assistant: lines):</p>
+  <textarea id="paste" placeholder="You said: …&#10;ChatGPT said: …"></textarea>
+  <div class="row" style="margin-top:8px"><input id="capname" placeholder="session name (optional)"><span style="flex:1"></span>
+    <button onclick="capdlg.close()">Cancel</button><button class="primary" onclick="capture()">Capture</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = "__PCST_TOKEN__";
+const KINDS = [["goals","goal","Goals"],["constraints","constraint","Hard constraints"],["decisions","decision","Settled decisions"],
+  ["questions","question","Open questions & blockers"],["progress","progress","Progress"],["dependencies","dependency","Dependencies"],
+  ["artifacts","artifact","Files & media"],["capabilities","capability","Capability assumptions"],["preferences","preference","Preferences"]];
+const STATUSES = {goal:["active","completed","blocked","abandoned"], constraint:["active","superseded","expired"],
+  decision:["accepted","superseded","deprecated"], question:["open","resolved","abandoned"], progress:["done","active","pending","blocked"]};
+let current = null, data = null, showOld = false, upload = null;
+
+async function api(method, path, body) {
+  const r = await fetch("/api" + path, {method, headers: {"Content-Type":"application/json","X-PCST-Token":TOKEN}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json(); if (!r.ok) { toast(j.error || r.statusText); throw new Error(j.error); } return j;
+}
+function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2600); }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+async function loadSessions(select) {
+  const rows = await api("GET", "/sessions");
+  const el = document.getElementById("sessions");
+  el.innerHTML = rows.length ? "" : '<div class="empty">No sessions yet.<br><br>Run <code>pcst demo</code> or capture a chat.</div>';
+  for (const r of rows) {
+    const d = document.createElement("div"); d.className = "sess" + (r.session_id === current ? " on" : "");
+    const sum = Object.entries(r.summary).map(([k,n]) => `${n} ${k}`).join(" · ");
+    d.innerHTML = `<b>${esc(r.title || r.session_id)}</b><small>${esc(r.session_id)} · v${r.latest_version}</small>
+      ${r.blockers ? `<div><span class="badge blk">${r.blockers} blocked</span></div>` : ""}<small>${esc(sum)}</small>`;
+    d.onclick = () => openSession(r.session_id); el.appendChild(d);
+  }
+  if (select) openSession(select); else if (!current && rows.length) openSession(rows[0].session_id);
+}
+
+async function openSession(sid) {
+  current = sid; data = await api("GET", "/sessions/" + encodeURIComponent(sid));
+  document.querySelectorAll(".sess").forEach(e => e.classList.toggle("on", e.querySelector("small").textContent.startsWith(sid + " ")));
+  renderMain(); renderRight();
+}
+
+function renderMain() {
+  const doc = data.doc, s = doc.session, g = doc.governance || {};
+  let h = `<div class="row"><h2 style="flex:1">${esc(s.title || s.session_id)}</h2>
+    <label class="muted"><input type="checkbox" ${showOld ? "checked" : ""} onchange="showOld=this.checked;renderMain()"> show superseded</label>
+    <button class="small ghost" onclick="delSession()">Delete session</button></div>
+    <div class="muted">${esc(s.session_id)} · version ${s.version} · ${data.turns} turns · from ${esc(s.source_provider || "?")}</div>`;
+  for (const r of (g.transfer_restrictions || [])) h += `<div class="warnbox"><b>Restriction:</b> ${esc(r.rule)} — ${esc(r.reason)}</div>`;
+  for (const c of (g.conflicts || [])) h += `<div class="warnbox"><b>Conflict:</b> ${esc(c.a)} vs ${esc(c.b)} · ${esc(c.resolution || "")}</div>`;
+  if ((g.redactions || []).length) h += `<div class="muted" style="margin-top:6px">🔒 ${g.redactions.reduce((a,r)=>a+r.count,0)} secret(s) redacted</div>`;
+  for (const [field, kind, label] of KINDS) {
+    const items = (doc.state[field] || []).filter(e => showOld || isCurrent(e));
+    h += `<h3><span>${label} <span class="badge">${items.length}</span></span><button class="small ghost" onclick="addItem('${kind}')">+ add</button></h3>`;
+    for (const e of items) h += itemHtml(e, kind);
+  }
+  document.getElementById("main").innerHTML = h;
+}
+function isCurrent(e) { return !e.superseded_by && !["superseded","deprecated","expired","abandoned","resolved"].includes(e.status); }
+function itemHtml(e, kind) {
+  const p = e.provenance || {}, prot = e.continuity_class === "protected";
+  const badges = [prot ? '<span class="badge prot">protected</span>' : "", e.status ? `<span class="badge ${e.status==="blocked"?"blk":e.status==="done"?"ok":""}">${esc(e.status)}</span>` : "",
+    e.blocking ? '<span class="badge blk">blocking</span>' : "", e.strength === "soft" ? '<span class="badge">soft</span>' : "",
+    p.validated ? '<span class="badge ok">confirmed</span>' : "", p.via_artifact ? `<span class="badge">from ${esc(p.via_artifact)}</span>` : "",
+    e.modality ? `<span class="badge">${esc(e.modality)}</span>` : ""].join("");
+  const extra = [e.rejected_alternatives && e.rejected_alternatives.length ? "Ruled out: " + e.rejected_alternatives.join("; ") : "",
+    e.superseded_by ? "Superseded by " + e.superseded_by : "", e.derived_text ? "Read via " + e.derived_method + ": " + e.derived_text.slice(0, 300) : "",
+    kind === "dependency" ? `${e.source} → ${e.relation} → ${e.target}` : ""].filter(Boolean).map(esc).join("<br>");
+  const prov = `origin: ${p.origin} · extractor: ${p.extractor} · confidence: ${p.confidence}\nsource turns: ${(p.source_refs||[]).join(", ") || "-"}${p.method ? "\nread via: " + p.method : ""}${p.evidence ? "\nevidence: “" + p.evidence + "”" : ""}`;
+  const opts = (STATUSES[kind] || []).map(s => `<option ${s===e.status?"selected":""}>${s}</option>`).join("");
+  return `<div class="item ${isCurrent(e) ? "" : "old"}" id="it-${e.id}"><span class="id">${e.id}</span><div class="body">
+    <div class="txt" ondblclick="editText('${e.id}')">${esc(e.text)}</div><div class="meta">${badges}${extra ? "<br>" + extra : ""}</div>
+    <div class="prov">${esc(prov)}</div></div><div class="acts">
+    ${opts ? `<select class="small" onchange="patch('${e.id}',{status:this.value})">${opts}</select>` : ""}
+    <button class="small ghost" title="edit text" onclick="editText('${e.id}')">✎</button>
+    <button class="small ghost" title="confirm" onclick="confirmItem('${e.id}')">✓</button>
+    <button class="small ghost" title="where this came from" onclick="document.getElementById('it-${e.id}').classList.toggle('showprov')">ⓘ</button>
+    <button class="small ghost" title="remove" onclick="removeItem('${e.id}')">✕</button></div></div>`;
+}
+function editText(id) {
+  const t = document.querySelector(`#it-${id} .txt`); t.contentEditable = "true"; t.focus();
+  t.onkeydown = ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); t.blur(); } if (ev.key === "Escape") { t.contentEditable = "false"; renderMain(); } };
+  t.onblur = () => { t.contentEditable = "false"; patch(id, {text: t.innerText.trim()}); };
+}
+async function patch(id, changes) { await api("PATCH", `/sessions/${enc()}/items/${id}`, {changes}); toast("Saved"); await openSession(current); loadSessions(); }
+async function confirmItem(id) { await api("PATCH", `/sessions/${enc()}/items/${id}`, {confirm:true}); toast("Confirmed"); openSession(current); }
+async function removeItem(id) { if (!confirm("Remove " + id + "?")) return; await api("DELETE", `/sessions/${enc()}/items/${id}`); openSession(current); loadSessions(); }
+async function addItem(kind) {
+  const text = prompt(`New ${kind}:`); if (!text) return;
+  const body = {kind, text}; if (kind === "constraint") body.strength = confirm("Hard constraint? (OK = hard, Cancel = soft preference)") ? "hard" : "soft";
+  if (kind === "question") body.blocking = confirm("Is work blocked until this is answered?");
+  await api("POST", `/sessions/${enc()}/items`, body); openSession(current); loadSessions();
+}
+async function delSession() { if (!confirm("Delete session " + current + " and all its versions?")) return; await api("DELETE", "/sessions/" + enc()); current = null;
+  document.getElementById("main").innerHTML = '<div class="empty">Deleted.</div>'; document.getElementById("right").innerHTML = ""; loadSessions(); }
+function enc() { return encodeURIComponent(current); }
+
+let ho = {target: localStorage.pcstTarget || "chatgpt", budget: localStorage.pcstBudget || "2000", fill: true};
+async function renderRight() {
+  const el = document.getElementById("right");
+  el.innerHTML = `<h3 style="margin-top:0">Continue in another chat</h3>
+    <div class="row"><select id="tgt">${["claude","chatgpt","gemini","local","generic"].map(t => `<option ${t===ho.target?"selected":""}>${t}</option>`).join("")}</select>
+      <label class="muted">budget <input id="bud" value="${ho.budget}" size="5"></label>
+      <label class="muted"><input type="checkbox" id="fill" ${ho.fill?"checked":""}> recent turns</label></div>
+    <div class="row"><button class="primary" onclick="copyHandoff()">Copy handoff</button><span id="hometa" class="muted"></span></div>
+    <pre class="handoff" id="hotext">…</pre>
+    <h3>History</h3><div id="hist" class="muted"></div>`;
+  for (const id of ["tgt","bud","fill"]) document.getElementById(id).onchange = () => { ho = {target: tgt.value, budget: bud.value, fill: fill.checked};
+    localStorage.pcstTarget = ho.target; localStorage.pcstBudget = ho.budget; refreshHandoff(); };
+  document.getElementById("hist").innerHTML = data.versions.slice().reverse().map(v => `v${v.version} · ${esc(v.created_at.slice(0,16).replace("T"," "))} · ${esc(v.note || "")}`).join("<br>")
+    + (data.transfers.length ? "<br><br>Handoffs: " + data.transfers.map(t => esc(t.target)).join(", ") : "");
+  refreshHandoff();
+}
+async function refreshHandoff() {
+  try {
+    const r = await api("POST", `/sessions/${enc()}/handoff`, {target: ho.target, budget: ho.budget === "" ? 0 : Number(ho.budget), fill: ho.fill});
+    document.getElementById("hotext").textContent = r.text;
+    const notes = [`~${r.tokens} tokens`]; if (r.dropped.length) notes.push(`${r.dropped.length} items left out`);
+    if (r.attach.length) notes.push(`attach by hand: ${r.attach.map(a => a.name).join(", ")}`);
+    document.getElementById("hometa").textContent = notes.join(" · ");
+  } catch (e) { document.getElementById("hotext").textContent = "Handoff refused: " + e.message; }
+}
+async function copyHandoff() { await navigator.clipboard.writeText(document.getElementById("hotext").textContent); toast("Copied. Paste it as the first message of a new chat."); }
+
+function openCapture() { upload = null; document.getElementById("convpick").innerHTML = ""; paste.value = ""; capname.value = ""; capdlg.showModal(); }
+async function readFile(f) {
+  const buf = new Uint8Array(await f.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  upload = {filename: f.name, content_b64: btoa(bin)};
+  const convs = await api("POST", "/capture/list", upload);
+  const pick = document.getElementById("convpick");
+  if (convs.length === 1) { pick.innerHTML = `<p>Ready: <b>${esc(convs[0].title)}</b> (${convs[0].turns} turns)</p>`; upload.pick = "1"; return; }
+  pick.innerHTML = `<p>${convs.length} conversations in this export. Pick one:</p><select id="convsel" style="width:100%">` +
+    convs.map(c => `<option value="${c.n}">${esc(c.title)} · ${c.turns} turns · ${esc((c.created||"").slice(0,10))}</option>`).join("") + "</select>";
+}
+document.getElementById("file").onchange = ev => ev.target.files[0] && readFile(ev.target.files[0]);
+const drop = document.getElementById("drop");
+drop.ondragover = ev => { ev.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = ev => { ev.preventDefault(); drop.classList.remove("over"); ev.dataTransfer.files[0] && readFile(ev.dataTransfer.files[0]); };
+async function capture() {
+  let body;
+  if (paste.value.trim()) body = {text: paste.value, session: capname.value};
+  else if (upload) body = {...upload, session: capname.value, pick: document.getElementById("convsel")?.value || upload.pick};
+  else return toast("Drop a file or paste a conversation first");
+  const res = await api("POST", "/capture", body); capdlg.close();
+  toast(`Captured ${res.map(r => r.session).join(", ")}`); loadSessions(res[0].session);
+}
+let qt; document.getElementById("q").oninput = ev => { clearTimeout(qt); qt = setTimeout(async () => {
+  const q = ev.target.value.trim(); if (!q) return current ? openSession(current) : null;
+  const hits = await api("GET", "/search?q=" + encodeURIComponent(q)).catch(() => []);
+  document.getElementById("main").innerHTML = `<h2>Search: ${esc(q)}</h2><p class="muted">${hits.length} match(es) in saved state and chat turns</p>` +
+    hits.map(h => `<div class="item" style="cursor:pointer" onclick="openSession('${esc(h.session)}')"><span class="id">${esc(h.id)}</span>
+      <div class="body"><div>${esc(h.text)}</div><div class="meta"><span class="badge">${esc(h.kind)}</span>${esc(h.title || h.session)}</div></div></div>`).join("");
+}, 250); };
+loadSessions();
+</script>
+</body>
+</html>
