@@ -1,0 +1,61 @@
+{
+ "crosshand_version": "1.0.0",
+ "protocol_version": "1",
+ "split": "dev",
+ "scenarios": 45,
+ "config": {
+  "split_dir": "benchmark/data/dev",
+  "out_dir": "benchmark/results/dev-mock",
+  "source": "mock:a",
+  "target": "mock:b",
+  "judge": "mock:c",
+  "methods": [
+   "full",
+   "truncate-recent",
+   "truncate-headtail",
+   "self-summary",
+   "self-summary-structured",
+   "pcst-rules",
+   "pcst-rules+fill",
+   "pcst-llm",
+   "key-oracle"
+  ],
+  "budgets": [
+   512,
+   1024,
+   2048
+  ],
+  "cache_dir": "/tmp/ch-cache4",
+  "repeat": 0,
+  "source_effort": "medium",
+  "target_effort": "low",
+  "source_family": null,
+  "target_family": null,
+  "judge_family": null,
+  "limit": null
+ },
+ "source": {
+  "provider": "mock",
+  "name": "a",
+  "family": "mock-a",
+  "effort": null
+ },
+ "target": {
+  "provider": "mock",
+  "name": "b",
+  "family": "mock-b",
+  "effort": null
+ },
+ "judge": {
+  "provider": "mock",
+  "name": "c",
+  "family": "mock-c",
+  "effort": null
+ },
+ "same_family": false,
+ "mock": true,
+ "commit": "f2d74a9e714d45de62d0b77ee399498f5f8d271a",
+ "python": "3.13.18",
+ "finished": "2026-12-25T09:19:26Z",
+ "model_calls": 0
+}

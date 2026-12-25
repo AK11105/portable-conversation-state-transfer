@@ -6,7 +6,9 @@ that depends on how the state was extracted, and the strongest extraction path (
 been benchmarked against real models yet.
 
 Everything on this page was produced by `pcst bench` and `pcst bench-multimodal` in this repository, offline,
-with no model involved. Method and full tables: [Evaluation in full](EVALUATION.md).
+with no model involved. Method and full tables: [Evaluation in full](EVALUATION.md). For the standalone,
+preregistered test of cross-model handoff, where a target model from another family is tested on traps, see
+[Crosshand](benchmark/index.md).
 
 ## What is measured
 

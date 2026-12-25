@@ -151,8 +151,13 @@ Inlining captions raises that to 0.86, but it leaks a password shown in a screen
 ```bash
 export ANTHROPIC_API_KEY=...            # or OPENAI_API_KEY, or PCST_LOCAL_BASE_URL for Ollama/vLLM
 pcst bench --extractor llm --provider anthropic --out results/llm
-pcst bench-behavior --provider anthropic --out results/behavior --split heldout_v1,heldout_v2
+# source = the model the chat came from (writes summary-llm, runs the pcst-llm extractor); target answers the probes
+pcst bench-behavior --source-provider anthropic --provider local --out results/behavior --split heldout_v1,heldout_v2
+pcst bench-behavior --source-provider anthropic --provider local --wrapper neutral --out results/behavior-neutral
 ```
+
+Replies that stop at the token cap, come back empty or are refusals are recorded as errors and kept out of
+pass rates. For the standalone, preregistered cross-model benchmark, see [Crosshand](benchmark/index.md).
 
 Decision rule proposed for the thesis: if `pcst-llm` reaches at least 0.85 F at 512 tokens on held-out
 splits and PCST beats `replay-headtail` and `summary-llm` on behavioral pass rate, the thesis holds and the next

@@ -132,6 +132,14 @@ With correct state, a handoff keeps every hard rule in about 400 tokens where a 
 that and still leaks secrets. The rule extractor is the weak link, which is why LLM extraction from the export is the
 recommended path. Method and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 
+### Crosshand: the cross-model test
+
+That benchmark checks what the next model *receives*. [Crosshand](benchmark/README.md) checks what it *does*: a model
+from another family gets the handover and a trap (a forbidden option, a reversed decision, an answered question, an
+injected instruction), at equal budgets for every method, with a [preregistered protocol](docs/benchmark/PROTOCOL.md)
+and a test split sealed by hash before PCST ran on it. Its first run used mock models, so only its mechanical numbers
+are real so far: [first results](docs/benchmark/results.md).
+
 ## Commands
 
 | command | does |

@@ -75,6 +75,10 @@ nav:
       - Images, voice notes and PDFs: MULTIMODAL.md
   - How it works: how-it-works.md
   - Does it work?: results.md
+  - Crosshand benchmark:
+      - Overview: benchmark/index.md
+      - Protocol (preregistered): benchmark/PROTOCOL.md
+      - First results: benchmark/results.md
   - Reference:
       - Commands: cli.md
       - Configuration: configuration.md
