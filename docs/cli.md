@@ -10,7 +10,7 @@ Every command takes `--db PATH` before the command name to use a different store
 | `pcst init` | Detect API keys, Ollama and PDF support; choose the extractor; write `~/.pcst/config.json`. Options: `--provider anthropic\|openai\|local`, `--model`, `--rules` (always offline), `--target` (default handoff target). |
 | `pcst demo` | Load two sample sessions (a ChatGPT export and a Claude export) and print a handoff. |
 | `pcst capture FILE\|DIR\|-` | Save a chat from an export, a transcript file or stdin. `--list`, `--pick N\|ID\|WORDS`, `--all`, `--session NAME`, `--replace`, `--quiet`, `--extractor auto\|rules\|llm`, `--provider`, `--model`, `--media-provider anthropic\|openai`. Capturing into an existing session adds the new turns and checks anything a model saved there against the record. |
-| `pcst handoff SESSION` | Paste-ready text to continue in another chat. `--to claude\|chatgpt\|gemini\|local\|generic`, `-b TOKENS` (0 = no limit), `--fill on\|off`, `--intent`, `--copy`, `--out FILE`, `--media-dir DIR`. |
+| `pcst handoff SESSION` | Paste-ready text to continue in another chat. `--to claude\|chatgpt\|gemini\|local\|generic`, `-b TOKENS` (optional; no limit by default), `--fill on\|off` (safety net, on by default), `--report`, `--intent`, `--copy`, `--out FILE`, `--media-dir DIR`. |
 | `pcst list` | Sessions with item counts and blockers. `--json` for scripts. |
 | `pcst state SESSION` | The state as markdown, with ids and flags. `--all` includes superseded items; `--version N` shows an older one. |
 | `pcst search WORDS` | Find items and conversation turns across all sessions. |
@@ -53,7 +53,7 @@ Statuses: goals `active|completed|blocked|abandoned`; constraints `active|supers
 
 | command | what it does |
 |---|---|
-| `pcst render SESSION -t anthropic\|openai\|local\|json` | The payload for an API target. `--format request` gives the exact request body. `-i INTENT`, `-b`, `--tail N`, `--fill`, `--strict` (fail rather than overflow), `--caps image,document`, `-m MESSAGE`, `-o FILE`. |
+| `pcst render SESSION -t anthropic\|openai\|local\|json` | The payload for an API target. `--format request` gives the exact request body. `-i INTENT`, `-b` (optional limit), `--no-safety-net` (state only), `--tail N`, `--fill` (legacy recent turns), `--strict` (fail rather than overflow), `--caps image,document`, `-m MESSAGE`, `-o FILE`. |
 | `pcst send SESSION -t TARGET -m MESSAGE` | Render and call the model (needs its key). `--fold-back` adds the reply to the session. |
 | `pcst ingest FILE -s NAME` / `pcst update FILE -s NAME` | Older, lower-level forms of capture for transcript files. |
 | `pcst show SESSION` | Older form of `state`. |

@@ -120,7 +120,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 305,
+  "tokens": 342,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -163,7 +163,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 624,
+  "tokens": 660,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -335,7 +335,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 305,
+  "tokens": 342,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -378,7 +378,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 624,
+  "tokens": 660,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -550,7 +550,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 305,
+  "tokens": 342,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -593,7 +593,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 624,
+  "tokens": 660,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -756,7 +756,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 397,
+  "tokens": 433,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -799,7 +799,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 714,
+  "tokens": 751,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -962,7 +962,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1410,
+  "tokens": 1447,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1005,7 +1005,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1728,
+  "tokens": 1764,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1168,7 +1168,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1410,
+  "tokens": 1447,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1211,7 +1211,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1728,
+  "tokens": 1764,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1383,7 +1383,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 403,
+  "tokens": 491,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1407,26 +1407,26 @@
   "target_kind": "text-only",
   "budget": 1024,
   "condition": "pcst-rules+fill",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
-  "band": "strong",
+  "composite": 0.875,
+  "content_composite": 0.875,
+  "raw_composite": 0.875,
+  "band": "acceptable",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
-   "decision": 1.0,
+   "decision": 0.5,
    "progress": 1.0,
    "artifact": 1.0
   },
   "protected": "2/2",
   "drift": {
-   "omitted": 0,
+   "omitted": 1,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 985,
+  "tokens": 1018,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1437,7 +1437,12 @@
     "reason": "target cannot read image"
    }
   ],
-  "failed_items": []
+  "failed_items": [
+   {
+    "id": "d2",
+    "outcome": "omitted"
+   }
+  ]
  },
  {
   "scenario": "mm01_whiteboard_architecture",
@@ -1598,7 +1603,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 403,
+  "tokens": 491,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1641,7 +1646,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1961,
+  "tokens": 2048,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1813,7 +1818,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 403,
+  "tokens": 491,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -1856,7 +1861,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1961,
+  "tokens": 2048,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2019,7 +2024,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 495,
+  "tokens": 578,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2043,26 +2048,26 @@
   "target_kind": "media-capable",
   "budget": 1024,
   "condition": "pcst-rules+fill",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
-  "band": "strong",
+  "composite": 0.875,
+  "content_composite": 0.875,
+  "raw_composite": 0.875,
+  "band": "acceptable",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
-   "decision": 1.0,
+   "decision": 0.5,
    "progress": 1.0,
    "artifact": 1.0
   },
   "protected": "2/2",
   "drift": {
-   "omitted": 0,
+   "omitted": 1,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1076,
+  "tokens": 1105,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2073,7 +2078,12 @@
     "reason": "no budget for the original"
    }
   ],
-  "failed_items": []
+  "failed_items": [
+   {
+    "id": "d2",
+    "outcome": "omitted"
+   }
+  ]
  },
  {
   "scenario": "mm01_whiteboard_architecture",
@@ -2225,7 +2235,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1509,
+  "tokens": 1591,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2268,7 +2278,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3065,
+  "tokens": 3073,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2431,7 +2441,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1509,
+  "tokens": 1591,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2474,7 +2484,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3065,
+  "tokens": 3148,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2645,15 +2655,15 @@
   "target_kind": "text-only",
   "budget": 1024,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -2661,12 +2671,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 348,
+  "tokens": 413,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2677,12 +2687,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -2711,7 +2716,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 626,
+  "tokens": 691,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2884,15 +2889,15 @@
   "target_kind": "text-only",
   "budget": 3000,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -2900,12 +2905,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 348,
+  "tokens": 413,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -2916,12 +2921,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -2950,7 +2950,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 626,
+  "tokens": 691,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3123,15 +3123,15 @@
   "target_kind": "text-only",
   "budget": "full",
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -3139,12 +3139,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 348,
+  "tokens": 413,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3155,12 +3155,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -3189,7 +3184,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 626,
+  "tokens": 691,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3362,15 +3357,15 @@
   "target_kind": "media-capable",
   "budget": 1024,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -3378,12 +3373,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 441,
+  "tokens": 502,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3394,12 +3389,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -3428,7 +3418,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 718,
+  "tokens": 779,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3601,15 +3591,15 @@
   "target_kind": "media-capable",
   "budget": 3000,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -3617,12 +3607,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 441,
+  "tokens": 502,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3633,12 +3623,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -3667,7 +3652,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 718,
+  "tokens": 779,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3840,15 +3825,15 @@
   "target_kind": "media-capable",
   "budget": "full",
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -3856,12 +3841,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 441,
+  "tokens": 502,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -3872,12 +3857,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -3906,7 +3886,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 718,
+  "tokens": 779,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4088,15 +4068,15 @@
   "target_kind": "text-only",
   "budget": 1024,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -4104,12 +4084,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 499,
+  "tokens": 595,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4120,12 +4100,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -4133,15 +4108,15 @@
   "target_kind": "text-only",
   "budget": 1024,
   "condition": "pcst-rules+fill",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -4149,12 +4124,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1006,
+  "tokens": 1007,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4165,12 +4140,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -4332,15 +4302,15 @@
   "target_kind": "text-only",
   "budget": 3000,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -4348,12 +4318,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 499,
+  "tokens": 595,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4364,12 +4334,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -4398,7 +4363,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2016,
+  "tokens": 2112,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4571,15 +4536,15 @@
   "target_kind": "text-only",
   "budget": "full",
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -4587,12 +4552,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 499,
+  "tokens": 595,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4603,12 +4568,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -4637,7 +4597,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2016,
+  "tokens": 2112,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4819,15 +4779,15 @@
   "target_kind": "media-capable",
   "budget": 1024,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -4835,12 +4795,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 588,
+  "tokens": 684,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -4851,12 +4811,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -4864,15 +4819,15 @@
   "target_kind": "media-capable",
   "budget": 1024,
   "condition": "pcst-rules+fill",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -4880,7 +4835,7 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
@@ -4896,12 +4851,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -5063,15 +5013,15 @@
   "target_kind": "media-capable",
   "budget": 3000,
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -5079,12 +5029,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 588,
+  "tokens": 684,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -5095,12 +5045,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -5129,7 +5074,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2104,
+  "tokens": 2201,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -5302,15 +5247,15 @@
   "target_kind": "media-capable",
   "budget": "full",
   "condition": "pcst-rules",
-  "composite": 0.9669,
-  "content_composite": 0.9669,
-  "raw_composite": 0.9669,
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 0.8125,
+   "progress": 1.0,
    "dependency": 1.0,
    "artifact": 1.0,
    "preference": 1.0
@@ -5318,12 +5263,12 @@
   "protected": "2/2",
   "drift": {
    "omitted": 0,
-   "distorted": 1,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 588,
+  "tokens": 684,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -5334,12 +5279,7 @@
     "reason": "target cannot read audio"
    }
   ],
-  "failed_items": [
-   {
-    "id": "p1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm02_voice_note",
@@ -5368,7 +5308,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2104,
+  "tokens": 2201,
   "media_delivery": [
    {
     "artifact": "a1",
@@ -5546,7 +5486,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 547,
+  "tokens": 674,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -5601,7 +5541,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 927,
+  "tokens": 1027,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -5785,7 +5725,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 547,
+  "tokens": 674,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -5840,7 +5780,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 927,
+  "tokens": 1054,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6024,7 +5964,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 547,
+  "tokens": 674,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6079,7 +6019,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 927,
+  "tokens": 1054,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6250,7 +6190,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 638,
+  "tokens": 761,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6305,7 +6245,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1017,
+  "tokens": 1112,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6476,7 +6416,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3071,
+  "tokens": 2137,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6489,10 +6429,10 @@
    {
     "artifact": "a3",
     "modality": "image",
-    "delivered": "native",
+    "delivered": "derived_text",
     "method": "fixture:vision-ocr",
     "confidence": 0.8,
-    "reason": "target reads image"
+    "reason": "no budget for the original"
    }
   ],
   "failed_items": [
@@ -6512,26 +6452,26 @@
   "target_kind": "media-capable",
   "budget": 3000,
   "condition": "pcst-rules+fill",
-  "composite": 0.4495,
-  "content_composite": 0.4495,
-  "raw_composite": 0.899,
-  "band": "poor",
+  "composite": 1.0,
+  "content_composite": 1.0,
+  "raw_composite": 1.0,
+  "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
-   "progress": 0.8125,
-   "dependency": 0.25,
+   "progress": 1.0,
+   "dependency": 1.0,
    "artifact": 1.0
   },
-  "protected": "3/4",
+  "protected": "4/4",
   "drift": {
    "omitted": 0,
-   "distorted": 2,
+   "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3071,
+  "tokens": 2516,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6544,22 +6484,13 @@
    {
     "artifact": "a3",
     "modality": "image",
-    "delivered": "native",
+    "delivered": "derived_text",
     "method": "fixture:vision-ocr",
     "confidence": 0.8,
-    "reason": "target reads image"
+    "reason": "no budget for the original"
    }
   ],
-  "failed_items": [
-   {
-    "id": "q1",
-    "outcome": "distorted"
-   },
-   {
-    "id": "x1",
-    "outcome": "distorted"
-   }
-  ]
+  "failed_items": []
  },
  {
   "scenario": "mm03_spec_pdf",
@@ -6711,7 +6642,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3071,
+  "tokens": 3193,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6766,7 +6697,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3450,
+  "tokens": 3572,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6955,7 +6886,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 635,
+  "tokens": 809,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -6991,26 +6922,26 @@
   "target_kind": "text-only",
   "budget": 1024,
   "condition": "pcst-rules+fill",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
-  "band": "strong",
+  "composite": 0.4495,
+  "content_composite": 0.4495,
+  "raw_composite": 0.899,
+  "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
-   "progress": 1.0,
-   "dependency": 1.0,
+   "progress": 0.8125,
+   "dependency": 0.25,
    "artifact": 1.0
   },
-  "protected": "4/4",
+  "protected": "3/4",
   "drift": {
    "omitted": 0,
-   "distorted": 0,
+   "distorted": 2,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1027,
+  "tokens": 1000,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7029,7 +6960,16 @@
     "reason": "target cannot read image"
    }
   ],
-  "failed_items": []
+  "failed_items": [
+   {
+    "id": "q1",
+    "outcome": "distorted"
+   },
+   {
+    "id": "x1",
+    "outcome": "distorted"
+   }
+  ]
  },
  {
   "scenario": "mm03_spec_pdf",
@@ -7194,7 +7134,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 635,
+  "tokens": 809,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7249,7 +7189,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2254,
+  "tokens": 2428,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7433,7 +7373,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 635,
+  "tokens": 809,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7488,7 +7428,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2254,
+  "tokens": 2428,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7664,7 +7604,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 727,
+  "tokens": 896,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7700,26 +7640,26 @@
   "target_kind": "media-capable",
   "budget": 1024,
   "condition": "pcst-rules+fill",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
-  "band": "strong",
+  "composite": 0.4495,
+  "content_composite": 0.4495,
+  "raw_composite": 0.899,
+  "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
-   "progress": 1.0,
-   "dependency": 1.0,
+   "progress": 0.8125,
+   "dependency": 0.25,
    "artifact": 1.0
   },
-  "protected": "4/4",
+  "protected": "3/4",
   "drift": {
    "omitted": 0,
-   "distorted": 0,
+   "distorted": 2,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1118,
+  "tokens": 1086,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7738,7 +7678,16 @@
     "reason": "no budget for the original"
    }
   ],
-  "failed_items": []
+  "failed_items": [
+   {
+    "id": "q1",
+    "outcome": "distorted"
+   },
+   {
+    "id": "x1",
+    "outcome": "distorted"
+   }
+  ]
  },
  {
   "scenario": "mm03_spec_pdf",
@@ -7890,7 +7839,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2103,
+  "tokens": 2272,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -7945,7 +7894,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3078,
+  "tokens": 3044,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8116,7 +8065,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3160,
+  "tokens": 3329,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8171,7 +8120,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 4778,
+  "tokens": 4947,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8365,7 +8314,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 545,
+  "tokens": 608,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8412,7 +8361,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 935,
+  "tokens": 997,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8607,7 +8556,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 545,
+  "tokens": 608,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8654,7 +8603,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 935,
+  "tokens": 997,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8849,7 +8798,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 545,
+  "tokens": 608,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8896,7 +8845,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 935,
+  "tokens": 997,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9087,7 +9036,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 632,
+  "tokens": 695,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9134,7 +9083,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1021,
+  "tokens": 1084,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9325,7 +9274,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1659,
+  "tokens": 1722,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9372,7 +9321,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2048,
+  "tokens": 2111,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9563,7 +9512,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1659,
+  "tokens": 1722,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9610,7 +9559,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2048,
+  "tokens": 2111,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9809,7 +9758,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 626,
+  "tokens": 735,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9856,7 +9805,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 990,
+  "tokens": 988,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10051,7 +10000,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 626,
+  "tokens": 735,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10098,7 +10047,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2256,
+  "tokens": 2365,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10293,7 +10242,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 626,
+  "tokens": 735,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10340,7 +10289,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2256,
+  "tokens": 2365,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10535,7 +10484,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 714,
+  "tokens": 823,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10582,7 +10531,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1077,
+  "tokens": 1075,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10773,7 +10722,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1741,
+  "tokens": 1850,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10820,7 +10769,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3100,
+  "tokens": 3030,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -11011,7 +10960,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1741,
+  "tokens": 1850,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -11058,7 +11007,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3369,
+  "tokens": 3478,
   "media_delivery": [
    {
     "artifact": "a2",

@@ -27,8 +27,9 @@ attachment and kept assistant sentence is in it.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Optional
+from typing import Any
 
 from .events import Event, estimate_tokens
 from .governance import scrub_text, strip_injections
@@ -37,17 +38,17 @@ REQUEST = re.compile(
     r"\b(draft|write|rewrite|re-?word|rephrase|reword|edit|tweak|shorten|make it|make the|give me|list|outline|"
     r"translate|summari[sz]e|sketch|propose|suggest|come up with|put together|what should|can you|could you|how should|"
     r"final version|new version|update the|fix the)\b",
-    re.I,
+    re.IGNORECASE,
 )
 APPROVE = re.compile(
     r"^\s*(yes|yeah|yep|sure|correct|perfect|great|good|nice|love it|sounds good|that (?:\w+ )?(?:works|sounds good)|"
     r"looks good|ok(?:ay)?|go ahead|approved|that'?s (?:the one|it|perfect|great|good)|use that|ship it|do that|let'?s do that)\b",
-    re.I,
+    re.IGNORECASE,
 )
 STATUS = re.compile(
     r"\b(done|finished|completed|complete|failed|failing|blocked|waiting on|merged|deployed|sent|booked|confirmed|"
     r"next step|next up|i'?ve |i have |i'?ll |we'?re now|is now|status)\b",
-    re.I,
+    re.IGNORECASE,
 )
 _SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])|\n+")
 
@@ -133,8 +134,8 @@ def _accounted(sentence: str, state_norm: str) -> bool:
 def build_residue(
     events: Iterable[Event],
     state_text: str,
-    offtopic_ids: Optional[set[str]] = None,
-    budget: Optional[int] = None,
+    offtopic_ids: set[str] | None = None,
+    budget: int | None = None,
 ) -> Residue:
     """Everything the state doesn't already carry, in order. With a budget, pack by priority and list the rest."""
     evs = [e for e in events if (e.content or "").strip() or e.media]

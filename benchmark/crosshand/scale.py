@@ -54,8 +54,11 @@ METHOD_BUDGETS: dict[str, list[int | None]] = {
     "full": [None],
     "truncate-recent": [512, 1024, 2048, 4096, 8192, 32768],  # the larger two stand in for a target's context window
     "truncate-headtail": [512, 1024, 2048, 4096],
-    "pcst-rules": [512, 1024, 2048, 4096, None],
+    "pcst-rules": [1024, None],
     "pcst-rules+fill": [512, 1024, 2048, 4096],
+    "pcst-rules-v3": [None],
+    "pcst-default": [None],
+    "pcst-rules+net": [512, 1024, 2048, 4096],
     "key-oracle": [None],
 }
 ACKS = ["Got it.", "Noted.", "Okay, I'll keep that in mind.", "Understood.", "Thanks, that's clear.", "Makes sense."]
@@ -220,7 +223,8 @@ def scenarios(pack: dict | None = None, lengths: list[int] | None = None, seeds:
 
 
 def run(out_dir: str | Path, lengths: list[int] | None = None, seeds: list[int] | None = None,
-        methods: list[str] | None = None, log=print) -> list[dict]:
+        methods: list[str] | None = None, log=print, pack_path: str | Path = PACK,
+        method_budgets: dict[str, list[int | None]] | None = None) -> list[dict]:
     """Every model-free method at every budget on every scaling chat. Writes rows.jsonl and run.json."""
     ctx = Ctx(parse_model("mock:a"), parse_model("mock:b"), Client(None, mock=mock_responder))
     rows: list[dict] = []

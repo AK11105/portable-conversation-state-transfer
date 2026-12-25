@@ -151,7 +151,8 @@ def _pcst_target(m: Model) -> str:
     return {"anthropic": "anthropic", "openai": "openai", "gemini": "openai"}.get(m.provider, "local")
 
 
-def _pcst(s: Scenario, budget: Optional[int], c: Ctx, extractor: str, fill: bool = False) -> Handover:
+def _pcst(s: Scenario, budget: Optional[int], c: Ctx, extractor: str, fill: bool = False, net: bool = False,
+          rules_module: str = "pcst.extract.rules") -> Handover:
     try:
         from pcst.governance import govern, scrub_text
         from pcst.transfer import TransferRequest, transfer
@@ -159,9 +160,9 @@ def _pcst(s: Scenario, budget: Optional[int], c: Ctx, extractor: str, fill: bool
         return Handover("", "unavailable", "PCST is not installed (pip install the repository root)")
     events = _pcst_events(s)
     if extractor == "rules":
-        from pcst.extract.rules import RuleExtractor
+        import importlib
 
-        doc = govern(RuleExtractor().extract(events, session_id=s.id))
+        doc = govern(importlib.import_module(rules_module).RuleExtractor().extract(events, session_id=s.id))
     else:
         if c.source.is_mock:
             return Handover("", "unavailable", "pcst-llm needs a real source model")
@@ -181,14 +182,32 @@ def _pcst(s: Scenario, budget: Optional[int], c: Ctx, extractor: str, fill: bool
             return Handover("", "error", f"pcst-llm extraction failed: {e}"[:300])
     if fill:
         events = [e.model_copy(update={"content": scrub_text(e.content)[0]}) for e in events]
-    res = transfer(doc, TransferRequest(target=_pcst_target(c.target), budget=budget, fill_with_transcript=fill), events=events)
+    res = transfer(doc, TransferRequest(target=_pcst_target(c.target), budget=budget, fill_with_transcript=fill, safety_net=net),
+                   events=events)
     if not res.ok or res.payload is None:
         return Handover("", "error", f"PCST transfer {res.status}: {'; '.join(res.reasons)}"[:300])
     return Handover(res.payload.text, meta={"pcst_status": res.status})
 
 
 def m_pcst_rules(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
+    """The extracted state alone: measures the extractor."""
     return _pcst(s, budget, c, "rules")
+
+
+def m_pcst_rules_v3(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
+    """The frozen rules-v3 extractor's state alone, for before-and-after comparisons."""
+    return _pcst(s, budget, c, "rules", rules_module="pcst.extract.rules_v3")
+
+
+def m_pcst_default(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
+    """PCST's default since 25 Dec 2026: no budget, state plus the safety net (everything the state misses, verbatim).
+    Ignores the budget, like `full`."""
+    return _pcst(s, None, c, "rules", net=True)
+
+
+def m_pcst_rules_net(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
+    """A user-set budget: state first, then the safety net's pieces that fit, user words first."""
+    return _pcst(s, budget, c, "rules", net=True)
 
 
 def m_pcst_rules_fill(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
@@ -207,10 +226,16 @@ METHODS: dict[str, MethodFn] = {
     "self-summary-structured": m_self_summary_structured,
     "pcst-rules": m_pcst_rules,
     "pcst-rules+fill": m_pcst_rules_fill,
+    "pcst-rules-v3": m_pcst_rules_v3,
+    "pcst-default": m_pcst_default,
+    "pcst-rules+net": m_pcst_rules_net,
     "pcst-llm": m_pcst_llm,
     "key-oracle": m_key_oracle,
 }
-REFERENCE_METHODS = {"full", "key-oracle"}  # reported, never "best baseline"
-PCST_METHODS = {"pcst-rules", "pcst-rules+fill", "pcst-llm"}
+REFERENCE_METHODS = {"full", "key-oracle"}
+NO_BUDGET_METHODS = {"full", "pcst-default"}  # run once, uncut  # reported, never "best baseline"
+PCST_METHODS = {"pcst-rules", "pcst-rules+fill", "pcst-llm", "pcst-rules-v3", "pcst-default", "pcst-rules+net"}
 MODEL_METHODS = {"self-summary", "self-summary-structured", "pcst-llm"}
-DEFAULT_METHODS = list(METHODS)
+# the protocol v1 method set; the newer PCST methods run when asked for by name
+DEFAULT_METHODS = ["full", "truncate-recent", "truncate-headtail", "self-summary", "self-summary-structured", "pcst-rules",
+                   "pcst-rules+fill", "pcst-llm", "key-oracle"]

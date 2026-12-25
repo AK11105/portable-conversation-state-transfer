@@ -22,6 +22,7 @@ governance.py           secret redaction, conflict detection + arbitration, elig
 store.py                SQLite: immutable versions, events, transfer audit log
    │
 compile.py              intent-aware ranking, budgeted packing, degradation report
+coverage.py             safety net (what the state misses, verbatim) and the coverage check
    │
 adapters/               anthropic (XML system) | openai (developer md) | local (Ollama/vLLM) | json
    │
@@ -71,8 +72,9 @@ providers.py            stdlib clients; `pcst send --fold-back` feeds replies ba
   data can't ride along by accident.
 - **The planner decides what, adapters decide how.** Adapters can't drop anything, so provider quirks can't silently
   lose protected state.
-- **Safety net.** `--fill` adds verbatim turns with whatever budget is left, scrubbed. On held-out data this is the
-  most robust mode today (see EVALUATION.md).
+- **Safety net.** On by default (`pcst.coverage`): after the state, every part of the conversation the state
+  doesn't already cover goes word for word, scrubbed, and a coverage check confirms every user sentence and
+  attachment is in the final text. No budget by default; with one, what didn't fit is listed by name.
 
 ## What I'd build next, in order
 

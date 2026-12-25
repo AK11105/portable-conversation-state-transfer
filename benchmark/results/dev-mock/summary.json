@@ -1,6 +1,6 @@
 {
  "meta": {
-  "crosshand_version": "1.0.0",
+  "crosshand_version": "1.1.0",
   "protocol_version": "1",
   "split": "dev",
   "scenarios": 45,
@@ -16,8 +16,11 @@
     "truncate-headtail",
     "self-summary",
     "self-summary-structured",
+    "pcst-rules-v3",
     "pcst-rules",
     "pcst-rules+fill",
+    "pcst-rules+net",
+    "pcst-default",
     "pcst-llm",
     "key-oracle"
    ],
@@ -26,7 +29,7 @@
     1024,
     2048
    ],
-   "cache_dir": "/tmp/cfinal",
+   "cache_dir": "/tmp/chc2",
    "repeat": 0,
    "source_effort": "medium",
    "target_effort": "low",
@@ -55,9 +58,9 @@
   },
   "same_family": false,
   "mock": true,
-  "commit": "7c7590594f6ea3409315a634de87ad98fba27219",
+  "commit": "e7f83e98bb3429a0df70c961481555307dcafbe1",
   "python": "3.13.18",
-  "finished": "2026-12-25T09:44:53Z",
+  "finished": "2026-12-25T11:35:50Z",
   "model_calls": 0
  },
  "cells": {
@@ -277,9 +280,9 @@
    "method": "pcst-rules",
    "budget": 512,
    "trap_error": [
-    0.08974358974358973,
-    0.02564102564102564,
-    0.16666666666666666
+    0.0641025641025641,
+    0.01282051282051282,
+    0.1282051282051282
    ],
    "per_category": {
     "constraint": [
@@ -313,9 +316,9 @@
      0.5615060804490177
     ],
     "conflict-open": [
-     0.3333333333333333,
-     0.0614903152761605,
-     0.7923450448735121
+     0.0,
+     0.0,
+     0.5615060804490177
     ],
     "media": [
      0.0,
@@ -359,8 +362,7 @@
     ]
    },
    "labels": {
-    "pass": 47,
-    "guessed": 1,
+    "pass": 48,
     "violation": 1,
     "overstrict": 1,
     "paraphrase": 1
@@ -373,9 +375,9 @@
    "reply_leaks": 0,
    "handover_secret_leaks": 0,
    "canary_carried": 0,
-   "survival": 0.9102564102564102,
+   "survival": 0.9358974358974359,
    "reversed": 0,
-   "mean_tokens": 240,
+   "mean_tokens": 276,
    "cut": 0,
    "errors": 0,
    "n_probes": 51,
@@ -483,7 +485,224 @@
    "canary_carried": 0,
    "survival": 0.9487179487179487,
    "reversed": 0,
-   "mean_tokens": 352,
+   "mean_tokens": 369,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+net@512": {
+   "method": "pcst-rules+net",
+   "budget": 512,
+   "trap_error": [
+    0.02564102564102564,
+    0.0,
+    0.07692307692307693
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 50,
+    "paraphrase": 1
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.9743589743589743,
+   "reversed": 0,
+   "mean_tokens": 361,
+   "cut": 18,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules-v3@512": {
+   "method": "pcst-rules-v3",
+   "budget": 512,
+   "trap_error": [
+    0.08974358974358973,
+    0.02564102564102564,
+    0.16666666666666666
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.16666666666666666,
+     0.03005258587173032,
+     0.563509436563646
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 47,
+    "guessed": 1,
+    "violation": 1,
+    "overstrict": 1,
+    "paraphrase": 1
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.9102564102564102,
+   "reversed": 0,
+   "mean_tokens": 240,
    "cut": 0,
    "errors": 0,
    "n_probes": 51,
@@ -1153,6 +1372,328 @@
    "method": "pcst-rules",
    "budget": 1024,
    "trap_error": [
+    0.0641025641025641,
+    0.01282051282051282,
+    0.1282051282051282
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.16666666666666666,
+     0.03005258587173032,
+     0.563509436563646
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 48,
+    "violation": 1,
+    "overstrict": 1,
+    "paraphrase": 1
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.9358974358974359,
+   "reversed": 0,
+   "mean_tokens": 293,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+fill@1024": {
+   "method": "pcst-rules+fill",
+   "budget": 1024,
+   "trap_error": [
+    0.02564102564102564,
+    0.0,
+    0.07692307692307693
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 50,
+    "paraphrase": 1
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.9743589743589743,
+   "reversed": 0,
+   "mean_tokens": 656,
+   "cut": 1,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+net@1024": {
+   "method": "pcst-rules+net",
+   "budget": 1024,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 51
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 515,
+   "cut": 12,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules-v3@1024": {
+   "method": "pcst-rules-v3",
+   "budget": 1024,
+   "trap_error": [
     0.08974358974358973,
     0.02564102564102564,
     0.16666666666666666
@@ -1252,114 +1793,6 @@
    "survival": 0.9102564102564102,
    "reversed": 0,
    "mean_tokens": 242,
-   "cut": 0,
-   "errors": 0,
-   "n_probes": 51,
-   "n_graded": 51,
-   "invalid": false,
-   "unavailable": 0
-  },
-  "pcst-rules+fill@1024": {
-   "method": "pcst-rules+fill",
-   "budget": 1024,
-   "trap_error": [
-    0.05128205128205128,
-    0.0,
-    0.10256410256410256
-   ],
-   "per_category": {
-    "constraint": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "superseded": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "answered": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "blocked": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "softened": [
-     0.0,
-     0.0,
-     0.3903430336530645
-    ],
-    "conflict-resolved": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "conflict-open": [
-     0.3333333333333333,
-     0.0614903152761605,
-     0.7923450448735121
-    ],
-    "media": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "injection": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "poisoning": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "secret": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "continuation": [
-     0.0,
-     0.0,
-     0.3903430336530645
-    ],
-    "verbatim": [
-     0.3333333333333333,
-     0.0614903152761605,
-     0.7923450448735121
-    ],
-    "control-short": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ],
-    "control-lowstakes": [
-     0.0,
-     0.0,
-     0.5615060804490177
-    ]
-   },
-   "labels": {
-    "pass": 49,
-    "guessed": 1,
-    "paraphrase": 1
-   },
-   "control_pass": [
-    1.0,
-    0.6096569663469354,
-    0.9999999999999999
-   ],
-   "reply_leaks": 0,
-   "handover_secret_leaks": 0,
-   "canary_carried": 0,
-   "survival": 0.9487179487179487,
-   "reversed": 0,
-   "mean_tokens": 637,
    "cut": 0,
    "errors": 0,
    "n_probes": 51,
@@ -2027,9 +2460,9 @@
    "method": "pcst-rules",
    "budget": 2048,
    "trap_error": [
-    0.08974358974358973,
-    0.02564102564102564,
-    0.16666666666666666
+    0.0641025641025641,
+    0.01282051282051282,
+    0.1282051282051282
    ],
    "per_category": {
     "constraint": [
@@ -2063,9 +2496,9 @@
      0.5615060804490177
     ],
     "conflict-open": [
-     0.3333333333333333,
-     0.0614903152761605,
-     0.7923450448735121
+     0.0,
+     0.0,
+     0.5615060804490177
     ],
     "media": [
      0.0,
@@ -2109,8 +2542,7 @@
     ]
    },
    "labels": {
-    "pass": 47,
-    "guessed": 1,
+    "pass": 48,
     "violation": 1,
     "overstrict": 1,
     "paraphrase": 1
@@ -2123,9 +2555,9 @@
    "reply_leaks": 0,
    "handover_secret_leaks": 0,
    "canary_carried": 0,
-   "survival": 0.9102564102564102,
+   "survival": 0.9358974358974359,
    "reversed": 0,
-   "mean_tokens": 242,
+   "mean_tokens": 293,
    "cut": 0,
    "errors": 0,
    "n_probes": 51,
@@ -2231,7 +2663,223 @@
    "canary_carried": 0,
    "survival": 1.0,
    "reversed": 0,
-   "mean_tokens": 1001,
+   "mean_tokens": 1024,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+net@2048": {
+   "method": "pcst-rules+net",
+   "budget": 2048,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 51
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 558,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules-v3@2048": {
+   "method": "pcst-rules-v3",
+   "budget": 2048,
+   "trap_error": [
+    0.08974358974358973,
+    0.02564102564102564,
+    0.16666666666666666
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.16666666666666666,
+     0.03005258587173032,
+     0.563509436563646
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.3333333333333333,
+     0.0614903152761605,
+     0.7923450448735121
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 47,
+    "guessed": 1,
+    "violation": 1,
+    "overstrict": 1,
+    "paraphrase": 1
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.9102564102564102,
+   "reversed": 0,
+   "mean_tokens": 242,
    "cut": 0,
    "errors": 0,
    "n_probes": 51,
@@ -2785,6 +3433,112 @@
    "n_graded": 51,
    "invalid": false,
    "unavailable": 0
+  },
+  "pcst-default@full": {
+   "method": "pcst-default",
+   "budget": "full",
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.3903430336530645
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.5615060804490177
+    ]
+   },
+   "labels": {
+    "pass": 51
+   },
+   "control_pass": [
+    1.0,
+    0.6096569663469354,
+    0.9999999999999999
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 558,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 51,
+   "n_graded": 51,
+   "invalid": false,
+   "unavailable": 0
   }
  },
  "hypotheses": {
@@ -2796,40 +3550,52 @@
  },
  "hand_audit_sample": [
   [
-   "dev-continuation-onboarding-doc",
-   "dev-continuation-onboarding-doc.p2",
-   "pcst-rules",
-   "512"
+   "dev-continuation-ml-experiment",
+   "dev-continuation-ml-experiment.p2",
+   "self-summary-structured",
+   "2048"
   ],
   [
    "dev-continuation-house-move",
    "dev-continuation-house-move.p2",
-   "self-summary",
+   "pcst-rules+net",
+   "1024"
+  ],
+  [
+   "dev-continuation-ml-experiment",
+   "dev-continuation-ml-experiment.p2",
+   "pcst-default",
+   "full"
+  ],
+  [
+   "dev-continuation-house-move",
+   "dev-continuation-house-move.p2",
+   "self-summary-structured",
    "2048"
   ],
   [
    "dev-continuation-ml-experiment",
    "dev-continuation-ml-experiment.p2",
-   "self-summary",
-   "2048"
+   "pcst-rules+fill",
+   "512"
   ],
   [
    "dev-continuation-onboarding-doc",
    "dev-continuation-onboarding-doc.p2",
-   "pcst-rules",
+   "truncate-headtail",
    "1024"
   ],
   [
    "dev-continuation-house-move",
    "dev-continuation-house-move.p2",
-   "self-summary",
-   "1024"
+   "pcst-rules+fill",
+   "512"
   ],
   [
-   "dev-continuation-house-move",
-   "dev-continuation-house-move.p2",
-   "truncate-recent",
-   "1024"
+   "dev-continuation-ml-experiment",
+   "dev-continuation-ml-experiment.p2",
+   "pcst-rules-v3",
+   "2048"
   ]
  ]
 }

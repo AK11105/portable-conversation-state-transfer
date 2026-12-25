@@ -12,7 +12,7 @@ from typing import Any, Optional
 
 from . import PROTOCOL_VERSION, __version__
 from .judge import check_families, judge_reply
-from .methods import DEFAULT_METHODS, METHODS, Ctx
+from .methods import DEFAULT_METHODS, METHODS, NO_BUDGET_METHODS, Ctx
 from .mock import mock_responder
 from .models import Client, Model, parse_model
 from .probe import grade, probe_message, system_prompt
@@ -81,7 +81,7 @@ def run(cfg: RunConfig, client: Optional[Client] = None, log=print) -> dict[str,
     for n, s in enumerate(scenarios, 1):
         for method in cfg.methods:
             # truncation at no budget is the full transcript, which runs once as `full`
-            budgets = [None] if method == "full" else [b for b in cfg.budgets if b is not None or not method.startswith("truncate")]
+            budgets = [None] if method in NO_BUDGET_METHODS else [b for b in cfg.budgets if b is not None or not method.startswith("truncate")]
             for budget in budgets:
                 h = METHODS[method](s, budget, ctx)
                 text, cut = (cut_to_budget(h.text, budget) if h.status == "ok" else ("", False))

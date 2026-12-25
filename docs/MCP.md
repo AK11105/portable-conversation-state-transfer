@@ -67,7 +67,8 @@ Just ask in plain words:
 - *"Update billing-retries in pcst."* Same call; new items are merged, duplicates kept once, and a changed
   decision is marked superseded rather than left standing next to its replacement.
 - In another app: *"Resume billing-retries from pcst."* The model calls `pcst_handoff` and continues from the
-  state, sized to a token budget with secrets scrubbed.
+  state and, word for word, everything the state doesn't cover, with secrets scrubbed. There's no size limit
+  unless the model passes a budget; then what didn't fit is listed at the end.
 - *"What tasks do I have in pcst?"*, *"Mark the RetryLedger done"*, *"Add a hard rule: never touch prod."*
 
 Many apps also show PCST's two prompts, **save_this_task** and **resume_task**, in their prompt or slash menu,

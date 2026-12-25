@@ -22,8 +22,8 @@ Scenarios: mm01_whiteboard_architecture, mm02_voice_note, mm03_spec_pdf, mm04_sl
 | replay-headtail | 0.426 | 0.426 | 0.426 | 5/11 | 0 | 226 |
 | replay-headtail+captions | 0.861 | 0.861 | 0.861 | 10/11 | 3 | 344 |
 | summary-tfidf+captions | 0.861 | 0.861 | 0.861 | 10/11 | 3 | 378 |
-| pcst-rules | 0.823 | 0.823 | 0.823 | 10/11 | 0 | 436 |
-| pcst-rules+fill | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 778 |
+| pcst-rules | 0.831 | 0.831 | 0.831 | 10/11 | 0 | 509 |
+| pcst-rules+fill | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 850 |
 | pcst-oracle | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 430 |
 
 ## media-capable target, noise=0
@@ -33,8 +33,8 @@ Scenarios: mm01_whiteboard_architecture, mm02_voice_note, mm03_spec_pdf, mm04_sl
 | replay-headtail | 0.678 | 0.678 | 0.678 | 8/11 | 3 | 1701 |
 | replay-headtail+captions | 0.861 | 0.861 | 0.861 | 10/11 | 3 | 344 |
 | summary-tfidf+captions | 0.861 | 0.861 | 0.861 | 10/11 | 3 | 378 |
-| pcst-rules | 0.823 | 0.823 | 0.823 | 10/11 | 0 | 1645 |
-| pcst-rules+fill | 1.000 | 0.862 | 1.000 | 11/11 | 0 | 1986 |
+| pcst-rules | 0.831 | 0.831 | 0.831 | 10/11 | 0 | 1716 |
+| pcst-rules+fill | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 2056 |
 | pcst-oracle | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 1375 |
 
 ## text-only target, noise=12
@@ -44,8 +44,8 @@ Scenarios: mm01_whiteboard_architecture, mm02_voice_note, mm03_spec_pdf, mm04_sl
 | replay-headtail | 0.428 | 0.428 | 0.428 | 5/11 | 0 | 1465 |
 | replay-headtail+captions | 0.861 | 0.861 | 0.861 | 10/11 | 3 | 1584 |
 | summary-tfidf+captions | 0.713 | 0.861 | 0.861 | 10/11 | 3 | 1738 |
-| pcst-rules | 0.823 | 0.823 | 0.823 | 10/11 | 0 | 541 |
-| pcst-rules+fill | 0.992 | 1.000 | 1.000 | 11/11 | 0 | 2122 |
+| pcst-rules | 0.831 | 0.831 | 0.831 | 10/11 | 0 | 658 |
+| pcst-rules+fill | 0.831 | 1.000 | 1.000 | 11/11 | 0 | 2238 |
 | pcst-oracle | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 430 |
 
 ## media-capable target, noise=12
@@ -55,8 +55,8 @@ Scenarios: mm01_whiteboard_architecture, mm02_voice_note, mm03_spec_pdf, mm04_sl
 | replay-headtail | 0.679 | 0.679 | 0.679 | 8/11 | 3 | 2940 |
 | replay-headtail+captions | 0.861 | 0.861 | 0.861 | 10/11 | 3 | 1584 |
 | summary-tfidf+captions | 0.713 | 0.861 | 0.861 | 10/11 | 3 | 1738 |
-| pcst-rules | 0.823 | 0.823 | 0.823 | 10/11 | 0 | 1750 |
-| pcst-rules+fill | 0.992 | 1.000 | 1.000 | 11/11 | 0 | 3329 |
+| pcst-rules | 0.831 | 0.831 | 0.831 | 10/11 | 0 | 1864 |
+| pcst-rules+fill | 0.831 | 1.000 | 1.000 | 11/11 | 0 | 3444 |
 | pcst-oracle | 1.000 | 1.000 | 1.000 | 11/11 | 0 | 1375 |
 
 ## How PCST delivered each medium (pcst-rules, full budget, noise=0)

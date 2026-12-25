@@ -100,8 +100,9 @@ ruled out, and don't start work that waits on an open question; tell me what it'
 First reply with two lines: where the task stands, and what you'd do next. Then wait for my go-ahead.
 ```
 
-With the default `--fill on`, the most relevant recent turns follow the state, verbatim and with secrets
-scrubbed, up to the token budget. The rule extractor's version of the same chat (`pcst demo`) is wordier and
+With the default `--fill on`, everything from the conversation the state doesn't already cover follows it, word
+for word and with secrets scrubbed, so no fact is lost. There's no size limit unless you set one with `-b`; then
+what didn't fit is listed at the end. The rule extractor's version of the same chat (`pcst demo`) is wordier and
 noisier, which is why an LLM reading the export is the better way to capture.
 
 Each target gets its own format: XML for Claude, markdown for ChatGPT and Gemini, compact text for small local
@@ -140,9 +141,10 @@ injected instruction), at equal budgets for every method, with a [preregistered 
 and a test split sealed by hash before PCST ran on it. Its runs so far use mock models, so only its mechanical numbers
 are real: after the rules-v3 fixes PCST's rule mode keeps 91% of key facts on dev (37% before) and 81% on a holdout
 written before the fixes (23% before), with no planted secret or injected address in any handover
-([results](docs/benchmark/results.md)). Across chats from 500 to 128,000 tokens, recent turns keep half the key facts
-at 2,000 tokens and none at 128,000, while PCST's rule mode keeps 62% at every length ([scaling](docs/benchmark/scaling.md),
-[similar benchmarks](docs/benchmark/related.md)).
+([results](docs/benchmark/results.md)). Across chats from 500 to 128,000 tokens, recent turns keep about half the key
+facts at 2,000 tokens and none at 128,000. PCST's default handover, which has no size limit and carries word for word
+whatever its extracted state misses, keeps every key fact at every length, also on chats it was never tuned on, for
+about half the tokens of a long transcript ([scaling](docs/benchmark/scaling.md), [similar benchmarks](docs/benchmark/related.md)).
 
 ## Commands
 

@@ -58,8 +58,9 @@ over) is real. Its first run found leaks and low key-fact retention in PCST's ru
 and raises retention from 37% to 91% on dev and from 23% to 81% on a holdout written before the fixes.
 
 [Scaling with chat length](scaling.md) runs the same kinds of facts in chats from 500 to 128,000 tokens with 1 to 16
-facts each. Recent turns keep half the facts at 2,000 tokens and none at 128,000; PCST rules keeps 62% at every
-length. [Similar benchmarks](related.md) compares Crosshand with long-context, long-memory and handoff benchmarks.
+facts each. Recent turns keep about half the facts at 2,000 tokens and none at 128,000. PCST's default (no size
+limit, state plus a verbatim safety net) keeps all of them at every length, including on a holdout it was never
+tuned on, where its extractor alone keeps 86% (rules-v3 kept 54%). [Similar benchmarks](related.md) compares Crosshand with long-context, long-memory and handoff benchmarks.
 
 ## The daily-use check
 

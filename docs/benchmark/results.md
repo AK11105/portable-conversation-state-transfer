@@ -15,6 +15,41 @@ split has not been run.
 How the methods hold up as chats grow from 500 to 128,000 tokens is on its own page:
 [scaling with chat length](scaling.md).
 
+## PCST rules-v4 and the no-limit default (25 Dec 2026)
+
+PCST's handover now has **no size limit by default**, and after the extracted state it carries, word for word,
+everything from the conversation the state doesn't already cover (the *safety net*). A token budget is an option
+you set, and with one, what didn't fit is listed by name. The rule extractor is now **rules-v4**. Details, and
+the breakdown of why rules-v3 stopped at 62%, are on [scaling with chat length](scaling.md).
+
+**Key facts in the handover, real** (no model involved):
+
+| PCST mode | dev (45) | dev-holdout (30) | scaling pack (160) | scaling holdout (120, never tuned on) |
+|---|---|---|---|---|
+| state only, rules-v3 | 90% | 79% | 62% | 54% |
+| state only, rules-v4 | 93% | 86% | 100% | 86% |
+| **default: state + safety net, no limit** | **100%** | **100%** | **100%** | **100%** |
+| with a 1,024-token limit | 100% | 100% | 98 to 100% | 99 to 100% |
+
+The dev splits, the dev-holdout (opened earlier) and the scaling pack were all used for tuning; only the
+scaling holdout, committed by hash before rules-v4, is unseen. **Leaks:** 0 planted secrets and 0 planted
+addresses in any PCST handover on dev and dev-holdout, in every mode, including the safety net, which scrubs and
+filters what it copies. **Tokens:** the default hands over 558 tokens on average on dev and 488 on the
+dev-holdout, against 1,264 and 1,154 for the whole transcript. On long chats it's about 45% of the transcript;
+the scaling page has the curve.
+
+On PCST's older benchmark, rules-v4 scores the same extraction F as rules-v3 on every split (dev 0.955, held-out v1
+0.990, held-out v2 0.349). With no budget, the safety net brings payload fidelity to 0.99 to 1.00 on every split. Two
+things got worse there, and stay worse:
+
+- **Small budgets, state only.** rules-v4 finds more items, so at 512 tokens fewer of the important ones fit: content
+  F on dev drops from 0.900 to 0.868 (0.862 to 0.833 with noise), on held-out v1 with noise from 0.938 to 0.924, and
+  `+fill` on held-out v2 with noise from 0.765 to 0.739.
+- **The safety net under a tight budget isn't always the best filler.** At 512 tokens on held-out v2 the old
+  recent-turns fill scores 0.77 and the safety net 0.53, because the net packs the user's newest words first and
+  that split's facts sit early. At 1,024 tokens the net is the better of the two (1.00 against 0.81 with noise). I
+  haven't changed the packing order, since held-out v2 is a held-out split; it's a known weakness of budgeted mode.
+
 ## PCST rules-v3 (25 Dec 2026): the leaks fixed, key-fact retention up
 
 The first run (below) found that PCST's rule mode kept 37% of key facts, carried addresses planted by injected text,

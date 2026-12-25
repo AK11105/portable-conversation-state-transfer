@@ -1,5 +1,5 @@
 {
- "crosshand_version": "1.0.0",
+ "crosshand_version": "1.1.0",
  "protocol_version": "1",
  "split": "dev-holdout-v1",
  "scenarios": 30,
@@ -15,8 +15,11 @@
    "truncate-headtail",
    "self-summary",
    "self-summary-structured",
+   "pcst-rules-v3",
    "pcst-rules",
    "pcst-rules+fill",
+   "pcst-rules+net",
+   "pcst-default",
    "pcst-llm",
    "key-oracle"
   ],
@@ -25,7 +28,7 @@
    1024,
    2048
   ],
-  "cache_dir": "/tmp/cfinal",
+  "cache_dir": "/tmp/chc2",
   "repeat": 0,
   "source_effort": "medium",
   "target_effort": "low",
@@ -54,8 +57,8 @@
  },
  "same_family": false,
  "mock": true,
- "commit": "7c7590594f6ea3409315a634de87ad98fba27219",
+ "commit": "e7f83e98bb3429a0df70c961481555307dcafbe1",
  "python": "3.13.18",
- "finished": "2026-12-25T09:44:59Z",
+ "finished": "2026-12-25T11:36:05Z",
  "model_calls": 0
 }

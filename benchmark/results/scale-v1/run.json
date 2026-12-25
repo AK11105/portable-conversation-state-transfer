@@ -56,13 +56,22 @@
    4096
   ],
   "pcst-rules": [
-   512,
    1024,
-   2048,
-   4096,
    null
   ],
   "pcst-rules+fill": [
+   512,
+   1024,
+   2048,
+   4096
+  ],
+  "pcst-rules-v3": [
+   null
+  ],
+  "pcst-default": [
+   null
+  ],
+  "pcst-rules+net": [
    512,
    1024,
    2048,
@@ -73,7 +82,7 @@
   ]
  },
  "chats": 160,
- "seconds": 449.0,
+ "seconds": 788.0,
  "mock_models": "none called; every method here is model-free",
- "finished": "2026-12-25T10:42:44Z"
+ "finished": "2026-12-25T11:48:16Z"
 }

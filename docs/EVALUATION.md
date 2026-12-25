@@ -176,3 +176,14 @@ payload fidelity at 512 tokens with noise is flat (rules 0.513 to 0.509, `+fill`
 down (0.868 to 0.862 at 512 with noise). On Crosshand the same changes take key-fact retention from 37% to 91% on its dev
 split and from 23% to 81% on a fresh holdout written before the fixes. The two benchmarks disagree on size because this
 one's held-out chats state much less in plain words; rules remain a fallback, and the LLM extractor the main path.
+
+## 10. rules-v4, the safety net and no budget by default (25 Dec 2026)
+
+PCST's default handover now has no token budget and, after the state, carries word for word everything from the
+conversation the state doesn't cover (`pcst.coverage`); a budget is opt-in and lists what it left out. The rule
+extractor is rules-v4. On this benchmark rules-v4 scores the same extraction F as rules-v3 on every split (dev 0.955,
+heldout_v1 0.990, heldout_v2 0.349): its new phrasings don't occur here. It finds more items, though, so state-only payloads
+lose 1 to 3 points of content F at 512 tokens, and at 512 tokens on heldout_v2 the safety net fills worse than the old
+recent-turns fill (0.53 against 0.77); with no budget the safety net reaches 0.99 to 1.00 on every split. On Crosshand the extractor alone goes from 54%
+to 86% of key facts on an unseen scaling holdout, and the default carries 100% on every Crosshand split, including that
+holdout, at every length up to 128,000 tokens ([scaling](benchmark/scaling.md)).

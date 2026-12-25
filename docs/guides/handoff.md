@@ -5,8 +5,9 @@ pcst handoff SESSION --to claude|chatgpt|gemini|local|generic [--copy] [--out FI
 ```
 
 A handoff is one block of text you paste as the **first message** of a new chat. It holds the task's state,
-ordered so the things that must not be lost come first, and, if there's room, the most useful recent turns
-word for word.
+ordered so the things that must not be lost come first, and then, word for word, everything from the
+conversation that the state doesn't already cover. By default there is no size limit, so nothing you said is
+lost.
 
 ```bash
 pcst handoff pricing --to chatgpt --copy
@@ -33,25 +34,34 @@ The default target is set by `pcst init --target` (Claude unless you change it).
 2. The state, by section: goals, hard constraints, progress (`[done]`, `[in progress]`, `[to do]`, `[BLOCKED]`),
    open questions (marked blocking, with who they wait on), settled decisions with what was ruled out,
    dependencies, preferences, capability assumptions, files and media.
-3. Recent turns, verbatim, with secrets scrubbed, if budget is left (`--fill on`, the default).
+3. The safety net (`--fill on`, the default): everything from the conversation that the state doesn't already
+   cover, word for word and in order, with secrets scrubbed. That's every message of yours with anything the
+   state missed, the text of every attachment, and the assistant replies you built on: a draft you approved, the
+   reply to something you asked it to write, a question you answered, status lines ("done", "blocked"), and its
+   last reply. Its other explanations, and its replies to off-topic asides, are left out. Exact repeats appear
+   once, marked with how many times you said them.
 4. A closing line asking for a two-line status first, so you can check the model understood before it starts.
 
 The section order depends on the purpose of the transfer (`--intent`). `SESSION_RESUME` (the default) puts
 progress and open questions right after the goals and rules; `PROVIDER_MIGRATION` brings decisions and capability
 assumptions forward; `AGENT_HANDOFF` brings dependencies forward; `COMPLIANCE_ESCALATION` leads with constraints.
 
-## Budget
+## Size limit (optional)
 
-`-b` is the token budget for the state and recent turns (default 2,000, set in config; `0` means no limit; the fixed opening and closing lines are extra). Items are
-packed in order of importance:
+There is none by default: every fact goes. Some targets have a small context window, so you can set one with
+`-b TOKENS` (or `default_budget` in the config; `0` means no limit; the fixed opening and closing lines are
+extra). With a limit, items are packed in order of importance:
 
 1. **Protected** items always go in: hard constraints, blocking questions, blocked steps, restrictions, and the
    files those facts were read from. If they alone exceed the budget, the handoff goes over rather than drop one.
 2. **High value**: goals, current decisions, recent progress, dependencies.
 3. **Opportunistic**: preferences, older progress, background.
-4. Leftover budget goes to verbatim turns: the first thing you asked, then the most recent exchanges.
+4. Then the safety net's pieces that fit: your own words first, newest first, then files, then assistant text.
 
-When something doesn't fit, PCST says how many lower-priority items were left out, so you can raise `-b`.
+Whatever doesn't fit is listed for you, word for word, right after the handover is printed (and in the web app,
+under the handover). The handover itself only says how many parts were left out, so the next model knows to ask:
+listing their words in it would carry them after all. `--report` adds a coverage line: how many of the sentences
+you wrote or attached made it into the handover.
 
 ## Files, screenshots and PDFs
 

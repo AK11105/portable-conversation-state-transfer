@@ -48,7 +48,7 @@ Found:
   PDF text (pypdf)   yes
 
 Using offline rule extraction; falls back to rules if a call fails.
-Default handoff target: claude, budget 2000 tokens, fill=on
+Default handoff target: claude, budget no limit, safety net on
 ```
 
 `init` looks for an Anthropic or OpenAI key and for a local [Ollama](https://ollama.com) server, and picks the

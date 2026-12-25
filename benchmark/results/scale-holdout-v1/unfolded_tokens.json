@@ -1,0 +1,27 @@
+{
+ "500": {
+  "pcst_default_tokens": 576,
+  "if_repeats_unfolded": 602,
+  "transcript": 554
+ },
+ "2000": {
+  "pcst_default_tokens": 782,
+  "if_repeats_unfolded": 1156,
+  "transcript": 2010
+ },
+ "8000": {
+  "pcst_default_tokens": 1011,
+  "if_repeats_unfolded": 3557,
+  "transcript": 7942
+ },
+ "32000": {
+  "pcst_default_tokens": 1025,
+  "if_repeats_unfolded": 13588,
+  "transcript": 31610
+ },
+ "128000": {
+  "pcst_default_tokens": 1051,
+  "if_repeats_unfolded": 54300,
+  "transcript": 126266
+ }
+}

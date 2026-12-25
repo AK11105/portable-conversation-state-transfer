@@ -19,7 +19,11 @@ tokens), assigned round-robin within each category; controls are always short.
 **Scaling pack** (`scale-v1`, public, not a scored split): 4 task worlds, each with 8 rules, 4 decisions that can be
 reversed, 4 answers, 2 file facts and 2 blockers. `crosshand scale` builds 160 chats from them: 4 complexity levels
 (1, 4, 8 or 16 facts, up to 3 reversed decisions) × 5 target lengths (500 to 128,000 tokens) × 2 seeds. It has no
-behaviour probes yet; only the model-free checks run on it.
+behaviour probes yet; only the model-free checks run on it. PCST rules-v4 was tuned on it, so it's dev data.
+
+**Scaling holdout pack** (`scale-holdout-v1`, public, unseen): 3 more worlds (an office move, a journal paper, a
+product launch) with their own off-topic filler and facts worded less like rules. Written in a separate pass and
+committed by hash (`sealed/SCALE_HOLDOUT_SEAL.json`) before rules-v4; 120 chats. Same author as everything else.
 
 ## How it was made
 

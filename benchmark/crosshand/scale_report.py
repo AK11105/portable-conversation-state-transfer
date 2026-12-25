@@ -14,13 +14,14 @@ from statistics import mean
 from . import scale as S
 
 # validated categorical slots (light), in fixed order: blue, orange, aqua, yellow
-BLUE, ORANGE, AQUA, YELLOW, GRAY = "#257de0", "#f47230", "#00b894", "#f2a600", "#8a8a8a"
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GRAY = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#8a8a8a"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 SERIES = [  # (method, budget, label, colour, dashed)
-    ("pcst-rules+fill", 1024, "PCST rules + recent turns", AQUA, False),
-    ("pcst-rules", 1024, "PCST rules", ORANGE, False),
+    ("pcst-default", "none", "PCST default (no limit)", AQUA, False),
+    ("pcst-rules", "none", "PCST state only, rules-v4", ORANGE, False),
+    ("pcst-rules-v3", "none", "PCST state only, rules-v3", MAGENTA, True),
     ("truncate-recent", 32768, "Recent turns, 32k window", YELLOW, True),
-    ("truncate-recent", 1024, "Recent turns", BLUE, False),
+    ("truncate-recent", 1024, "Recent turns, 1,024 tokens", BLUE, False),
 ]
 LEN_LABEL = {500: "500", 2000: "2k", 8000: "8k", 32000: "32k", 128000: "128k"}
 
@@ -57,7 +58,7 @@ def _end_labels(ax, xs, series_data):
                     fontsize=10, color=INK)
 
 
-def charts(run_dir: str | Path, assets: str | Path) -> dict:
+def charts(run_dir: str | Path, assets: str | Path, prefix: str = "scale-") -> dict:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -83,10 +84,10 @@ def charts(run_dir: str | Path, assets: str | Path) -> dict:
     ax.set_xlabel("Transcript length (tokens)")
     _end_labels(ax, xs, data)
     ax.set_xlim(-0.2, len(xs) - 1 + 1.6)  # every line is named at its end, so no legend
-    ax.set_title("Handover budget 1,024 tokens unless marked; 32 chats per point; band is a 95% interval",
-                 fontsize=10, color=INK2, loc="left")
+    n = S.table(rows, "target_length", "pcst-default", "none")[lengths[0]][3]
+    ax.set_title(f"{n} chats per point; band is a 95% interval", fontsize=10, color=INK2, loc="left")
     fig.tight_layout()
-    fig.savefig(assets / "scale-survival-by-length.svg", bbox_inches="tight")
+    fig.savefig(assets / f"{prefix}survival-by-length.svg", bbox_inches="tight")
     plt.close(fig)
 
     # 2. survival vs complexity at two lengths
@@ -106,20 +107,29 @@ def charts(run_dir: str | Path, assets: str | Path) -> dict:
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=9, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
-    fig.savefig(assets / "scale-survival-by-complexity.svg", bbox_inches="tight")
+    fig.savefig(assets / f"{prefix}survival-by-complexity.svg", bbox_inches="tight")
     plt.close(fig)
 
     # 3. handover size vs transcript size
     tok = {}
-    for method, budget, label in (("full", "none", "Whole transcript"), ("pcst-rules", "none", "PCST state, no budget"),
-                                  ("key-oracle", "none", "Answer key")):
+    for method, budget, label in (("full", "none", "Whole transcript"), ("pcst-default", "none", "PCST default"),
+                                  ("pcst-rules", "none", "PCST state only"), ("key-oracle", "none", "Answer key")):
         tok[label] = [mean(r["handover_tokens"] for r in rows if r["method"] == method and r["budget"] == budget
                            and r["target_length"] == L) for L in lengths]
     out["tokens"] = tok
     fig, ax = plt.subplots(figsize=(8.6, 4.0))
-    for (label, ys), colour in zip(tok.items(), (BLUE, ORANGE, GRAY)):
+    for (label, ys), colour in zip(tok.items(), (BLUE, AQUA, ORANGE, GRAY)):
         ax.plot(xs, ys, color=colour, linewidth=2, marker="o", markersize=5, markeredgecolor="white", markeredgewidth=1.5, label=label)
         ax.annotate(f"{label}: {ys[-1]:,.0f}", (xs[-1], ys[-1]), xytext=(10, 0), textcoords="offset points", va="center", fontsize=10, color=INK)
+    uf = Path(run_dir) / "unfolded_tokens.json"
+    if uf.exists():  # the filler repeats; this is what the default would cost if nothing repeated
+        u = json.loads(uf.read_text())
+        ys = [u[str(L)]["if_repeats_unfolded"] for L in lengths]
+        out["tokens"]["PCST default if nothing repeated"] = ys
+        ax.plot(xs, ys, color=AQUA, linewidth=2, linestyle=(0, (4, 3)), marker="o", markersize=5, markeredgecolor="white",
+                markeredgewidth=1.5, label="PCST default if nothing repeated")
+        ax.annotate(f"if nothing repeated: {ys[-1]:,.0f}", (xs[-1], ys[-1]), xytext=(10, 0), textcoords="offset points",
+                    va="center", fontsize=10, color=INK)
     ax.set_yscale("log")
     ax.set_xticks(xs, [LEN_LABEL[L] for L in lengths])
     ax.set_xlabel("Transcript length (tokens)")
@@ -127,11 +137,11 @@ def charts(run_dir: str | Path, assets: str | Path) -> dict:
     ax.set_xlim(-0.2, len(xs) - 1 + 2.0)
     ax.legend(loc="upper left", fontsize=9)
     fig.tight_layout()
-    fig.savefig(assets / "scale-handover-tokens.svg", bbox_inches="tight")
+    fig.savefig(assets / f"{prefix}handover-tokens.svg", bbox_inches="tight")
     plt.close(fig)
 
     # 4. what PCST rules keeps, by kind of fact, in the longest chats
-    kinds = S.by_kind(rows, "pcst-rules", 1024, target_length=128000)
+    kinds = S.by_kind(rows, "pcst-rules", "none", target_length=128000)
     order = ["rule", "decision", "answer", "artifact", "blocker"]
     names = {"rule": "Rules", "decision": "Decisions", "answer": "Answers given", "artifact": "Facts in files", "blocker": "Blockers"}
     out["kinds_128k"] = kinds
@@ -152,23 +162,23 @@ def charts(run_dir: str | Path, assets: str | Path) -> dict:
     ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     ax.grid(axis="y", visible=False)
     ax.legend(loc="upper right", fontsize=9, ncol=3, bbox_to_anchor=(1.0, -0.12))
-    ax.set_title("PCST rules on 128k-token chats, by kind of fact", fontsize=10, color=INK2, loc="left")
+    ax.set_title("PCST state only (rules-v4) on 128k-token chats, by kind of fact", fontsize=10, color=INK2, loc="left")
     fig.tight_layout()
-    fig.savefig(assets / "scale-pcst-by-kind.svg", bbox_inches="tight")
+    fig.savefig(assets / f"{prefix}pcst-by-kind.svg", bbox_inches="tight")
     plt.close(fig)
 
     # tables that the docs quote
-    out["depth_32k"] = {m: S.by_depth(rows, m, b, target_length=32000) for m, b, *_ in SERIES}
-    out["budgets_128k"] = {m: {b: S.table(rows, "target_length", m, b, target_length=128000)[128000][0]
-                               for b in S.METHOD_BUDGETS[m] if b is not None}
-                           for m in ("truncate-recent", "truncate-headtail", "pcst-rules", "pcst-rules+fill")}
-    out["reversed"] = {m: {L: sum(r["reversed"] for r in rows if r["method"] == m and r["budget"] == 1024 and r["target_length"] == L)
-                           for L in lengths} for m in ("pcst-rules", "pcst-rules+fill")}
-    out["pcst_ms"] = {L: mean(r["ms"] for r in rows if r["method"] == "pcst-rules" and r["budget"] == 1024 and r["target_length"] == L)
-                      for L in lengths}
+    out["depth_32k"] = {f"{m}@{b}": S.by_depth(rows, m, b, target_length=32000) for m, b, *_ in SERIES}
+    out["budgets"] = {m: {L: {b: S.table(rows, "target_length", m, b, target_length=L)[L][0]
+                                  for b in S.METHOD_BUDGETS[m] if b is not None} for L in lengths}
+                      for m in ("truncate-recent", "pcst-rules+net", "pcst-rules+fill")}
+    out["reversed"] = {m: {L: sum(r["reversed"] for r in rows if r["method"] == m and r["budget"] == b and r["target_length"] == L)
+                           for L in lengths} for m, b in (("pcst-rules", "none"), ("pcst-rules-v3", "none"), ("pcst-default", "none"))}
+    out["pcst_ms"] = {L: mean(r["ms"] for r in rows if r["method"] == "pcst-default" and r["target_length"] == L) for L in lengths}
+    out["kinds_v3_128k"] = S.by_kind(rows, "pcst-rules-v3", "none", target_length=128000)
     (Path(run_dir) / "summary.json").write_text(json.dumps(out, indent=1, default=str))
     return out
 
 
 if __name__ == "__main__":
-    charts(sys.argv[1], sys.argv[2])
+    charts(sys.argv[1], sys.argv[2], *(sys.argv[3:4] or []))

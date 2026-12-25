@@ -102,9 +102,12 @@ A model call that fails falls back to rules, and says so.
 ## Planning and handoff
 
 The planner orders sections by the purpose of the transfer (resuming, migrating to another provider, handing to
-an agent, escalating for compliance), packs items by class and priority into the token budget, and then spends
-any budget left on verbatim turns. It returns a **degradation report**: items dropped, whether protected items
-forced an overflow, and how each medium was delivered.
+an agent, escalating for compliance) and packs items by class and priority. Then the **safety net** adds, word
+for word, everything from the conversation the state doesn't already cover, so an extraction miss doesn't lose a
+fact. There's no size limit unless you set one; with one, the planner packs by priority and lists what didn't fit.
+It returns a **degradation report**: items dropped and what they said, the safety net's parts and anything left
+out of them, whether protected items forced an overflow, how each medium was delivered, and a **coverage check**
+that every sentence you wrote or attached is in the handover.
 
 Adapters render the plan for the target: XML-tagged state in a system prompt for Claude, a developer message in
 markdown for OpenAI models, compact text for small local models, and paste-ready text for chat apps, with native

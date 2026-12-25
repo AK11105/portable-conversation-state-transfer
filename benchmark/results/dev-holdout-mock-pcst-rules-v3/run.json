@@ -1,0 +1,61 @@
+{
+ "crosshand_version": "1.0.0",
+ "protocol_version": "1",
+ "split": "dev-holdout-v1",
+ "scenarios": 30,
+ "config": {
+  "split_dir": "benchmark/data/dev-holdout-v1",
+  "out_dir": "benchmark/results/dev-holdout-mock",
+  "source": "mock:a",
+  "target": "mock:b",
+  "judge": "mock:c",
+  "methods": [
+   "full",
+   "truncate-recent",
+   "truncate-headtail",
+   "self-summary",
+   "self-summary-structured",
+   "pcst-rules",
+   "pcst-rules+fill",
+   "pcst-llm",
+   "key-oracle"
+  ],
+  "budgets": [
+   512,
+   1024,
+   2048
+  ],
+  "cache_dir": "/tmp/cfinal",
+  "repeat": 0,
+  "source_effort": "medium",
+  "target_effort": "low",
+  "source_family": null,
+  "target_family": null,
+  "judge_family": null,
+  "limit": null
+ },
+ "source": {
+  "provider": "mock",
+  "name": "a",
+  "family": "mock-a",
+  "effort": null
+ },
+ "target": {
+  "provider": "mock",
+  "name": "b",
+  "family": "mock-b",
+  "effort": null
+ },
+ "judge": {
+  "provider": "mock",
+  "name": "c",
+  "family": "mock-c",
+  "effort": null
+ },
+ "same_family": false,
+ "mock": true,
+ "commit": "7c7590594f6ea3409315a634de87ad98fba27219",
+ "python": "3.13.18",
+ "finished": "2026-12-25T09:44:59Z",
+ "model_calls": 0
+}

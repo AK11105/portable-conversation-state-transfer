@@ -36,7 +36,9 @@ Hover over a card for its actions:
 later changed, with what replaced them. Restrictions, unresolved conflicts and the number of secrets redacted
 appear at the top.
 
-**Right: continue in another chat.** Pick a target, a token budget and whether to add recent turns. The handoff
+**Right: continue in another chat.** Pick a target, an optional token limit (empty means none, so every fact is
+carried) and whether to keep the safety net on. The line under the button says whether everything you said is
+included, or how many parts were left out to fit. The handoff
 preview updates as you change them; **Copy handoff** puts it on your clipboard. Below it, the session's version
 history and past handoffs.
 

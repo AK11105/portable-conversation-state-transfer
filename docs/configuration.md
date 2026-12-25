@@ -10,7 +10,7 @@
   "model": null,
   "media_provider": "anthropic",
   "default_target": "claude",
-  "default_budget": 2000,
+  "default_budget": null,
   "fill": true,
   "local_base_url": null
 }
@@ -23,8 +23,8 @@
 | `model` | model name for the extractor; empty means the provider's default in PCST |
 | `media_provider` | who reads images and video frames: `anthropic` or `openai`; PDFs and text files need none |
 | `default_target` | `pcst handoff` target when `--to` is omitted |
-| `default_budget` | token budget for handoffs; `0` or `null` means no limit |
-| `fill` | add recent turns verbatim with leftover budget |
+| `default_budget` | optional token limit for handoffs. `null` (the default) or `0` means no limit, so every fact is carried |
+| `fill` | the safety net: carry, word for word, everything the extracted state doesn't cover (default `true`) |
 | `local_base_url` | base URL of a local server, for example `http://localhost:11434/v1` for Ollama |
 
 ## What `init` picks
