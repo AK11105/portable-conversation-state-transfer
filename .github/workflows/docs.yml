@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-docs.txt
-      - run: mkdocs build --strict
+      - run: zensical build --clean --strict
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
