@@ -145,6 +145,10 @@ written before the fixes (23% before), with no planted secret or injected addres
 facts at 2,000 tokens and none at 128,000. PCST's default handover, which has no size limit and carries word for word
 whatever its extracted state misses, keeps every key fact at every length, also on chats it was never tuned on, for
 about half the tokens of a long transcript ([scaling](docs/benchmark/scaling.md), [similar benchmarks](docs/benchmark/related.md)).
+Its agreement track checks whether a handover says what you agreed to: each item is tagged confirmed, accepted by
+use, contested, rejected or unconfirmed, and the next model is told to check the unconfirmed ones with you. On chats
+PCST was never tuned on it labels 95% of items correctly (0% before), carries every item, including facts only the
+assistant stated, and presents nothing as agreed that you didn't agree to ([agreement](docs/benchmark/agreement.md)).
 
 ## Commands
 
@@ -155,7 +159,8 @@ about half the tokens of a long transcript ([scaling](docs/benchmark/scaling.md)
 | `pcst list` / `pcst state S` / `pcst search WORDS` | see what's saved |
 | `pcst check S` | check what a model saved over MCP against the session's chat record |
 | `pcst edit S add\|set\|confirm\|rm ...` | fix the state by hand |
-| `pcst handoff S --to claude\|chatgpt\|gemini\|local\|generic` | `--copy`, `--out`, `-b TOKENS`, `--fill off`, `--media-dir` |
+| `pcst handoff S --to claude\|chatgpt\|gemini\|local\|generic` | `--copy`, `--out`, `-b TOKENS`, `--fill off`, `--media-dir`, `--review` |
+| `pcst review S` | confirm or reject the few items that were never settled before you hand off |
 | `pcst ui` | local web page on http://localhost:8765 |
 | `pcst mcp` / `pcst connect APP` | MCP server, and its config for each app |
 | `pcst export S` / `pcst import FILE` | one portable JSON file per task |

@@ -36,7 +36,10 @@ Hover over a card for its actions:
 later changed, with what replaced them. Restrictions, unresolved conflicts and the number of secrets redacted
 appear at the top.
 
-**Right: continue in another chat.** Pick a target, an optional token limit (empty means none, so every fact is
+**Right: continue in another chat.** If some items were never settled, a box at the top lists the few that
+matter most (things the assistant suggested that you never answered, and things you argued about without
+deciding), each with **Confirm**, **Reject** and **Skip**. Skipped items are marked unconfirmed in the handoff,
+and the next model is told to check them with you. Pick a target, an optional token limit (empty means none, so every fact is
 carried) and whether to keep the safety net on. The line under the button says whether everything you said is
 included, or how many parts were left out to fit. The handoff
 preview updates as you change them; **Copy handoff** puts it on your clipboard. Below it, the session's version

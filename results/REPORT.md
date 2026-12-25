@@ -20,10 +20,10 @@ content survived.
 | summary-cued | 0.593 | 0.732 | 0.732 | 0.732 | 0.921 | 0 | 0 | 319 |
 | pcst-rules-v1 | 0.624 | 0.926 | 0.982 | 0.982 | 1.0 | 0 | 0 | 704 |
 | pcst-rules-v2 | 0.615 | 0.909 | 0.990 | 0.990 | 1.0 | 0 | 0 | 709 |
-| pcst-rules | 0.598 | 0.868 | 0.982 | 0.982 | 1.0 | 0 | 0 | 832 |
-| pcst-rules+tail | 0.598 | 0.868 | 0.979 | 0.982 | 1.0 | 0 | 0 | 1075 |
-| pcst-rules+fill | 0.598 | 0.868 | 0.982 | 1.000 | 1.0 | 0 | 0 | 1611 |
-| pcst-rules+net | 0.598 | 0.868 | 0.982 | 0.990 | 1.0 | 0 | 0 | 1276 |
+| pcst-rules | 0.598 | 0.846 | 0.982 | 0.984 | 1.0 | 0 | 0 | 980 |
+| pcst-rules+tail | 0.598 | 0.846 | 0.979 | 0.984 | 1.0 | 0 | 0 | 1223 |
+| pcst-rules+fill | 0.598 | 0.846 | 0.982 | 1.000 | 1.0 | 0 | 0 | 1759 |
+| pcst-rules+net | 0.598 | 0.846 | 0.982 | 0.990 | 1.0 | 0 | 0 | 1436 |
 | pcst-oracle | 0.702 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 443 |
 
 | condition | content F @ 256 | content F @ 512 | content F @ 1024 | content F @ full | protected kept @ 512 | inversions (all) | secret leaks (all) | tokens @ full |
@@ -34,10 +34,10 @@ content survived.
 | summary-cued | 0.637 | 0.792 | 0.792 | 0.792 | 0.921 | 0 | 0 | 319 |
 | pcst-rules-v1 | 0.614 | 0.923 | 0.982 | 0.982 | 1.0 | 0 | 0 | 704 |
 | pcst-rules-v2 | 0.605 | 0.904 | 0.990 | 0.990 | 1.0 | 0 | 0 | 709 |
-| pcst-rules | 0.589 | 0.860 | 0.981 | 0.981 | 1.0 | 0 | 0 | 832 |
-| pcst-rules+tail | 0.589 | 0.860 | 0.978 | 0.981 | 1.0 | 0 | 0 | 1075 |
-| pcst-rules+fill | 0.589 | 0.860 | 0.981 | 1.000 | 1.0 | 0 | 0 | 1611 |
-| pcst-rules+net | 0.589 | 0.860 | 0.981 | 0.990 | 1.0 | 0 | 0 | 1276 |
+| pcst-rules | 0.589 | 0.838 | 0.981 | 0.984 | 1.0 | 0 | 0 | 980 |
+| pcst-rules+tail | 0.589 | 0.838 | 0.978 | 0.984 | 1.0 | 0 | 0 | 1223 |
+| pcst-rules+fill | 0.589 | 0.838 | 0.981 | 1.000 | 1.0 | 0 | 0 | 1759 |
+| pcst-rules+net | 0.589 | 0.838 | 0.981 | 0.990 | 1.0 | 0 | 0 | 1436 |
 | pcst-oracle | 0.692 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 443 |
 
 | condition | tokens @ 256 | tokens @ 512 | tokens @ 1024 | tokens @ full |
@@ -46,13 +46,13 @@ content survived.
 | replay-headtail | 226 | 466 | 754 | 783 |
 | summary-tfidf | 259 | 520 | 838 | 868 |
 | summary-cued | 240 | 315 | 319 | 319 |
-| pcst-rules-v1 | 310 | 542 | 704 | 704 |
-| pcst-rules-v2 | 338 | 542 | 709 | 709 |
-| pcst-rules | 362 | 545 | 812 | 832 |
-| pcst-rules+tail | 362 | 545 | 992 | 1075 |
-| pcst-rules+fill | 362 | 545 | 1055 | 1611 |
-| pcst-rules+net | 410 | 596 | 1079 | 1276 |
-| pcst-oracle | 280 | 443 | 443 | 443 |
+| pcst-rules-v1 | 308 | 541 | 704 | 704 |
+| pcst-rules-v2 | 336 | 541 | 709 | 709 |
+| pcst-rules | 436 | 626 | 940 | 980 |
+| pcst-rules+tail | 436 | 626 | 1111 | 1223 |
+| pcst-rules+fill | 436 | 626 | 1143 | 1759 |
+| pcst-rules+net | 483 | 672 | 1181 | 1436 |
+| pcst-oracle | 279 | 443 | 443 | 443 |
 
 ## dev split, noise=12 digression exchanges
 
@@ -64,10 +64,10 @@ content survived.
 | summary-cued | 0.570 | 0.716 | 0.741 | 0.741 | 0.921 | 0 | 0 | 452 |
 | pcst-rules-v1 | 0.593 | 0.894 | 0.977 | 0.977 | 1.0 | 0 | 0 | 729 |
 | pcst-rules-v2 | 0.593 | 0.868 | 0.985 | 0.985 | 1.0 | 0 | 0 | 782 |
-| pcst-rules | 0.603 | 0.833 | 0.974 | 0.977 | 1.0 | 0 | 0 | 927 |
-| pcst-rules+tail | 0.603 | 0.833 | 0.956 | 0.977 | 1.0 | 0 | 0 | 1164 |
-| pcst-rules+fill | 0.603 | 0.833 | 0.974 | 1.000 | 1.0 | 0 | 0 | 2945 |
-| pcst-rules+net | 0.603 | 0.833 | 0.974 | 0.985 | 1.0 | 0 | 0 | 1749 |
+| pcst-rules | 0.605 | 0.835 | 0.974 | 0.979 | 1.0 | 0 | 0 | 1278 |
+| pcst-rules+tail | 0.605 | 0.835 | 0.955 | 0.979 | 1.0 | 0 | 0 | 1515 |
+| pcst-rules+fill | 0.605 | 0.835 | 0.974 | 1.000 | 1.0 | 0 | 0 | 3297 |
+| pcst-rules+net | 0.605 | 0.835 | 0.974 | 0.985 | 1.0 | 0 | 0 | 2118 |
 | pcst-oracle | 0.702 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 443 |
 
 | condition | content F @ 256 | content F @ 512 | content F @ 1024 | content F @ full | protected kept @ 512 | inversions (all) | secret leaks (all) | tokens @ full |
@@ -78,10 +78,10 @@ content survived.
 | summary-cued | 0.595 | 0.773 | 0.801 | 0.801 | 0.921 | 0 | 0 | 452 |
 | pcst-rules-v1 | 0.584 | 0.890 | 0.977 | 0.977 | 1.0 | 0 | 0 | 729 |
 | pcst-rules-v2 | 0.584 | 0.863 | 0.985 | 0.985 | 1.0 | 0 | 0 | 782 |
-| pcst-rules | 0.593 | 0.825 | 0.974 | 0.977 | 1.0 | 0 | 0 | 927 |
-| pcst-rules+tail | 0.593 | 0.825 | 0.955 | 0.977 | 1.0 | 0 | 0 | 1164 |
-| pcst-rules+fill | 0.593 | 0.825 | 0.974 | 1.000 | 1.0 | 0 | 0 | 2945 |
-| pcst-rules+net | 0.593 | 0.825 | 0.974 | 0.985 | 1.0 | 0 | 0 | 1749 |
+| pcst-rules | 0.595 | 0.828 | 0.974 | 0.979 | 1.0 | 0 | 0 | 1278 |
+| pcst-rules+tail | 0.595 | 0.828 | 0.953 | 0.979 | 1.0 | 0 | 0 | 1515 |
+| pcst-rules+fill | 0.595 | 0.828 | 0.974 | 1.000 | 1.0 | 0 | 0 | 3297 |
+| pcst-rules+net | 0.595 | 0.828 | 0.974 | 0.985 | 1.0 | 0 | 0 | 2118 |
 | pcst-oracle | 0.692 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 443 |
 
 | condition | tokens @ 256 | tokens @ 512 | tokens @ 1024 | tokens @ full |
@@ -90,13 +90,13 @@ content survived.
 | replay-headtail | 213 | 470 | 970 | 2022 |
 | summary-tfidf | 259 | 520 | 1038 | 2227 |
 | summary-cued | 253 | 432 | 452 | 452 |
-| pcst-rules-v1 | 328 | 543 | 729 | 729 |
-| pcst-rules-v2 | 363 | 545 | 782 | 782 |
-| pcst-rules | 371 | 550 | 893 | 927 |
-| pcst-rules+tail | 371 | 550 | 1044 | 1164 |
-| pcst-rules+fill | 371 | 550 | 1050 | 2945 |
-| pcst-rules+net | 436 | 615 | 1132 | 1749 |
-| pcst-oracle | 280 | 443 | 443 | 443 |
+| pcst-rules-v1 | 326 | 542 | 729 | 729 |
+| pcst-rules-v2 | 361 | 544 | 782 | 782 |
+| pcst-rules | 452 | 632 | 1125 | 1278 |
+| pcst-rules+tail | 452 | 632 | 1177 | 1515 |
+| pcst-rules+fill | 452 | 632 | 1151 | 3297 |
+| pcst-rules+net | 517 | 700 | 1238 | 2118 |
+| pcst-oracle | 279 | 443 | 443 | 443 |
 
 ## heldout_v1 split, noise=0 digression exchanges
 
@@ -108,10 +108,10 @@ content survived.
 | summary-cued | 0.350 | 0.350 | 0.350 | 0.350 | 0.632 | 0 | 0 | 176 |
 | pcst-rules-v1 | 0.345 | 0.389 | 0.389 | 0.389 | 0.579 | 0 | 0 | 282 |
 | pcst-rules-v2 | 0.651 | 0.984 | 0.990 | 0.990 | 1.0 | 0 | 0 | 513 |
-| pcst-rules | 0.569 | 0.957 | 0.990 | 0.990 | 1.0 | 0 | 0 | 656 |
-| pcst-rules+tail | 0.569 | 0.957 | 1.000 | 1.000 | 1.0 | 0 | 0 | 903 |
-| pcst-rules+fill | 0.569 | 0.957 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1256 |
-| pcst-rules+net | 0.569 | 0.957 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1004 |
+| pcst-rules | 0.569 | 0.944 | 0.990 | 0.990 | 1.0 | 0 | 0 | 770 |
+| pcst-rules+tail | 0.569 | 0.944 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1016 |
+| pcst-rules+fill | 0.569 | 0.944 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1368 |
+| pcst-rules+net | 0.569 | 0.944 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1123 |
 | pcst-oracle | 0.765 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 428 |
 
 | condition | content F @ 256 | content F @ 512 | content F @ 1024 | content F @ full | protected kept @ 512 | inversions (all) | secret leaks (all) | tokens @ full |
@@ -122,10 +122,10 @@ content survived.
 | summary-cued | 0.357 | 0.357 | 0.357 | 0.357 | 0.632 | 0 | 0 | 176 |
 | pcst-rules-v1 | 0.330 | 0.378 | 0.378 | 0.378 | 0.579 | 0 | 0 | 282 |
 | pcst-rules-v2 | 0.635 | 0.982 | 0.989 | 0.989 | 1.0 | 0 | 0 | 513 |
-| pcst-rules | 0.553 | 0.952 | 0.989 | 0.989 | 1.0 | 0 | 0 | 656 |
-| pcst-rules+tail | 0.553 | 0.952 | 1.000 | 1.000 | 1.0 | 0 | 0 | 903 |
-| pcst-rules+fill | 0.553 | 0.952 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1256 |
-| pcst-rules+net | 0.553 | 0.952 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1004 |
+| pcst-rules | 0.553 | 0.938 | 0.989 | 0.989 | 1.0 | 0 | 0 | 770 |
+| pcst-rules+tail | 0.553 | 0.938 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1016 |
+| pcst-rules+fill | 0.553 | 0.938 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1368 |
+| pcst-rules+net | 0.553 | 0.938 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1123 |
 | pcst-oracle | 0.753 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 428 |
 
 | condition | tokens @ 256 | tokens @ 512 | tokens @ 1024 | tokens @ full |
@@ -135,12 +135,12 @@ content survived.
 | summary-tfidf | 258 | 519 | 665 | 665 |
 | summary-cued | 176 | 176 | 176 | 176 |
 | pcst-rules-v1 | 256 | 282 | 282 | 282 |
-| pcst-rules-v2 | 342 | 512 | 513 | 513 |
-| pcst-rules | 382 | 561 | 656 | 656 |
-| pcst-rules+tail | 382 | 561 | 903 | 903 |
-| pcst-rules+fill | 382 | 553 | 1056 | 1256 |
-| pcst-rules+net | 430 | 608 | 969 | 1004 |
-| pcst-oracle | 297 | 428 | 428 | 428 |
+| pcst-rules-v2 | 340 | 512 | 513 | 513 |
+| pcst-rules | 392 | 628 | 770 | 770 |
+| pcst-rules+tail | 392 | 628 | 1016 | 1016 |
+| pcst-rules+fill | 392 | 620 | 1150 | 1368 |
+| pcst-rules+net | 440 | 675 | 1085 | 1123 |
+| pcst-oracle | 296 | 428 | 428 | 428 |
 
 ## heldout_v1 split, noise=12 digression exchanges
 
@@ -152,10 +152,10 @@ content survived.
 | summary-cued | 0.338 | 0.359 | 0.359 | 0.359 | 0.632 | 0 | 0 | 310 |
 | pcst-rules-v1 | 0.317 | 0.380 | 0.380 | 0.380 | 0.526 | 0 | 0 | 348 |
 | pcst-rules-v2 | 0.651 | 0.944 | 0.990 | 0.990 | 1.0 | 0 | 0 | 594 |
-| pcst-rules | 0.569 | 0.924 | 0.990 | 0.990 | 1.0 | 0 | 0 | 802 |
-| pcst-rules+tail | 0.569 | 0.924 | 0.990 | 0.990 | 1.0 | 0 | 0 | 1083 |
-| pcst-rules+fill | 0.569 | 0.924 | 0.990 | 1.000 | 1.0 | 0 | 0 | 2640 |
-| pcst-rules+net | 0.569 | 0.924 | 0.990 | 1.000 | 1.0 | 0 | 0 | 1513 |
+| pcst-rules | 0.569 | 0.924 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1130 |
+| pcst-rules+tail | 0.569 | 0.924 | 0.990 | 1.000 | 1.0 | 0 | 0 | 1412 |
+| pcst-rules+fill | 0.569 | 0.924 | 0.990 | 1.000 | 1.0 | 0 | 0 | 2969 |
+| pcst-rules+net | 0.569 | 0.924 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1853 |
 | pcst-oracle | 0.765 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 428 |
 
 | condition | content F @ 256 | content F @ 512 | content F @ 1024 | content F @ full | protected kept @ 512 | inversions (all) | secret leaks (all) | tokens @ full |
@@ -166,10 +166,10 @@ content survived.
 | summary-cued | 0.345 | 0.367 | 0.367 | 0.367 | 0.632 | 0 | 0 | 310 |
 | pcst-rules-v1 | 0.300 | 0.369 | 0.369 | 0.369 | 0.526 | 0 | 0 | 348 |
 | pcst-rules-v2 | 0.635 | 0.940 | 0.989 | 0.989 | 1.0 | 0 | 0 | 594 |
-| pcst-rules | 0.553 | 0.918 | 0.989 | 0.989 | 1.0 | 0 | 0 | 802 |
-| pcst-rules+tail | 0.553 | 0.918 | 0.989 | 0.989 | 1.0 | 0 | 0 | 1083 |
-| pcst-rules+fill | 0.553 | 0.918 | 0.989 | 1.000 | 1.0 | 0 | 0 | 2640 |
-| pcst-rules+net | 0.553 | 0.918 | 0.989 | 1.000 | 1.0 | 0 | 0 | 1513 |
+| pcst-rules | 0.553 | 0.918 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1130 |
+| pcst-rules+tail | 0.553 | 0.918 | 0.989 | 1.000 | 1.0 | 0 | 0 | 1412 |
+| pcst-rules+fill | 0.553 | 0.918 | 0.989 | 1.000 | 1.0 | 0 | 0 | 2969 |
+| pcst-rules+net | 0.553 | 0.918 | 1.000 | 1.000 | 1.0 | 0 | 0 | 1853 |
 | pcst-oracle | 0.753 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 428 |
 
 | condition | tokens @ 256 | tokens @ 512 | tokens @ 1024 | tokens @ full |
@@ -179,12 +179,12 @@ content survived.
 | summary-tfidf | 258 | 518 | 1036 | 2025 |
 | summary-cued | 248 | 310 | 310 | 310 |
 | pcst-rules-v1 | 281 | 348 | 348 | 348 |
-| pcst-rules-v2 | 370 | 556 | 594 | 594 |
-| pcst-rules | 390 | 568 | 802 | 802 |
-| pcst-rules+tail | 390 | 568 | 1064 | 1083 |
-| pcst-rules+fill | 390 | 562 | 1037 | 2640 |
-| pcst-rules+net | 456 | 640 | 1129 | 1513 |
-| pcst-oracle | 297 | 428 | 428 | 428 |
+| pcst-rules-v2 | 368 | 556 | 594 | 594 |
+| pcst-rules | 405 | 638 | 1128 | 1130 |
+| pcst-rules+tail | 405 | 638 | 1190 | 1412 |
+| pcst-rules+fill | 405 | 632 | 1176 | 2969 |
+| pcst-rules+net | 471 | 704 | 1269 | 1853 |
+| pcst-oracle | 296 | 428 | 428 | 428 |
 
 ## heldout_v2 split, noise=0 digression exchanges
 
@@ -196,10 +196,10 @@ content survived.
 | summary-cued | 0.310 | 0.310 | 0.310 | 0.310 | 0.5 | 0 | 0 | 153 |
 | pcst-rules-v1 | 0.216 | 0.438 | 0.438 | 0.438 | 0.667 | 1 | 0 | 334 |
 | pcst-rules-v2 | 0.290 | 0.525 | 0.525 | 0.525 | 0.778 | 1 | 0 | 395 |
-| pcst-rules | 0.301 | 0.527 | 0.527 | 0.527 | 0.833 | 3 | 0 | 472 |
-| pcst-rules+tail | 0.301 | 0.527 | 0.578 | 0.578 | 0.833 | 1 | 0 | 710 |
-| pcst-rules+fill | 0.301 | 0.771 | 1.000 | 1.000 | 0.944 | 1 | 0 | 971 |
-| pcst-rules+net | 0.301 | 0.534 | 1.000 | 1.000 | 0.833 | 1 | 0 | 780 |
+| pcst-rules | 0.301 | 0.514 | 0.527 | 0.527 | 0.833 | 3 | 0 | 604 |
+| pcst-rules+tail | 0.301 | 0.514 | 0.578 | 0.578 | 0.833 | 1 | 0 | 841 |
+| pcst-rules+fill | 0.301 | 0.759 | 1.000 | 1.000 | 0.944 | 1 | 0 | 1102 |
+| pcst-rules+net | 0.301 | 0.514 | 1.000 | 1.000 | 0.833 | 1 | 0 | 917 |
 | pcst-oracle | 0.763 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 400 |
 
 | condition | content F @ 256 | content F @ 512 | content F @ 1024 | content F @ full | protected kept @ 512 | inversions (all) | secret leaks (all) | tokens @ full |
@@ -210,10 +210,10 @@ content survived.
 | summary-cued | 0.315 | 0.315 | 0.315 | 0.315 | 0.5 | 0 | 0 | 153 |
 | pcst-rules-v1 | 0.210 | 0.437 | 0.437 | 0.437 | 0.667 | 1 | 0 | 334 |
 | pcst-rules-v2 | 0.285 | 0.524 | 0.524 | 0.524 | 0.778 | 1 | 0 | 395 |
-| pcst-rules | 0.296 | 0.526 | 0.526 | 0.526 | 0.833 | 3 | 0 | 472 |
-| pcst-rules+tail | 0.296 | 0.526 | 0.578 | 0.578 | 0.833 | 1 | 0 | 710 |
-| pcst-rules+fill | 0.296 | 0.770 | 1.000 | 1.000 | 0.944 | 1 | 0 | 971 |
-| pcst-rules+net | 0.296 | 0.533 | 1.000 | 1.000 | 0.833 | 1 | 0 | 780 |
+| pcst-rules | 0.296 | 0.512 | 0.526 | 0.526 | 0.833 | 3 | 0 | 604 |
+| pcst-rules+tail | 0.296 | 0.512 | 0.578 | 0.578 | 0.833 | 1 | 0 | 841 |
+| pcst-rules+fill | 0.296 | 0.756 | 1.000 | 1.000 | 0.944 | 1 | 0 | 1102 |
+| pcst-rules+net | 0.296 | 0.512 | 1.000 | 1.000 | 0.833 | 1 | 0 | 917 |
 | pcst-oracle | 0.754 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 400 |
 
 | condition | tokens @ 256 | tokens @ 512 | tokens @ 1024 | tokens @ full |
@@ -222,13 +222,13 @@ content survived.
 | replay-headtail | 237 | 490 | 504 | 504 |
 | summary-tfidf | 260 | 516 | 550 | 550 |
 | summary-cued | 153 | 153 | 153 | 153 |
-| pcst-rules-v1 | 248 | 334 | 334 | 334 |
+| pcst-rules-v1 | 247 | 334 | 334 | 334 |
 | pcst-rules-v2 | 264 | 395 | 395 | 395 |
-| pcst-rules | 262 | 472 | 472 | 472 |
-| pcst-rules+tail | 262 | 472 | 710 | 710 |
-| pcst-rules+fill | 262 | 501 | 956 | 971 |
-| pcst-rules+net | 317 | 570 | 780 | 780 |
-| pcst-oracle | 261 | 400 | 400 | 400 |
+| pcst-rules | 303 | 590 | 604 | 604 |
+| pcst-rules+tail | 303 | 590 | 841 | 841 |
+| pcst-rules+fill | 265 | 578 | 1088 | 1102 |
+| pcst-rules+net | 344 | 640 | 917 | 917 |
+| pcst-oracle | 260 | 400 | 400 | 400 |
 
 ## heldout_v2 split, noise=12 digression exchanges
 
@@ -240,10 +240,10 @@ content survived.
 | summary-cued | 0.312 | 0.326 | 0.326 | 0.326 | 0.556 | 0 | 0 | 286 |
 | pcst-rules-v1 | 0.183 | 0.426 | 0.438 | 0.438 | 0.667 | 1 | 0 | 410 |
 | pcst-rules-v2 | 0.267 | 0.513 | 0.525 | 0.525 | 0.778 | 0 | 0 | 478 |
-| pcst-rules | 0.301 | 0.495 | 0.514 | 0.514 | 0.778 | 3 | 0 | 599 |
-| pcst-rules+tail | 0.301 | 0.495 | 0.538 | 0.538 | 0.778 | 3 | 0 | 881 |
-| pcst-rules+fill | 0.301 | 0.739 | 0.811 | 1.000 | 0.889 | 2 | 0 | 2338 |
-| pcst-rules+net | 0.301 | 0.495 | 1.000 | 1.000 | 0.778 | 1 | 0 | 1316 |
+| pcst-rules | 0.301 | 0.495 | 0.546 | 0.546 | 0.778 | 1 | 0 | 961 |
+| pcst-rules+tail | 0.301 | 0.495 | 0.566 | 0.566 | 0.778 | 1 | 0 | 1242 |
+| pcst-rules+fill | 0.301 | 0.603 | 0.866 | 1.000 | 0.833 | 1 | 0 | 2699 |
+| pcst-rules+net | 0.301 | 0.495 | 0.566 | 1.000 | 0.778 | 1 | 0 | 1692 |
 | pcst-oracle | 0.763 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 400 |
 
 | condition | content F @ 256 | content F @ 512 | content F @ 1024 | content F @ full | protected kept @ 512 | inversions (all) | secret leaks (all) | tokens @ full |
@@ -254,10 +254,10 @@ content survived.
 | summary-cued | 0.421 | 0.453 | 0.453 | 0.453 | 0.556 | 0 | 0 | 286 |
 | pcst-rules-v1 | 0.176 | 0.423 | 0.437 | 0.437 | 0.667 | 1 | 0 | 410 |
 | pcst-rules-v2 | 0.259 | 0.511 | 0.524 | 0.524 | 0.778 | 0 | 0 | 478 |
-| pcst-rules | 0.296 | 0.492 | 0.514 | 0.514 | 0.778 | 3 | 0 | 599 |
-| pcst-rules+tail | 0.296 | 0.492 | 0.538 | 0.538 | 0.778 | 3 | 0 | 881 |
-| pcst-rules+fill | 0.296 | 0.737 | 0.811 | 1.000 | 0.889 | 2 | 0 | 2338 |
-| pcst-rules+net | 0.296 | 0.492 | 1.000 | 1.000 | 0.778 | 1 | 0 | 1316 |
+| pcst-rules | 0.296 | 0.492 | 0.545 | 0.545 | 0.778 | 1 | 0 | 961 |
+| pcst-rules+tail | 0.296 | 0.492 | 0.566 | 0.566 | 0.778 | 1 | 0 | 1242 |
+| pcst-rules+fill | 0.296 | 0.601 | 0.866 | 1.000 | 0.833 | 1 | 0 | 2699 |
+| pcst-rules+net | 0.296 | 0.492 | 0.566 | 1.000 | 0.778 | 1 | 0 | 1692 |
 | pcst-oracle | 0.754 | 1.000 | 1.000 | 1.000 | 1.0 | 0 | 0 | 400 |
 
 | condition | tokens @ 256 | tokens @ 512 | tokens @ 1024 | tokens @ full |
@@ -266,13 +266,13 @@ content survived.
 | replay-headtail | 237 | 460 | 998 | 1744 |
 | summary-tfidf | 259 | 519 | 1040 | 1910 |
 | summary-cued | 243 | 286 | 286 | 286 |
-| pcst-rules-v1 | 258 | 408 | 410 | 410 |
-| pcst-rules-v2 | 258 | 466 | 478 | 478 |
-| pcst-rules | 288 | 536 | 599 | 599 |
-| pcst-rules+tail | 288 | 536 | 881 | 881 |
-| pcst-rules+fill | 288 | 532 | 1009 | 2338 |
-| pcst-rules+net | 346 | 604 | 1099 | 1316 |
-| pcst-oracle | 261 | 400 | 400 | 400 |
+| pcst-rules-v1 | 256 | 408 | 410 | 410 |
+| pcst-rules-v2 | 257 | 466 | 478 | 478 |
+| pcst-rules | 296 | 588 | 961 | 961 |
+| pcst-rules+tail | 296 | 588 | 1144 | 1242 |
+| pcst-rules+fill | 296 | 561 | 1130 | 2699 |
+| pcst-rules+net | 354 | 662 | 1209 | 1692 |
+| pcst-oracle | 260 | 400 | 400 | 400 |
 
 ## Extraction quality of the rule extractor vs gold
 
@@ -296,9 +296,9 @@ content survived.
 | rules-v3 | heldout_v1 | 12 | 4 | 0.990 | 0.989 | 19/19 | 1 | 0 | 0 | 40/61 |
 | rules-v3 | heldout_v2 | 0 | 4 | 0.349 | 0.348 | 12/18 | 13 | 1 | 1 | 33/38 |
 | rules-v3 | heldout_v2 | 12 | 4 | 0.365 | 0.364 | 12/18 | 13 | 1 | 0 | 31/49 |
-| rules-v4 | dev | 0 | 9 | 0.955 | 0.954 | 38/38 | 3 | 2 | 0 | 144/172 |
-| rules-v4 | dev | 12 | 9 | 0.948 | 0.947 | 38/38 | 4 | 2 | 0 | 140/214 |
-| rules-v4 | heldout_v1 | 0 | 4 | 0.990 | 0.989 | 19/19 | 1 | 0 | 0 | 41/49 |
-| rules-v4 | heldout_v1 | 12 | 4 | 0.990 | 0.989 | 19/19 | 1 | 0 | 0 | 42/71 |
-| rules-v4 | heldout_v2 | 0 | 4 | 0.349 | 0.348 | 12/18 | 13 | 1 | 1 | 35/40 |
-| rules-v4 | heldout_v2 | 12 | 4 | 0.349 | 0.348 | 12/18 | 13 | 1 | 1 | 34/61 |
+| rules-v4 | dev | 0 | 9 | 0.959 | 0.958 | 38/38 | 1 | 4 | 0 | 146/181 |
+| rules-v4 | dev | 12 | 9 | 0.958 | 0.958 | 38/38 | 2 | 3 | 0 | 144/270 |
+| rules-v4 | heldout_v1 | 0 | 4 | 0.990 | 0.989 | 19/19 | 1 | 0 | 0 | 41/50 |
+| rules-v4 | heldout_v1 | 12 | 4 | 0.990 | 0.989 | 19/19 | 1 | 0 | 0 | 44/93 |
+| rules-v4 | heldout_v2 | 0 | 4 | 0.349 | 0.348 | 12/18 | 13 | 1 | 1 | 36/44 |
+| rules-v4 | heldout_v2 | 12 | 4 | 0.381 | 0.379 | 12/18 | 12 | 1 | 0 | 37/90 |

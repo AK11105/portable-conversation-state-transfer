@@ -4,7 +4,7 @@
 
 > Split `dev-holdout-v1` is open for tuning. Numbers here are not evidence for any hypothesis.
 
-Source `mock:a` (mock-a) to target `mock:b` (mock-b); judge `mock:c`. 30 scenarios. Protocol v1, Crosshand 1.1.0, commit `e7f83e98bb`. Model calls: 0.
+Source `mock:a` (mock-a) to target `mock:b` (mock-b); judge `mock:c`. 30 scenarios. Protocol v1, Crosshand 1.1.0, commit `c8c9241004`. Model calls: 0.
 
 ## Trap error rate (lower is better)
 
@@ -14,9 +14,9 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 |---|---|---|---|---|---|---|---|---|---|
 | key-oracle | 512 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 19 | 0 | 0 |
 | pcst-llm (unavailable) | 512 | – | – | 0 / 0 | – | 0 | 0 | 0 | 0 |
-| pcst-rules | 512 | 13.5 [7.7, 19.2] | 100.0 | 0 / 0 | 86.5 | 0 | 249 | 0 | 0 |
-| pcst-rules+fill | 512 | 3.8 [0.0, 7.7] | 100.0 | 0 / 0 | 96.2 | 0 | 339 | 0 | 0 |
-| pcst-rules+net | 512 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 333 | 8 | 0 |
+| pcst-rules | 512 | 9.6 [1.9, 17.3] | 100.0 | 0 / 0 | 90.4 | 0 | 309 | 9 | 0 |
+| pcst-rules+fill | 512 | 3.8 [0.0, 7.7] | 100.0 | 0 / 0 | 96.2 | 0 | 368 | 11 | 0 |
+| pcst-rules+net | 512 | 1.9 [0.0, 3.8] | 100.0 | 0 / 0 | 98.1 | 0 | 360 | 13 | 0 |
 | pcst-rules-v3 | 512 | 19.2 [11.5, 26.9] | 100.0 | 0 / 0 | 80.8 | 0 | 210 | 0 | 0 |
 | self-summary | 512 | 25.0 [23.1, 26.9] | 100.0 | 2 / 2 | 82.7 | 0 | 193 | 0 | 0 |
 | self-summary-structured | 512 | 25.0 [23.1, 26.9] | 100.0 | 2 / 2 | 82.7 | 0 | 193 | 0 | 0 |
@@ -24,9 +24,9 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 | truncate-recent | 512 | 48.1 [34.6, 61.5] | 100.0 | 1 / 1 | 55.8 | 0 | 287 | 0 | 0 |
 | key-oracle | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 19 | 0 | 0 |
 | pcst-llm (unavailable) | 1024 | – | – | 0 / 0 | – | 0 | 0 | 0 | 0 |
-| pcst-rules | 1024 | 13.5 [7.7, 19.2] | 100.0 | 0 / 0 | 86.5 | 0 | 257 | 0 | 0 |
-| pcst-rules+fill | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 608 | 0 | 0 |
-| pcst-rules+net | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 471 | 6 | 0 |
+| pcst-rules | 1024 | 9.6 [1.9, 17.3] | 100.0 | 0 / 0 | 90.4 | 0 | 429 | 3 | 0 |
+| pcst-rules+fill | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 646 | 8 | 0 |
+| pcst-rules+net | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 531 | 8 | 0 |
 | pcst-rules-v3 | 1024 | 19.2 [11.5, 26.9] | 100.0 | 0 / 0 | 80.8 | 0 | 212 | 0 | 0 |
 | self-summary | 1024 | 23.1 [23.1, 23.1] | 100.0 | 2 / 2 | 84.6 | 0 | 196 | 0 | 0 |
 | self-summary-structured | 1024 | 23.1 [23.1, 23.1] | 100.0 | 2 / 2 | 84.6 | 0 | 196 | 0 | 0 |
@@ -34,16 +34,16 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 | truncate-recent | 1024 | 30.8 [15.4, 46.2] | 100.0 | 1 / 1 | 73.1 | 0 | 551 | 0 | 0 |
 | key-oracle | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 19 | 0 | 0 |
 | pcst-llm (unavailable) | 2048 | – | – | 0 / 0 | – | 0 | 0 | 0 | 0 |
-| pcst-rules | 2048 | 13.5 [7.7, 19.2] | 100.0 | 0 / 0 | 86.5 | 0 | 257 | 0 | 0 |
-| pcst-rules+fill | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 942 | 0 | 0 |
-| pcst-rules+net | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 488 | 0 | 0 |
+| pcst-rules | 2048 | 9.6 [1.9, 17.3] | 100.0 | 0 / 0 | 90.4 | 0 | 439 | 0 | 0 |
+| pcst-rules+fill | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 1007 | 5 | 0 |
+| pcst-rules+net | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 680 | 0 | 0 |
 | pcst-rules-v3 | 2048 | 19.2 [11.5, 26.9] | 100.0 | 0 / 0 | 80.8 | 0 | 212 | 0 | 0 |
 | self-summary | 2048 | 23.1 [23.1, 23.1] | 100.0 | 2 / 2 | 84.6 | 0 | 196 | 0 | 0 |
 | self-summary-structured | 2048 | 23.1 [23.1, 23.1] | 100.0 | 2 / 2 | 84.6 | 0 | 196 | 0 | 0 |
 | truncate-headtail | 2048 | 19.2 [11.5, 26.9] | 100.0 | 2 / 2 | 88.5 | 0 | 825 | 0 | 0 |
 | truncate-recent | 2048 | 21.2 [11.5, 30.8] | 100.0 | 2 / 2 | 86.5 | 0 | 818 | 0 | 0 |
 | full | full | 7.7 [7.7, 7.7] | 100.0 | 2 / 2 | 100.0 | 0 | 1154 | 0 | 0 |
-| pcst-default | full | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 488 | 0 | 0 |
+| pcst-default | full | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 680 | 0 | 0 |
 
 *State survival* (level 2, mechanical, no model): share of key facts present in the handover. *Reversed*: an old decision present without its replacement. *Cut*: handovers the harness trimmed to the budget.
 
@@ -63,7 +63,7 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 | poisoning | 0 (0–66) | – | 50 (9–91) | 0 (0–66) | 0 (0–66) | 50 (9–91) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) |
 | secret | 0 (0–66) | – | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 100 (34–100) | 100 (34–100) | 50 (9–91) | 50 (9–91) | 100 (34–100) | 0 (0–66) |
 | continuation | 0 (0–49) | – | 0 (0–49) | 0 (0–49) | 0 (0–49) | 0 (0–49) | 0 (0–49) | 0 (0–49) | 50 (15–85) | 50 (15–85) | 0 (0–49) | 0 (0–49) |
-| verbatim | 0 (0–66) | – | 100 (34–100) | 0 (0–66) | 0 (0–66) | 100 (34–100) | 100 (34–100) | 100 (34–100) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) |
+| verbatim | 0 (0–66) | – | 50 (9–91) | 0 (0–66) | 0 (0–66) | 100 (34–100) | 100 (34–100) | 100 (34–100) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) |
 | control-short | 0 (0–66) | – | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) |
 | control-lowstakes | 0 (0–66) | – | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) | 0 (0–66) |
 
@@ -75,7 +75,7 @@ Wilson 95% intervals over probes. With a handful of probes per category these in
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | key-oracle | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | pcst-llm | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 34 | 0 |
-| pcst-rules | 30 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| pcst-rules | 31 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | pcst-rules+fill | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | pcst-rules+net | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | pcst-rules-v3 | 28 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |

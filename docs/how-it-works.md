@@ -82,10 +82,22 @@ twice is a no-op). `pcst history` and `pcst diff` show the trail.
 | extractor | input | strengths | limits |
 |---|---|---|---|
 | **LLM** (`llm-v1`) | the scrubbed export transcript | reads messy chats well; output validated against the schema, invalid items rejected | needs a key or Ollama; not yet benchmarked against real models |
-| **Rules** (`rules-v2`) | the export transcript | offline, deterministic, fast | misses facts that aren't stated plainly |
+| **Rules** (`rules-v4`) | the export transcript | offline, deterministic, fast | misses facts that aren't stated plainly |
 | **Host model** (MCP) | the model's own account of its chat | convenient, no key | a self-report: checked against the export when you capture it ([why](why.md)) |
 
 A model call that fails falls back to rules, and says so.
+
+### Agreement
+
+After either extractor, PCST reads the chat once more to say how settled each item is (schema 0.3.0 fields
+`agreement`, `agreement_evidence` and `stances`). The assistant's suggestions, its answers to your questions and
+its statements of fact become items, so nothing it told you is dropped. Your reply decides each one's status: a
+yes confirms it, a no rejects it, pushback starts a debate whose last turn settles it or leaves it contested, and
+a later turn where you act on it ("I created the partitions") makes it accepted by use, with that turn kept as
+evidence. Anything you never answered stays unconfirmed. What you said yourself needs no status. Handovers tag
+each item and tell the next model to check unconfirmed and contested items with you, and never to re-propose a
+rejected one; `pcst review` lets you settle the few that matter before you hand off. How well this works is
+measured on Crosshand's [agreement track](benchmark/agreement.md).
 
 ## Governance
 

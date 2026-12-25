@@ -88,6 +88,7 @@ and paste into ChatGPT on the web.
 | `pcst_handoff` | the governed handoff for a target (`claude`, `chatgpt`, `gemini`, `local`, `generic`) |
 | `pcst_add_item`, `pcst_update_item` | add or change one item (mark done, resolve a question, supersede a decision) |
 | `pcst_search` | find items and turns across sessions |
+| `pcst_unsettled` | list the few items the user never settled, to ask them about. Read-only: the user records answers with `pcst review` or in the web app, so a model can't mark something as agreed |
 
 ## Notes
 

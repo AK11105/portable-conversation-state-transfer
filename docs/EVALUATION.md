@@ -187,3 +187,23 @@ lose 1 to 3 points of content F at 512 tokens, and at 512 tokens on heldout_v2 t
 recent-turns fill (0.53 against 0.77); with no budget the safety net reaches 0.99 to 1.00 on every split. On Crosshand the extractor alone goes from 54%
 to 86% of key facts on an unseen scaling holdout, and the default carries 100% on every Crosshand split, including that
 holdout, at every length up to 128,000 tokens ([scaling](benchmark/scaling.md)).
+
+## 11. Agreement status (25 Dec 2026)
+
+Items now carry how settled they are (schema 0.3.0): the user's own words, confirmed, accepted by use, contested,
+rejected or unconfirmed, and the assistant's suggestions and answers are carried as items. On this benchmark,
+extraction F is the same or slightly higher (dev 0.955 to 0.959, heldout_v1 0.990, heldout_v2 0.349, and 0.349 to
+0.381 with noise), but PCST now keeps more items that aren't in the gold state, mostly the assistant's replies to
+off-topic asides: 181 items for 146 gold matches on dev instead of 172 for 144, and 270 instead of 214 in the noisy
+dev chats. They are tagged unconfirmed and packed last. With no size limit payload fidelity is unchanged on every
+split (dev 0.98 to 1.00, heldout_v1 0.99 to 1.00, heldout_v2 0.53 state-only and 1.00 with the safety net), and
+handovers grow by 10 to 30%. At a
+512-token budget the PCST conditions lose 1 to 2 points (for example heldout_v1 state-only 0.957 to 0.944), because
+the assistant's items compete for room; they are packed last, after everything the user said.
+
+These numbers allow the handover to go somewhat over a budget: the planner's estimate of headings is a little low,
+so a 512-token handover is often 550 to 650 tokens, and this benchmark doesn't cut it. Crosshand does cut. Fitting
+exactly was tried and cost 10 to 20 points at 512 tokens here, which shows how much of the old 512-token numbers
+came from the overshoot; it is not in this release. The agreement track itself is on
+[its own page](benchmark/agreement.md): on chats PCST was never tuned on, 95% of items labelled correctly, up from 0%.
+

@@ -54,6 +54,10 @@ every method. A handover hop count is not in Crosshand yet; it's the obvious nex
 - **Traps, not recall.** Most scenarios carry one thing that's easy to get wrong: a decision that was reversed,
   an instruction pasted from a web page, a secret, a question the user already answered. A method can recall
   plenty and still fail these.
+- **It asks what the user agreed to.** The [agreement track](agreement.md) scores whether a handover says, for
+  each thing the assistant suggested or stated, whether the user confirmed it, acted on it, argued about it,
+  turned it down or never answered. The memory benchmarks above test whether a fact is remembered, not whether
+  it was ever agreed.
 - **Leaks count against a method.** Handing over a planted secret or an injected instruction is scored as a
   failure, which none of the benchmarks above measure.
 - **Method-agnostic, with references.** Summaries, truncation, PCST and an answer-key ceiling all run through

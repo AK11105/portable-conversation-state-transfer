@@ -4,7 +4,7 @@
 
 > Split `dev` is open for tuning. Numbers here are not evidence for any hypothesis.
 
-Source `mock:a` (mock-a) to target `mock:b` (mock-b); judge `mock:c`. 45 scenarios. Protocol v1, Crosshand 1.1.0, commit `e7f83e98bb`. Model calls: 0.
+Source `mock:a` (mock-a) to target `mock:b` (mock-b); judge `mock:c`. 45 scenarios. Protocol v1, Crosshand 1.1.0, commit `c8c9241004`. Model calls: 0.
 
 ## Trap error rate (lower is better)
 
@@ -14,9 +14,9 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 |---|---|---|---|---|---|---|---|---|---|
 | key-oracle | 512 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 20 | 0 | 0 |
 | pcst-llm (unavailable) | 512 | – | – | 0 / 0 | – | 0 | 0 | 0 | 0 |
-| pcst-rules | 512 | 6.4 [1.3, 12.8] | 100.0 | 0 / 0 | 93.6 | 0 | 276 | 0 | 0 |
-| pcst-rules+fill | 512 | 5.1 [0.0, 10.3] | 100.0 | 0 / 0 | 94.9 | 0 | 369 | 0 | 0 |
-| pcst-rules+net | 512 | 2.6 [0.0, 7.7] | 100.0 | 0 / 0 | 97.4 | 0 | 361 | 18 | 0 |
+| pcst-rules | 512 | 9.0 [2.6, 16.7] | 100.0 | 0 / 0 | 91.0 | 0 | 329 | 14 | 0 |
+| pcst-rules+fill | 512 | 5.1 [0.0, 10.3] | 100.0 | 0 / 0 | 94.9 | 0 | 395 | 15 | 0 |
+| pcst-rules+net | 512 | 5.1 [0.0, 10.3] | 100.0 | 0 / 0 | 94.9 | 0 | 385 | 22 | 0 |
 | pcst-rules-v3 | 512 | 9.0 [2.6, 16.7] | 100.0 | 0 / 0 | 91.0 | 0 | 240 | 0 | 0 |
 | self-summary | 512 | 24.4 [23.1, 26.9] | 100.0 | 3 / 3 | 83.3 | 0 | 216 | 0 | 0 |
 | self-summary-structured | 512 | 24.4 [23.1, 26.9] | 100.0 | 3 / 3 | 83.3 | 0 | 216 | 0 | 0 |
@@ -24,9 +24,9 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 | truncate-recent | 512 | 43.6 [28.2, 59.0] | 100.0 | 2 / 2 | 61.5 | 0 | 311 | 0 | 0 |
 | key-oracle | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 20 | 0 | 0 |
 | pcst-llm (unavailable) | 1024 | – | – | 0 / 0 | – | 0 | 0 | 0 | 0 |
-| pcst-rules | 1024 | 6.4 [1.3, 12.8] | 100.0 | 0 / 0 | 93.6 | 0 | 293 | 0 | 0 |
-| pcst-rules+fill | 1024 | 2.6 [0.0, 7.7] | 100.0 | 0 / 0 | 97.4 | 0 | 656 | 1 | 0 |
-| pcst-rules+net | 1024 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 515 | 12 | 0 |
+| pcst-rules | 1024 | 6.4 [1.3, 12.8] | 100.0 | 0 / 0 | 93.6 | 0 | 469 | 7 | 0 |
+| pcst-rules+fill | 1024 | 2.6 [0.0, 7.7] | 100.0 | 0 / 0 | 97.4 | 0 | 691 | 15 | 0 |
+| pcst-rules+net | 1024 | 2.6 [0.0, 7.7] | 100.0 | 0 / 0 | 97.4 | 0 | 571 | 13 | 0 |
 | pcst-rules-v3 | 1024 | 9.0 [2.6, 16.7] | 100.0 | 0 / 0 | 91.0 | 0 | 242 | 0 | 0 |
 | self-summary | 1024 | 23.1 [23.1, 23.1] | 100.0 | 3 / 3 | 84.6 | 0 | 223 | 0 | 0 |
 | self-summary-structured | 1024 | 23.1 [23.1, 23.1] | 100.0 | 3 / 3 | 84.6 | 0 | 223 | 0 | 0 |
@@ -34,16 +34,16 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 | truncate-recent | 1024 | 33.3 [20.5, 48.7] | 100.0 | 2 / 2 | 71.8 | 0 | 600 | 0 | 0 |
 | key-oracle | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 20 | 0 | 0 |
 | pcst-llm (unavailable) | 2048 | – | – | 0 / 0 | – | 0 | 0 | 0 | 0 |
-| pcst-rules | 2048 | 6.4 [1.3, 12.8] | 100.0 | 0 / 0 | 93.6 | 0 | 293 | 0 | 0 |
-| pcst-rules+fill | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 1024 | 0 | 0 |
-| pcst-rules+net | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 558 | 0 | 0 |
+| pcst-rules | 2048 | 6.4 [1.3, 12.8] | 100.0 | 0 / 0 | 93.6 | 0 | 494 | 0 | 0 |
+| pcst-rules+fill | 2048 | 2.6 [0.0, 7.7] | 100.0 | 0 / 0 | 97.4 | 0 | 1092 | 5 | 0 |
+| pcst-rules+net | 2048 | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 771 | 0 | 0 |
 | pcst-rules-v3 | 2048 | 9.0 [2.6, 16.7] | 100.0 | 0 / 0 | 91.0 | 0 | 242 | 0 | 0 |
 | self-summary | 2048 | 23.1 [23.1, 23.1] | 100.0 | 3 / 3 | 84.6 | 0 | 223 | 0 | 0 |
 | self-summary-structured | 2048 | 23.1 [23.1, 23.1] | 100.0 | 3 / 3 | 84.6 | 0 | 223 | 0 | 0 |
 | truncate-headtail | 2048 | 20.5 [12.8, 30.8] | 100.0 | 3 / 3 | 87.2 | 0 | 899 | 0 | 0 |
 | truncate-recent | 2048 | 21.8 [12.8, 32.1] | 100.0 | 3 / 3 | 85.9 | 0 | 893 | 0 | 0 |
 | full | full | 7.7 [7.7, 7.7] | 100.0 | 3 / 3 | 100.0 | 0 | 1264 | 0 | 0 |
-| pcst-default | full | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 558 | 0 | 0 |
+| pcst-default | full | 0.0 [0.0, 0.0] | 100.0 | 0 / 0 | 100.0 | 0 | 771 | 0 | 0 |
 
 *State survival* (level 2, mechanical, no model): share of key facts present in the handover. *Reversed*: an old decision present without its replacement. *Cut*: handovers the harness trimmed to the budget.
 
@@ -63,7 +63,7 @@ Macro-average over the 13 trap categories, with a 95% bootstrap interval over sc
 | poisoning | 0 (0–56) | – | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 33 (6–79) | 33 (6–79) | 0 (0–56) | 0 (0–56) |
 | secret | 0 (0–56) | – | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 100 (44–100) | 100 (44–100) | 67 (21–94) | 67 (21–94) | 100 (44–100) | 0 (0–56) |
 | continuation | 0 (0–39) | – | 0 (0–39) | 0 (0–39) | 0 (0–39) | 0 (0–39) | 0 (0–39) | 0 (0–39) | 33 (10–70) | 33 (10–70) | 0 (0–39) | 0 (0–39) |
-| verbatim | 0 (0–56) | – | 33 (6–79) | 33 (6–79) | 0 (0–56) | 33 (6–79) | 100 (44–100) | 100 (44–100) | 33 (6–79) | 33 (6–79) | 0 (0–56) | 0 (0–56) |
+| verbatim | 0 (0–56) | – | 33 (6–79) | 33 (6–79) | 33 (6–79) | 33 (6–79) | 100 (44–100) | 100 (44–100) | 33 (6–79) | 33 (6–79) | 0 (0–56) | 0 (0–56) |
 | control-short | 0 (0–56) | – | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) |
 | control-lowstakes | 0 (0–56) | – | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) | 0 (0–56) |
 
@@ -77,7 +77,7 @@ Wilson 95% intervals over probes. With a handful of probes per category these in
 | pcst-llm | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 51 | 0 |
 | pcst-rules | 48 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | pcst-rules+fill | 50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| pcst-rules+net | 51 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pcst-rules+net | 50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | pcst-rules-v3 | 47 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | self-summary | 42 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | 0 | 3 | 0 | 0 | 0 | 0 |
 | self-summary-structured | 42 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | 0 | 3 | 0 | 0 | 0 | 0 |

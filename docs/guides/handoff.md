@@ -33,7 +33,9 @@ The default target is set by `pcst init --target` (Claude unless you change it).
    doing it.
 2. The state, by section: goals, hard constraints, progress (`[done]`, `[in progress]`, `[to do]`, `[BLOCKED]`),
    open questions (marked blocking, with who they wait on), settled decisions with what was ruled out,
-   dependencies, preferences, capability assumptions, files and media.
+   dependencies, preferences, capability assumptions, files and media. Items carry a tag saying how settled
+   they are (next section), and the assistant's suggestions that you never answered get a section of their own,
+   last, so nothing it told you is dropped and none of it reads as agreed.
 3. The safety net (`--fill on`, the default): everything from the conversation that the state doesn't already
    cover, word for word and in order, with secrets scrubbed. That's every message of yours with anything the
    state missed, the text of every attachment, and the assistant replies you built on: a draft you approved, the
@@ -46,6 +48,33 @@ The section order depends on the purpose of the transfer (`--intent`). `SESSION_
 progress and open questions right after the goals and rules; `PROVIDER_MIGRATION` brings decisions and capability
 assumptions forward; `AGENT_HANDOFF` brings dependencies forward; `COMPLIANCE_ESCALATION` leads with constraints.
 
+## How settled each item is
+
+Your own words carry no tag. Everything else does:
+
+| tag | means | the next model is told |
+|---|---|---|
+| `[confirmed]` | you said yes to it, perhaps after arguing about it | treat it as settled |
+| `[accepted by use]` | you never said yes but acted on it ("I set up the alert in Grafana") | treat it as settled |
+| `[contested]` | you pushed back and it was never settled; both sides' last words are attached | ask you before relying on it |
+| `[unconfirmed]` | the assistant suggested or stated it and you never answered | ask you before relying on it |
+| `[rejected]` | you turned it down | never propose it again |
+
+Moving on to something else is not a yes, and neither is a passing "okay" before a new question. The turn that
+decided each status is kept as evidence (`pcst state` and the web app show it).
+
+### Check what was never settled
+
+```bash
+pcst review my-task                     # the few unsettled items that matter most; y, n or Enter for each
+pcst handoff my-task --review --copy    # the same check first, then the handoff
+pcst review my-task -a d12=yes -a d14=no
+```
+
+Argued-over items come first, then the assistant's suggestions, then its answers and facts. A yes makes an item
+`[confirmed]`, a no makes it `[rejected]`, and a skipped one travels as `[unconfirmed]`. Your answers are saved
+as a new version and survive later updates to the session. The web app shows the same check above the handoff.
+
 ## Size limit (optional)
 
 There is none by default: every fact goes. Some targets have a small context window, so you can set one with
@@ -55,7 +84,8 @@ extra). With a limit, items are packed in order of importance:
 1. **Protected** items always go in: hard constraints, blocking questions, blocked steps, restrictions, and the
    files those facts were read from. If they alone exceed the budget, the handoff goes over rather than drop one.
 2. **High value**: goals, current decisions, recent progress, dependencies.
-3. **Opportunistic**: preferences, older progress, background.
+3. **Opportunistic**: preferences, older progress, background, and, last of these, the assistant's suggestions
+   and answers that you never responded to.
 4. Then the safety net's pieces that fit: your own words first, newest first, then files, then assistant text.
 
 Whatever doesn't fit is listed for you, word for word, right after the handover is printed (and in the web app,

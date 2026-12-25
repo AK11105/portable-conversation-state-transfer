@@ -80,6 +80,8 @@ nav:
       - Protocol (preregistered): benchmark/PROTOCOL.md
       - First results: benchmark/results.md
       - Scaling with chat length: benchmark/scaling.md
+      - Did the user agree?: benchmark/agreement.md
+      - Agreement protocol (frozen): benchmark/PROTOCOL-agreement.md
       - Similar benchmarks: benchmark/related.md
   - Reference:
       - Commands: cli.md

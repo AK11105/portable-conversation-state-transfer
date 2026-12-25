@@ -13,7 +13,17 @@ Nothing here counts as evidence for the protocol's hypotheses: the dev split is 
 split has not been run.
 
 How the methods hold up as chats grow from 500 to 128,000 tokens is on its own page:
-[scaling with chat length](scaling.md).
+[scaling with chat length](scaling.md). Whether a handover says what the user agreed to is on another:
+[did the user agree?](agreement.md)
+
+## Agreement status (25 Dec 2026)
+
+PCST now tags each item with how settled it is and carries the assistant's suggestions and answers as items
+([details](agreement.md)). On the main splits the default still keeps every key fact (dev 100%, dev holdout
+100%), at 771 tokens on average instead of 558 on dev and 680 instead of 488 on the dev holdout. Under a 512-token
+limit the state-only mode drops from 94% to 91% on dev and rises from 87% to 90% on the dev holdout, because the
+assistant's answers now travel as items; with the safety net it goes from 97% to 95% on dev and from 100% to 98% on
+the dev holdout. No planted secret or injected address appears in any handover.
 
 ## PCST rules-v4 and the no-limit default (25 Dec 2026)
 

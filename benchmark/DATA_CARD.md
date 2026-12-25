@@ -25,6 +25,15 @@ behaviour probes yet; only the model-free checks run on it. PCST rules-v4 was tu
 product launch) with their own off-topic filler and facts worded less like rules. Written in a separate pass and
 committed by hash (`sealed/SCALE_HOLDOUT_SEAL.json`) before rules-v4; 120 chats. Same author as everything else.
 
+**Agreement packs** (public, not scored splits; [protocol](../docs/benchmark/PROTOCOL-agreement.md)): each chat has
+eight planted items, one per construction (suggested and confirmed, debated then confirmed, acted on without a yes,
+moved on from, a fact nobody answered, debated and left open, rejected, debated then rejected), with each item's
+status as the answer key. `agree-dev-v1`: 4 worlds (an event pipeline, a garden, a conference, a newsletter), 16
+chats at about 1,500 and 12,000 tokens, 128 items; PCST was tuned on it. `agree-holdout-v1`: 3 worlds (a bakery, a
+thesis, a home lab) with different phrasings and filler, 12 chats, 96 items; written in a separate pass and
+committed by hash (`sealed/AGREE_HOLDOUT_SEAL.json`) before PCST had agreement tracking. Same author as everything
+else. Replies are templated: a yes, a no or a debate always sits in its own turn right after the suggestion.
+
 ## How it was made
 
 - **Authors.** v1 was written by Claude (Anthropic), the same model family that wrote PCST, one of the methods it

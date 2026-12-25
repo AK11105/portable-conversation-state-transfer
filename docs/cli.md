@@ -10,7 +10,8 @@ Every command takes `--db PATH` before the command name to use a different store
 | `pcst init` | Detect API keys, Ollama and PDF support; choose the extractor; write `~/.pcst/config.json`. Options: `--provider anthropic\|openai\|local`, `--model`, `--rules` (always offline), `--target` (default handoff target). |
 | `pcst demo` | Load two sample sessions (a ChatGPT export and a Claude export) and print a handoff. |
 | `pcst capture FILE\|DIR\|-` | Save a chat from an export, a transcript file or stdin. `--list`, `--pick N\|ID\|WORDS`, `--all`, `--session NAME`, `--replace`, `--quiet`, `--extractor auto\|rules\|llm`, `--provider`, `--model`, `--media-provider anthropic\|openai`. Capturing into an existing session adds the new turns and checks anything a model saved there against the record. |
-| `pcst handoff SESSION` | Paste-ready text to continue in another chat. `--to claude\|chatgpt\|gemini\|local\|generic`, `-b TOKENS` (optional; no limit by default), `--fill on\|off` (safety net, on by default), `--report`, `--intent`, `--copy`, `--out FILE`, `--media-dir DIR`. |
+| `pcst handoff SESSION` | Paste-ready text to continue in another chat. `--to claude\|chatgpt\|gemini\|local\|generic`, `-b TOKENS` (optional; no limit by default), `--fill on\|off` (safety net, on by default), `--report`, `--intent`, `--copy`, `--out FILE`, `--media-dir DIR`, `--review` (check unsettled items first). |
+| `pcst review SESSION` | The few items that were never settled (argued about, or suggested and never answered). Answer y, n or Enter (skip) for each; skipped ones travel as unconfirmed. `-a ID=yes\|no\|skip` answers without prompting; `--limit N`; `--json`. `pcst handoff --review` runs it first. |
 | `pcst list` | Sessions with item counts and blockers. `--json` for scripts. |
 | `pcst state SESSION` | The state as markdown, with ids and flags. `--all` includes superseded items; `--version N` shows an older one. |
 | `pcst search WORDS` | Find items and conversation turns across all sessions. |
@@ -65,6 +66,7 @@ Statuses: goals `active|completed|blocked|abandoned`; constraints `active|supers
 | `pcst bench` | Offline payload and extraction benchmark on the text scenarios; writes `results/REPORT.md`. `--split`, `--extractor llm --provider P` to add the LLM extractor. |
 | `pcst bench-multimodal` | Facts that live only in images, audio and PDFs. |
 | `pcst bench-behavior --provider P` | Sends each handoff to a real model with a tempting next message and grades the reply. Needs a key. |
+| `crosshand agree --out DIR` | Crosshand's agreement track: does a handover say what the user agreed to, acted on, argued about or turned down? Model-free. `--pack` for the holdout. |
 
 Errors print one line (`pcst: no state for session 'x'. Run pcst list to see your sessions.`) and exit with
 status 2. Set `PCST_DEBUG=1` for the full traceback.

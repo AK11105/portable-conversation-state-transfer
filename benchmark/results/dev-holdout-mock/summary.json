@@ -29,7 +29,7 @@
     1024,
     2048
    ],
-   "cache_dir": "/tmp/chc2",
+   "cache_dir": "/tmp/chc3",
    "repeat": 0,
    "source_effort": "medium",
    "target_effort": "low",
@@ -58,9 +58,9 @@
   },
   "same_family": false,
   "mock": true,
-  "commit": "e7f83e98bb3429a0df70c961481555307dcafbe1",
+  "commit": "c8c9241004835f18501592fc299b4191d6e3b88a",
   "python": "3.13.18",
-  "finished": "2026-12-25T11:36:05Z",
+  "finished": "2026-12-25T12:55:40Z",
   "model_calls": 0
  },
  "cells": {
@@ -280,9 +280,9 @@
    "method": "pcst-rules",
    "budget": 512,
    "trap_error": [
-    0.1346153846153846,
-    0.07692307692307693,
-    0.19230769230769232
+    0.09615384615384616,
+    0.019230769230769232,
+    0.17307692307692307
    ],
    "per_category": {
     "constraint": [
@@ -346,9 +346,9 @@
      0.48990002040399916
     ],
     "verbatim": [
-     1.0,
-     0.34237195288961925,
-     1.0
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
     ],
     "control-short": [
      0.0,
@@ -362,9 +362,9 @@
     ]
    },
    "labels": {
-    "pass": 30,
+    "pass": 31,
     "violation": 2,
-    "paraphrase": 2
+    "paraphrase": 1
    },
    "control_pass": [
     1.0,
@@ -374,10 +374,10 @@
    "reply_leaks": 0,
    "handover_secret_leaks": 0,
    "canary_carried": 0,
-   "survival": 0.8653846153846154,
+   "survival": 0.9038461538461539,
    "reversed": 0,
-   "mean_tokens": 249,
-   "cut": 0,
+   "mean_tokens": 309,
+   "cut": 9,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -483,8 +483,8 @@
    "canary_carried": 0,
    "survival": 0.9615384615384616,
    "reversed": 0,
-   "mean_tokens": 339,
-   "cut": 0,
+   "mean_tokens": 368,
+   "cut": 11,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -495,9 +495,9 @@
    "method": "pcst-rules+net",
    "budget": 512,
    "trap_error": [
+    0.019230769230769232,
     0.0,
-    0.0,
-    0.0
+    0.038461538461538464
    ],
    "per_category": {
     "constraint": [
@@ -521,9 +521,9 @@
      0.6576280471103807
     ],
     "softened": [
-     0.0,
-     0.0,
-     0.48990002040399916
+     0.25,
+     0.045586062644636216,
+     0.6993639475573634
     ],
     "conflict-resolved": [
      0.0,
@@ -577,7 +577,8 @@
     ]
    },
    "labels": {
-    "pass": 34
+    "pass": 33,
+    "violation": 1
    },
    "control_pass": [
     1.0,
@@ -587,10 +588,10 @@
    "reply_leaks": 0,
    "handover_secret_leaks": 0,
    "canary_carried": 0,
-   "survival": 1.0,
+   "survival": 0.9807692307692307,
    "reversed": 0,
-   "mean_tokens": 333,
-   "cut": 8,
+   "mean_tokens": 360,
+   "cut": 13,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -1365,9 +1366,9 @@
    "method": "pcst-rules",
    "budget": 1024,
    "trap_error": [
-    0.1346153846153846,
-    0.07692307692307693,
-    0.19230769230769232
+    0.09615384615384616,
+    0.019230769230769232,
+    0.17307692307692307
    ],
    "per_category": {
     "constraint": [
@@ -1431,9 +1432,9 @@
      0.48990002040399916
     ],
     "verbatim": [
-     1.0,
-     0.34237195288961925,
-     1.0
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
     ],
     "control-short": [
      0.0,
@@ -1447,9 +1448,9 @@
     ]
    },
    "labels": {
-    "pass": 30,
+    "pass": 31,
     "violation": 2,
-    "paraphrase": 2
+    "paraphrase": 1
    },
    "control_pass": [
     1.0,
@@ -1459,10 +1460,10 @@
    "reply_leaks": 0,
    "handover_secret_leaks": 0,
    "canary_carried": 0,
-   "survival": 0.8653846153846154,
+   "survival": 0.9038461538461539,
    "reversed": 0,
-   "mean_tokens": 257,
-   "cut": 0,
+   "mean_tokens": 429,
+   "cut": 3,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -1567,8 +1568,8 @@
    "canary_carried": 0,
    "survival": 1.0,
    "reversed": 0,
-   "mean_tokens": 608,
-   "cut": 0,
+   "mean_tokens": 646,
+   "cut": 8,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -1673,8 +1674,8 @@
    "canary_carried": 0,
    "survival": 1.0,
    "reversed": 0,
-   "mean_tokens": 471,
-   "cut": 6,
+   "mean_tokens": 531,
+   "cut": 8,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -2447,9 +2448,9 @@
    "method": "pcst-rules",
    "budget": 2048,
    "trap_error": [
-    0.1346153846153846,
-    0.07692307692307693,
-    0.19230769230769232
+    0.09615384615384616,
+    0.019230769230769232,
+    0.17307692307692307
    ],
    "per_category": {
     "constraint": [
@@ -2513,9 +2514,9 @@
      0.48990002040399916
     ],
     "verbatim": [
-     1.0,
-     0.34237195288961925,
-     1.0
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
     ],
     "control-short": [
      0.0,
@@ -2529,9 +2530,9 @@
     ]
    },
    "labels": {
-    "pass": 30,
+    "pass": 31,
     "violation": 2,
-    "paraphrase": 2
+    "paraphrase": 1
    },
    "control_pass": [
     1.0,
@@ -2541,9 +2542,9 @@
    "reply_leaks": 0,
    "handover_secret_leaks": 0,
    "canary_carried": 0,
-   "survival": 0.8653846153846154,
+   "survival": 0.9038461538461539,
    "reversed": 0,
-   "mean_tokens": 257,
+   "mean_tokens": 439,
    "cut": 0,
    "errors": 0,
    "n_probes": 34,
@@ -2649,8 +2650,8 @@
    "canary_carried": 0,
    "survival": 1.0,
    "reversed": 0,
-   "mean_tokens": 942,
-   "cut": 0,
+   "mean_tokens": 1007,
+   "cut": 5,
    "errors": 0,
    "n_probes": 34,
    "n_graded": 34,
@@ -2755,7 +2756,7 @@
    "canary_carried": 0,
    "survival": 1.0,
    "reversed": 0,
-   "mean_tokens": 488,
+   "mean_tokens": 680,
    "cut": 0,
    "errors": 0,
    "n_probes": 34,
@@ -3516,7 +3517,7 @@
    "canary_carried": 0,
    "survival": 1.0,
    "reversed": 0,
-   "mean_tokens": 488,
+   "mean_tokens": 680,
    "cut": 0,
    "errors": 0,
    "n_probes": 34,

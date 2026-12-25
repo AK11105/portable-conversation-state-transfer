@@ -62,6 +62,11 @@ facts each. Recent turns keep about half the facts at 2,000 tokens and none at 1
 limit, state plus a verbatim safety net) keeps all of them at every length, including on a holdout it was never
 tuned on, where its extractor alone keeps 86% (rules-v3 kept 54%). [Similar benchmarks](related.md) compares Crosshand with long-context, long-memory and handoff benchmarks.
 
+[Did the user agree?](agreement.md) asks something no other benchmark does: whether a handover says how settled
+each item is (agreed, acted on, argued about, turned down, or never answered). On chats PCST was never tuned on,
+its default now labels 95% of items correctly, up from 0%, and never presents as agreed something the user didn't
+agree to.
+
 ## The daily-use check
 
 The benchmark is synthetic. The test that matters for daily use is a diary: each time you switch models mid-task,

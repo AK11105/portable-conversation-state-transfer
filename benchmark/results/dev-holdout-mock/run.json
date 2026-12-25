@@ -28,7 +28,7 @@
    1024,
    2048
   ],
-  "cache_dir": "/tmp/chc2",
+  "cache_dir": "/tmp/chc3",
   "repeat": 0,
   "source_effort": "medium",
   "target_effort": "low",
@@ -57,8 +57,8 @@
  },
  "same_family": false,
  "mock": true,
- "commit": "e7f83e98bb3429a0df70c961481555307dcafbe1",
+ "commit": "c8c9241004835f18501592fc299b4191d6e3b88a",
  "python": "3.13.18",
- "finished": "2026-12-25T11:36:05Z",
+ "finished": "2026-12-25T12:55:40Z",
  "model_calls": 0
 }
