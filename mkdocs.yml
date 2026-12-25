@@ -79,6 +79,8 @@ nav:
       - Overview: benchmark/index.md
       - Protocol (preregistered): benchmark/PROTOCOL.md
       - First results: benchmark/results.md
+      - Scaling with chat length: benchmark/scaling.md
+      - Similar benchmarks: benchmark/related.md
   - Reference:
       - Commands: cli.md
       - Configuration: configuration.md

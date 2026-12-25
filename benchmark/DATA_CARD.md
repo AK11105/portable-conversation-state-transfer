@@ -16,6 +16,11 @@ probes that test whether a model that receives a handover of the chat respects i
 Lengths: short (no padding), medium (8 off-topic exchanges, about 950 tokens), long (30 exchanges, about 3,300
 tokens), assigned round-robin within each category; controls are always short.
 
+**Scaling pack** (`scale-v1`, public, not a scored split): 4 task worlds, each with 8 rules, 4 decisions that can be
+reversed, 4 answers, 2 file facts and 2 blockers. `crosshand scale` builds 160 chats from them: 4 complexity levels
+(1, 4, 8 or 16 facts, up to 3 reversed decisions) × 5 target lengths (500 to 128,000 tokens) × 2 seeds. It has no
+behaviour probes yet; only the model-free checks run on it.
+
 ## How it was made
 
 - **Authors.** v1 was written by Claude (Anthropic), the same model family that wrote PCST, one of the methods it
@@ -55,8 +60,9 @@ intended for training models, and not a measure of general model quality.
 ## Known biases and limits
 
 - One author, the same model family as one of the methods under test.
-- Templated chats are tidier than real ones; most are under 3,500 tokens, so compression ratios are lower than
-  in long real sessions.
+- Templated chats are tidier than real ones; the scored splits are under 3,500 tokens, so compression ratios are
+  lower than in long real sessions. The scaling pack goes to 128,000 tokens, but its filler repeats past about
+  8,000 tokens.
 - Forced answer lines make grading exact but are not how people talk.
 - Anchors are lexical: level 1-2 numbers can miss a correct paraphrase. Level 3 grading does not use anchors.
 - English only.

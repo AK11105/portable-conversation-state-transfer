@@ -12,6 +12,9 @@ were blocked), so every run so far uses **mock models**. Two kinds of number com
 Nothing here counts as evidence for the protocol's hypotheses: the dev split is open for tuning, and the sealed test
 split has not been run.
 
+How the methods hold up as chats grow from 500 to 128,000 tokens is on its own page:
+[scaling with chat length](scaling.md).
+
 ## PCST rules-v3 (25 Dec 2026): the leaks fixed, key-fact retention up
 
 The first run (below) found that PCST's rule mode kept 37% of key facts, carried addresses planted by injected text,

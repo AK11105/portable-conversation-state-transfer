@@ -140,7 +140,9 @@ injected instruction), at equal budgets for every method, with a [preregistered 
 and a test split sealed by hash before PCST ran on it. Its runs so far use mock models, so only its mechanical numbers
 are real: after the rules-v3 fixes PCST's rule mode keeps 91% of key facts on dev (37% before) and 81% on a holdout
 written before the fixes (23% before), with no planted secret or injected address in any handover
-([results](docs/benchmark/results.md)).
+([results](docs/benchmark/results.md)). Across chats from 500 to 128,000 tokens, recent turns keep half the key facts
+at 2,000 tokens and none at 128,000, while PCST's rule mode keeps 62% at every length ([scaling](docs/benchmark/scaling.md),
+[similar benchmarks](docs/benchmark/related.md)).
 
 ## Commands
 
@@ -190,6 +192,7 @@ pytest -q && pcst bench && pcst bench-multimodal
 python scripts/video/demo_video.py      # re-record the demo (needs ffmpeg, node + jsdom, weasyprint, pdftoppm)
 ```
 
-Docs site: https://ak11105.github.io/portable-conversation-state-transfer/ (once GitHub Pages is turned on).
+Docs site: https://ak11105.github.io/portable-conversation-state-transfer/ (once GitHub Pages is turned on). It is
+built with [Zensical](https://zensical.org) from `mkdocs.yml`: `pip install -r requirements-docs.txt && zensical serve`.
 In the repo: [WHY](docs/why.md), [ARCHITECTURE](docs/ARCHITECTURE.md) (how the specs map to code), [EVALUATION](docs/EVALUATION.md),
 [MULTIMODAL](docs/MULTIMODAL.md), [MCP](docs/MCP.md).

@@ -57,6 +57,10 @@ numbers come from mock models and say nothing about behavior. The mechanical par
 over) is real. Its first run found leaks and low key-fact retention in PCST's rule mode; PCST rules-v3 fixes the leaks
 and raises retention from 37% to 91% on dev and from 23% to 81% on a holdout written before the fixes.
 
+[Scaling with chat length](scaling.md) runs the same kinds of facts in chats from 500 to 128,000 tokens with 1 to 16
+facts each. Recent turns keep half the facts at 2,000 tokens and none at 128,000; PCST rules keeps 62% at every
+length. [Similar benchmarks](related.md) compares Crosshand with long-context, long-memory and handoff benchmarks.
+
 ## The daily-use check
 
 The benchmark is synthetic. The test that matters for daily use is a diary: each time you switch models mid-task,

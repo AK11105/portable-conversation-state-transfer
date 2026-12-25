@@ -1,0 +1,79 @@
+{
+ "scale_version": "1",
+ "pack": "scale-v1",
+ "complexity": {
+  "1": {
+   "rules": 1
+  },
+  "2": {
+   "rules": 2,
+   "decisions": 1,
+   "answers": 1
+  },
+  "3": {
+   "rules": 3,
+   "decisions": 2,
+   "reversals": 1,
+   "answers": 2,
+   "artifacts": 1
+  },
+  "4": {
+   "rules": 5,
+   "decisions": 4,
+   "reversals": 3,
+   "answers": 3,
+   "artifacts": 2,
+   "blockers": 2
+  }
+ },
+ "lengths": [
+  500,
+  2000,
+  8000,
+  32000,
+  128000
+ ],
+ "seeds": [
+  0,
+  1
+ ],
+ "method_budgets": {
+  "full": [
+   null
+  ],
+  "truncate-recent": [
+   512,
+   1024,
+   2048,
+   4096,
+   8192,
+   32768
+  ],
+  "truncate-headtail": [
+   512,
+   1024,
+   2048,
+   4096
+  ],
+  "pcst-rules": [
+   512,
+   1024,
+   2048,
+   4096,
+   null
+  ],
+  "pcst-rules+fill": [
+   512,
+   1024,
+   2048,
+   4096
+  ],
+  "key-oracle": [
+   null
+  ]
+ },
+ "chats": 160,
+ "seconds": 449.0,
+ "mock_models": "none called; every method here is model-free",
+ "finished": "2026-12-25T10:42:44Z"
+}

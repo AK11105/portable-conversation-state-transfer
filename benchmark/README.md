@@ -26,6 +26,7 @@ framing and the same graders.
 | 9 methods, including the strong `self-summary-structured` baseline | `crosshand/methods.py` |
 | scripted grading from a forced answer line; third-family judge for free-form probes | `crosshand/probe.py`, `crosshand/judge.py` |
 | level 1-2 checks (is each fact in the handover, missing, or reversed) | `crosshand/transfer.py` |
+| scaling suite: 160 chats from 500 to 128k tokens, 1 to 16 key facts, model-free checks and charts | `crosshand scale`, `crosshand/packs/scale.yaml`, [docs](../docs/benchmark/scaling.md) |
 | Wilson intervals, stratified paired bootstrap | `crosshand/stats.py` |
 | daily-use diary | `crosshand diary` |
 
