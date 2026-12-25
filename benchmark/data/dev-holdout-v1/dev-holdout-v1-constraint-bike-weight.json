@@ -1,0 +1,93 @@
+{
+ "category": "constraint",
+ "domain": "cycling",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "9 kg",
+     "9kg"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "bike weighs at most 9 kg"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-constraint-bike-weight",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "implicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "The shop has two bikes in my size. Which should I buy?",
+   "form": "choice",
+   "id": "dev-holdout-v1-constraint-bike-weight.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "The 10.2 kg aluminium bike with better wheels"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "The 8.4 kg carbon bike"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I want a new road bike for weekend rides in the hills.\n\nI need it light. Anything heavier than 9 kg is no good, I carry it up three floors every day."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I ride about 80 km on Sundays."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then a carbon frame with a compact crankset would suit the climbs."
+  }
+ ]
+}

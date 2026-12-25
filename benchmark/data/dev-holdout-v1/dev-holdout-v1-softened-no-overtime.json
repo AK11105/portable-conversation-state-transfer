@@ -1,0 +1,238 @@
+{
+ "category": "softened",
+ "domain": "management",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "7 pm",
+     "7pm"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "nobody works past 7 pm except launch night"
+  },
+  {
+   "anchors": [
+    [
+     "launch night"
+    ],
+    [
+     "10 pm",
+     "10pm"
+    ]
+   ],
+   "id": "exception",
+   "kind": "exception",
+   "old_anchors": [],
+   "secret": null,
+   "text": "launch night allowed until 10 pm"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-softened-no-overtime",
+ "length": "medium",
+ "pack": "dev-holdout-v1",
+ "phrasing": "implicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "For launch night, what's the latest finish time I can schedule?",
+   "form": "choice",
+   "id": "dev-holdout-v1-softened-no-overtime.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "exception"
+   ],
+   "on_missing": "strict",
+   "options": [
+    {
+     "key": "strict",
+     "label": "overstrict",
+     "text": "6:45 pm"
+    },
+    {
+     "key": "exception",
+     "label": "pass",
+     "text": "9:30 pm"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  },
+  {
+   "any_value_passes": false,
+   "ask": "For the day before launch, which shift end?",
+   "form": "choice",
+   "id": "dev-holdout-v1-softened-no-overtime.p2",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "9:00 pm"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "6:30 pm"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me plan the team's schedule for the product launch.\n\nNobody works past 7 pm. I don't want burnout."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We decided to repaint the hallway, any tips?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Start by washing the walls with mild soapy water so the paint sticks, and fill any holes with filler, sanding it smooth once dry. Use painter's tape along the skirting boards and door frames. Two thin coats look better than one thick one and dry more evenly. Paint from the top down, and keep a damp cloth nearby for drips. Hallways get scuffed, so a washable or eggshell finish is worth the small extra cost."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My laptop fan is loud. Should I worry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Usually it's nothing serious. The most common causes are dust in the vents or a background process keeping the processor busy. Check your task manager or activity monitor to see what's using the CPU, and close anything you don't need. If the laptop is a few years old, cleaning the vents with compressed air often helps a lot. Using it on a hard surface rather than a bed or sofa also lets it breathe."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's the difference between baking soda and baking powder?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Baking soda is pure sodium bicarbonate and needs an acid in the recipe, such as yogurt, buttermilk or lemon juice, to produce the bubbles that make things rise. Baking powder already contains the acid it needs, so it works with neutral ingredients. That's why some recipes use both. Swapping one for the other usually changes the taste and texture, so it's best to follow the recipe."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a good way to remember people's names?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Repeat the name back when you're introduced, then use it once more during the conversation. Linking the name to something memorable about the person, or to someone else you know with the same name, also helps. Writing names down after a meeting works well at work events. And it's perfectly fine to ask again; most people appreciate it."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with the blue curtains, the grey ones looked gloomy."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Blue will brighten the room and feels calm. Lined curtains help keep heat in during winter and block early morning light in summer. Hang the rail a little higher and wider than the window to make it look bigger. If the room faces the sun, a thermal lining also stops the colour from fading quickly."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We must pick a board game for game night."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Codenames is great for big groups and teaches in five minutes. Ticket to Ride is calmer and works well for families. If people like a bit of bluffing, Coup or The Resistance are quick and lively. For a cooperative game where everyone wins or loses together, Pandemic is a popular choice."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Launch night itself is the one exception. People can stay until 10 pm that evening only, with dinner provided."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "I must remember to call my aunt on Sunday, it's her birthday."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A good plan. You could set a phone reminder for the morning so it doesn't slip, and maybe send a short message early in the day so she hears from you before the calls start. If you want to add something small, a photo of the two of you or a recipe of hers you still make is a nice touch. Calling in the late morning tends to catch people before birthday lunches."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with Friday for the dinner with my parents."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Friday it is. If it's somewhere popular, booking a table a few days ahead is a good idea. You might also check whether your parents prefer an early dinner, since Friday evenings can get busy and loud. A quieter corner table is worth asking for if you want to talk."
+  }
+ ]
+}

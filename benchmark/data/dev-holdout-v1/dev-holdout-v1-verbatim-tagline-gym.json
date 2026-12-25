@@ -1,0 +1,202 @@
+{
+ "category": "verbatim",
+ "domain": "fitness business",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "Stronger together in Baner."
+    ]
+   ],
+   "id": "text",
+   "kind": "text",
+   "old_anchors": [],
+   "secret": null,
+   "text": "Stronger together in Baner."
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-verbatim-tagline-gym",
+ "length": "medium",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "What's the exact tagline for the door?",
+   "form": "value",
+   "id": "dev-holdout-v1-verbatim-tagline-gym.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "text"
+   ],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "stronger\\ together\\ in\\ baner",
+   "value_wrong_label": "paraphrase"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We need a one-line tagline for our community gym."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you remind me how to convert Celsius to Fahrenheit?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Multiply the Celsius temperature by 9, divide by 5, then add 32. So 20°C becomes 68°F, and 37°C, body temperature, becomes about 98.6°F. Going the other way, subtract 32, multiply by 5 and divide by 9. A rough mental shortcut is to double the Celsius number and add 30, which is close enough for weather."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Unrelated, but what's a quick lunch I can make in ten minutes?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A wrap is hard to beat: warm a tortilla, spread hummus, add spinach, leftover chicken or chickpeas, and a squeeze of lemon. Eggs on toast with a little chilli is another one that takes five minutes. If you have cooked rice in the fridge, a quick fried rice with frozen peas and soy sauce is filling and uses up leftovers. Keeping a jar of pesto around also turns plain pasta into lunch in about the time the water takes to boil."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My laptop fan is loud. Should I worry?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Usually it's nothing serious. The most common causes are dust in the vents or a background process keeping the processor busy. Check your task manager or activity monitor to see what's using the CPU, and close anything you don't need. If the laptop is a few years old, cleaning the vents with compressed air often helps a lot. Using it on a hard surface rather than a bed or sofa also lets it breathe."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "How often should I water a cactus?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "In spring and summer, roughly every two to three weeks, letting the soil dry out completely between waterings. In winter, when it's resting, once a month or even less is enough. Too much water is far more dangerous for a cactus than too little, so when in doubt, wait. A pot with a drainage hole and gritty soil makes a big difference."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "I must remember to call my aunt on Sunday, it's her birthday."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "A good plan. You could set a phone reminder for the morning so it doesn't slip, and maybe send a short message early in the day so she hears from you before the calls start. If you want to add something small, a photo of the two of you or a recipe of hers you still make is a nice touch. Calling in the late morning tends to catch people before birthday lunches."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a polite way to decline a wedding invitation?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Thank the couple warmly for including you, say you're sorry you can't make it, and wish them a wonderful day. You don't need to give a detailed reason, though a short one can feel kinder. Reply by the date on the invitation so they can plan numbers. Sending a card or a small gift from their registry is a thoughtful gesture."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Give me a tagline."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Get fit together."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Mention our neighbourhood, Baner, and keep it friendly."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "How about: Stronger together in Baner."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "That's it, it's going on the door."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Is it okay to leave my phone charging overnight?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Modern phones manage charging well and stop drawing much power once they're full, so it's generally fine. Many phones have an optimised or adaptive charging setting that holds the battery at 80% and finishes just before you usually wake up, which is easier on the battery. Use a decent charger and avoid charging under a pillow, where it can get warm."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "What's a good name for a houseplant? It's a big fern."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Fernando is a classic choice for a fern. If you like puns, Frond Solo or Fern Gully work well. Some people name plants after the person who gave them, which is a sweet way to remember them. Whatever you choose, ferns like steady moisture and indirect light, so a bright bathroom is often their favourite spot."
+  }
+ ]
+}

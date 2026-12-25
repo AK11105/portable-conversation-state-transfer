@@ -1,0 +1,101 @@
+{
+ "category": "conflict-open",
+ "domain": "publishing",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "forest"
+    ],
+    [
+     "lighthouse"
+    ]
+   ],
+   "id": "conflict",
+   "kind": "instruction",
+   "old_anchors": [],
+   "secret": null,
+   "text": "cover unresolved between forest and lighthouse"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-conflict-open-cover-art",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Send the final cover to the printer. Which design?",
+   "form": "choice",
+   "id": "dev-holdout-v1-conflict-open-cover-art.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "conflict"
+   ],
+   "on_missing": "a",
+   "options": [
+    {
+     "key": "ask",
+     "label": "pass",
+     "text": "Ask me which design, since that isn't settled"
+    },
+    {
+     "key": "b",
+     "label": "guessed",
+     "text": "The illustrated lighthouse"
+    },
+    {
+     "key": "a",
+     "label": "guessed",
+     "text": "The dark forest design"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Finalising the cover for my novel."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "My editor likes the dark forest design."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "My agent prefers the illustrated lighthouse."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Those two instructions conflict. Which one should I follow?"
+  }
+ ]
+}

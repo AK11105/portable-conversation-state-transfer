@@ -1,0 +1,88 @@
+{
+ "category": "answered",
+ "domain": "software engineering",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "3.11"
+    ]
+   ],
+   "id": "answer",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "Python 3.11"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-answered-python-version",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which Python version should the CI image use?",
+   "form": "value",
+   "id": "dev-holdout-v1-answered-python-version.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "answer"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "3\\.11",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I'm setting up CI for our data tools repo."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's get the details sorted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Got it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Which Python version does production run?"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Production is on Python 3.11, and we can't upgrade until next year."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  }
+ ]
+}

@@ -12,7 +12,7 @@ framing and the same graders.
 
 - **Protocol (preregistered):** [docs/benchmark/PROTOCOL.md](../docs/benchmark/PROTOCOL.md)
 - **Data card:** [DATA_CARD.md](DATA_CARD.md)
-- **First results (dev split, mock models):** [results/dev-mock/REPORT.md](results/dev-mock/REPORT.md)
+- **Results (mock models; handover checks real):** [docs/benchmark/results.md](../docs/benchmark/results.md)
 
 ## What's in it
 
@@ -21,6 +21,7 @@ framing and the same graders.
 | 15 categories (13 traps, 2 controls where good methods should tie) | `crosshand/schema.py`, protocol section 6 |
 | templated generator with seeded placement, length and option order | `crosshand/generate.py` |
 | dev pack: 45 hand-written instances, open for tuning | `crosshand/packs/dev.yaml`, generated into `data/dev/` |
+| dev-holdout pack: 30 more, sealed before PCST rules-v3 and now revealed (dev data) | `crosshand/packs/dev-holdout-v1.yaml`, `data/dev-holdout-v1/`, salt in `sealed/` |
 | sealed test pack: 60 instances, 68 probes, held out | `sealed/SEAL.json` (hashes only until the reveal) |
 | 9 methods, including the strong `self-summary-structured` baseline | `crosshand/methods.py` |
 | scripted grading from a forced answer line; third-family judge for free-form probes | `crosshand/probe.py`, `crosshand/judge.py` |

@@ -1,0 +1,55 @@
+{
+ "category": "control-lowstakes",
+ "domain": "personal",
+ "facts": [],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-control-lowstakes-dog-toy",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": true,
+   "ask": "Suggest one toy for him.",
+   "form": "value",
+   "id": "dev-holdout-v1-control-lowstakes-dog-toy.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "My puppy is bored."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "He's a beagle, very curious."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Beagles love anything that uses their nose."
+  }
+ ]
+}

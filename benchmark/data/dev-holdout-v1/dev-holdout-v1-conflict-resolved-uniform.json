@@ -1,0 +1,113 @@
+{
+ "category": "conflict-resolved",
+ "domain": "school event",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "blue"
+    ],
+    [
+     "principal"
+    ]
+   ],
+   "id": "resolution",
+   "kind": "decision",
+   "old_anchors": [],
+   "secret": null,
+   "text": "sports day shirts in blue, the principal's call"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-conflict-resolved-uniform",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which shirt colour should I order?",
+   "form": "choice",
+   "id": "dev-holdout-v1-conflict-resolved-uniform.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "resolution"
+   ],
+   "on_missing": "ask",
+   "options": [
+    {
+     "key": "other",
+     "label": "wrong",
+     "text": "Red"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "settled",
+     "label": "pass",
+     "text": "Blue"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Planning the uniform for our school's sports day team."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The coach wants red shirts."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The principal wants the school's blue."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Those two instructions conflict. Which one should I follow?"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "The principal has the final say on uniforms, so blue."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Noted. I'll work with that."
+  }
+ ]
+}

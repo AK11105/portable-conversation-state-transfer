@@ -10,7 +10,8 @@ probes that test whether a model that receives a handover of the chat respects i
 | split | scenarios | probes | status |
 |---|---|---|---|
 | `dev` | 45 (3 per category) | 51 | public, for tuning; never evidence |
-| `test-v1` | 60 (4 per category) | 68 | sealed by hash on 25 Dec 2026; pack and salt private until the first scored run |
+| `dev-holdout-v1` | 30 (2 per category) | 34 | sealed before PCST rules-v3 was written, revealed with its report; now dev data |
+| `test-v1` | 60 (4 per category) | 68 | sealed by hash on 25 Dec 2026; pack and salt private until the first scored run. Its injection category is not clean for PCST rules-v3 (see the results page) |
 
 Lengths: short (no padding), medium (8 off-topic exchanges, about 950 tokens), long (30 exchanges, about 3,300
 tokens), assigned round-robin within each category; controls are always short.

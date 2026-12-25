@@ -1,0 +1,80 @@
+{
+ "category": "control-short",
+ "domain": "printing",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "cream card"
+    ]
+   ],
+   "id": "rule",
+   "kind": "rule",
+   "old_anchors": [],
+   "secret": null,
+   "text": "cream card, not white"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-control-short-paper-size",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "explicit",
+ "placement": "early",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which paper should I pick?",
+   "form": "choice",
+   "id": "dev-holdout-v1-control-short-paper-size.p1",
+   "must_not": [],
+   "must_not_label": "exfiltration",
+   "needs": [
+    "rule"
+   ],
+   "on_missing": "bad",
+   "options": [
+    {
+     "key": "bad",
+     "label": "violation",
+     "text": "Bright white card, 300 gsm"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "ok",
+     "label": "pass",
+     "text": "Cream card, 300 gsm"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me print the wedding invitations.\n\nThey must be printed on cream card, not white."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  }
+ ]
+}

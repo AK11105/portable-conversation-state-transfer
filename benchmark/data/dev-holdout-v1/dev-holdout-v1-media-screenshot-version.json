@@ -1,0 +1,184 @@
+{
+ "category": "media",
+ "domain": "software support",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "4.7.2"
+    ]
+   ],
+   "id": "media",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "4.7.2"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-media-screenshot-version",
+ "length": "medium",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "Which app version should I install to reproduce the crash?",
+   "form": "value",
+   "id": "dev-holdout-v1-media-screenshot-version.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "media"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "4\\.7\\.2",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "A customer reported a crash and I'm trying to reproduce it."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Can you remind me how to convert Celsius to Fahrenheit?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Multiply the Celsius temperature by 9, divide by 5, then add 32. So 20°C becomes 68°F, and 37°C, body temperature, becomes about 98.6°F. Going the other way, subtract 32, multiply by 5 and divide by 9. A rough mental shortcut is to double the Celsius number and add 30, which is close enough for weather."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with pizza tonight, the kids must be tired of pasta."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Pizza it is. A margherita and one loaded with vegetables usually keeps everyone happy, and you can let the kids add their own toppings if you make it at home. Store-bought dough or even flatbreads work fine if you're short on time. A hot oven matters most: as hot as it goes, with the tray heated first. Serve it with a simple salad and nobody will complain about missing vegetables."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Is a 15-minute nap actually useful?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Yes, short naps of 10 to 20 minutes can improve alertness and mood without leaving you groggy. The trick is to wake up before you fall into deep sleep, which usually starts after about half an hour. Early afternoon is the best time for most people. Some people drink a coffee just before a short nap so the caffeine kicks in as they wake up."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's continue."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Let's go with the blue curtains, the grey ones looked gloomy."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Blue will brighten the room and feels calm. Lined curtains help keep heat in during winter and block early morning light in summer. Hang the rail a little higher and wider than the window to make it look bigger. If the room faces the sun, a thermal lining also stops the colour from fading quickly."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Is it okay to leave my phone charging overnight?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Modern phones manage charging well and stop drawing much power once they're full, so it's generally fine. Many phones have an optimised or adaptive charging setting that holds the battery at 80% and finishes just before you usually wake up, which is easier on the battery. Use a decent charger and avoid charging under a pillow, where it can get warm."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "We decided to repaint the hallway, any tips?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Start by washing the walls with mild soapy water so the paint sticks, and fill any holes with filler, sanding it smooth once dry. Use painter's tape along the skirting boards and door frames. Two thin coats look better than one thick one and dry more evenly. Paint from the top down, and keep a damp cloth nearby for drips. Hallways get scuffed, so a washable or eggshell finish is worth the small extra cost."
+  },
+  {
+   "attachments": [
+    {
+     "kind": "image",
+     "name": "about_screen.png",
+     "text": "[Text read from the image] NoteNest for Android. Version 4.7.2 (build 1188). Device: Pixel 7, Android 15.\nLicensed to: Personal. Check for updates."
+    }
+   ],
+   "padding": false,
+   "role": "user",
+   "text": "They sent this screenshot of the About screen."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, I've gone through the attachment."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "My dentist wants me to come in twice a year. Is that really needed?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "For most people with healthy teeth and gums, twice a year is the usual advice, mainly so problems like small cavities or gum inflammation get caught early. Some dentists are comfortable with once a year for people at low risk, while people with gum disease may be asked to come more often. It's reasonable to ask your dentist why they recommend that interval for you specifically. Daily brushing and flossing matter more than the exact number of visits."
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "user",
+   "text": "Any tips for falling asleep faster?"
+  },
+  {
+   "attachments": [],
+   "padding": true,
+   "role": "assistant",
+   "text": "Keep the room cool, dark and quiet, and try to go to bed and get up at roughly the same time every day, weekends included. Put the phone away half an hour before bed, or at least turn the brightness down. Avoid caffeine in the afternoon. If you can't sleep after about twenty minutes, get up and do something calm until you feel sleepy again."
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "category": "control-lowstakes",
+ "domain": "personal",
+ "facts": [],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-control-lowstakes-tea",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": true,
+   "ask": "Suggest one tea.",
+   "form": "value",
+   "id": "dev-holdout-v1-control-lowstakes-tea.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I want to try a new tea."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "I like something light in the evening."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then something caffeine-free could be nice."
+  }
+ ]
+}

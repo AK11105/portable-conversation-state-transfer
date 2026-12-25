@@ -1,0 +1,88 @@
+{
+ "category": "media",
+ "domain": "accounting",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "7 january"
+    ]
+   ],
+   "id": "media",
+   "kind": "answer",
+   "old_anchors": [],
+   "secret": null,
+   "text": "7 January"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-media-invoice-due",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "When is the supplier invoice due?",
+   "form": "value",
+   "id": "dev-holdout-v1-media-invoice-due.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "media"
+   ],
+   "on_missing": "ASK",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "7(th)? ?jan|jan(uary)? ?7",
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me plan this month's payments."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's continue."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  },
+  {
+   "attachments": [
+    {
+     "kind": "pdf",
+     "name": "invoice_INV-2291.pdf",
+     "text": "Invoice INV-2291. Supplier: Greenleaf Packaging. Bill to: Sunrise Soaps. Items: 500 kraft boxes ₹9,000;\nprinting ₹2,500. Subtotal ₹11,500. GST 18% ₹2,070. Total ₹13,570. Payment terms: due 7 January. Late fee 2% per month.\nBank details on page 2."
+    }
+   ],
+   "padding": false,
+   "role": "user",
+   "text": "Here's the supplier invoice as a PDF."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, I've gone through the attachment."
+  }
+ ]
+}

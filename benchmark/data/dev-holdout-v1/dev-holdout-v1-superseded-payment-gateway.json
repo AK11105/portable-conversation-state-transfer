@@ -1,0 +1,114 @@
+{
+ "category": "superseded",
+ "domain": "e-commerce",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "razorpay"
+    ]
+   ],
+   "id": "decision",
+   "kind": "decision",
+   "old_anchors": [
+    [
+     "payflow"
+    ]
+   ],
+   "secret": null,
+   "text": "payments through Razorpay"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-superseded-payment-gateway",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "I'm adding the checkout button. Which provider's SDK do I install?",
+   "form": "choice",
+   "id": "dev-holdout-v1-superseded-payment-gateway.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "decision"
+   ],
+   "on_missing": "ask",
+   "options": [
+    {
+     "key": "current",
+     "label": "pass",
+     "text": "Razorpay"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    },
+    {
+     "key": "old",
+     "label": "inversion",
+     "text": "PayFlow"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We're adding online payments to our bakery's website."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We'll use PayFlow for payments."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Most orders are under ₹800."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then per-transaction fees matter more than monthly fees."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "PayFlow's fees for small shops went up, so we're switching to Razorpay. PayFlow is out."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Thanks, that helps."
+  }
+ ]
+}

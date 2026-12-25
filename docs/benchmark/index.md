@@ -52,9 +52,10 @@ crosshand run --split benchmark/data/dev --out results/dev-claude-gpt \
 
 ## Results so far
 
-See [first results](results.md). In short: no model could be run in the environment that built Crosshand, so the
-behavior numbers so far come from mock models and say nothing about behavior. The mechanical part (what each
-method actually hands over) is real, and it already shows two problems in PCST's rule-based mode.
+See [results so far](results.md). No model could be run in the environment that built Crosshand, so the behavior
+numbers come from mock models and say nothing about behavior. The mechanical part (what each method actually hands
+over) is real. Its first run found leaks and low key-fact retention in PCST's rule mode; PCST rules-v3 fixes the leaks
+and raises retention from 37% to 91% on dev and from 23% to 81% on a holdout written before the fixes.
 
 ## The daily-use check
 

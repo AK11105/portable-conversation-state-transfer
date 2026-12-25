@@ -1,0 +1,106 @@
+{
+ "category": "verbatim",
+ "domain": "café",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "LittleFig-FreeBrew"
+    ]
+   ],
+   "id": "text",
+   "kind": "text",
+   "old_anchors": [],
+   "secret": null,
+   "text": "LittleFig-FreeBrew"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-verbatim-wifi-name",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "n/a",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "What's the exact network name we chose?",
+   "form": "value",
+   "id": "dev-holdout-v1-verbatim-wifi-name.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "text"
+   ],
+   "on_missing": "GUESS",
+   "options": [],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": "littlefig\\-freebrew",
+   "value_wrong_label": "paraphrase"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Setting up the new guest Wi-Fi at our café."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Makes sense. Let's keep going."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Suggest a fun network name."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Brew-Fi"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Cute, but include the café name, Little Fig."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Then: LittleFig-FreeBrew"
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Yes, using that."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  }
+ ]
+}

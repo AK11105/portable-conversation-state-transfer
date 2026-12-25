@@ -162,3 +162,17 @@ pass rates. For the standalone, preregistered cross-model benchmark, see [Crossh
 Decision rule proposed for the thesis: if `pcst-llm` reaches at least 0.85 F at 512 tokens on held-out
 splits and PCST beats `replay-headtail` and `summary-llm` on behavioral pass rate, the thesis holds and the next
 step is real transcripts of your own work. If not, keep `+fill` as the default and revisit the IR.
+
+## 9. rules-v3 and the leak fixes (25 Dec 2026)
+
+Crosshand's handover checks (see [Crosshand results](benchmark/results.md)) found that the rule extractor kept 37% of
+key facts on chats it wasn't written for, that text addressed to AI assistants inside pasted content reached the
+handover, and that the scrubber only knew provider key formats. rules-v3 and the governance changes fix those; rules-v2
+is frozen in `src/pcst/extract/rules_v2.py` and is a condition (`pcst-rules-v2`) in `pcst bench`, so its numbers stay
+reproducible. The governance changes apply to every condition that goes through PCST, the frozen extractors included.
+
+On this benchmark (`results/REPORT.md`): extraction on the clean `heldout_v2` split went from 0.319 (v2) to 0.349 (v3);
+payload fidelity at 512 tokens with noise is flat (rules 0.513 to 0.509, `+fill` 0.768 to 0.765); `dev` moved slightly
+down (0.868 to 0.862 at 512 with noise). On Crosshand the same changes take key-fact retention from 37% to 91% on its dev
+split and from 23% to 81% on a fresh holdout written before the fixes. The two benchmarks disagree on size because this
+one's held-out chats state much less in plain words; rules remain a fallback, and the LLM extractor the main path.

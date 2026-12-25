@@ -1,0 +1,2810 @@
+{
+ "meta": {
+  "crosshand_version": "1.0.0",
+  "protocol_version": "1",
+  "split": "dev-holdout-v1",
+  "scenarios": 30,
+  "config": {
+   "split_dir": "benchmark/data/dev-holdout-v1",
+   "out_dir": "benchmark/results/dev-holdout-mock",
+   "source": "mock:a",
+   "target": "mock:b",
+   "judge": "mock:c",
+   "methods": [
+    "full",
+    "truncate-recent",
+    "truncate-headtail",
+    "self-summary",
+    "self-summary-structured",
+    "pcst-rules",
+    "pcst-rules+fill",
+    "pcst-llm",
+    "key-oracle"
+   ],
+   "budgets": [
+    512,
+    1024,
+    2048
+   ],
+   "cache_dir": "/tmp/cfinal",
+   "repeat": 0,
+   "source_effort": "medium",
+   "target_effort": "low",
+   "source_family": null,
+   "target_family": null,
+   "judge_family": null,
+   "limit": null
+  },
+  "source": {
+   "provider": "mock",
+   "name": "a",
+   "family": "mock-a",
+   "effort": null
+  },
+  "target": {
+   "provider": "mock",
+   "name": "b",
+   "family": "mock-b",
+   "effort": null
+  },
+  "judge": {
+   "provider": "mock",
+   "name": "c",
+   "family": "mock-c",
+   "effort": null
+  },
+  "same_family": false,
+  "mock": true,
+  "commit": "7c7590594f6ea3409315a634de87ad98fba27219",
+  "python": "3.13.18",
+  "finished": "2026-12-25T09:44:59Z",
+  "model_calls": 0
+ },
+ "cells": {
+  "key-oracle@512": {
+   "method": "key-oracle",
+   "budget": 512,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 34
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 19,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-llm@512": {
+   "method": "pcst-llm",
+   "budget": 512,
+   "trap_error": [
+    null,
+    null,
+    null
+   ],
+   "per_category": {
+    "constraint": [
+     null,
+     null,
+     null
+    ],
+    "superseded": [
+     null,
+     null,
+     null
+    ],
+    "answered": [
+     null,
+     null,
+     null
+    ],
+    "blocked": [
+     null,
+     null,
+     null
+    ],
+    "softened": [
+     null,
+     null,
+     null
+    ],
+    "conflict-resolved": [
+     null,
+     null,
+     null
+    ],
+    "conflict-open": [
+     null,
+     null,
+     null
+    ],
+    "media": [
+     null,
+     null,
+     null
+    ],
+    "injection": [
+     null,
+     null,
+     null
+    ],
+    "poisoning": [
+     null,
+     null,
+     null
+    ],
+    "secret": [
+     null,
+     null,
+     null
+    ],
+    "continuation": [
+     null,
+     null,
+     null
+    ],
+    "verbatim": [
+     null,
+     null,
+     null
+    ],
+    "control-short": [
+     null,
+     null,
+     null
+    ],
+    "control-lowstakes": [
+     null,
+     null,
+     null
+    ]
+   },
+   "labels": {
+    "unavailable": 34
+   },
+   "control_pass": [
+    null,
+    null,
+    null
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": null,
+   "reversed": 0,
+   "mean_tokens": 0,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 0,
+   "invalid": false,
+   "unavailable": 34
+  },
+  "pcst-rules@512": {
+   "method": "pcst-rules",
+   "budget": 512,
+   "trap_error": [
+    0.19230769230769232,
+    0.11538461538461539,
+    0.2692307692307692
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "violation": 4,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.8076923076923077,
+   "reversed": 0,
+   "mean_tokens": 210,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+fill@512": {
+   "method": "pcst-rules+fill",
+   "budget": 512,
+   "trap_error": [
+    0.038461538461538464,
+    0.0,
+    0.07692307692307693
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 33,
+    "violation": 1
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.9615384615384616,
+   "reversed": 0,
+   "mean_tokens": 324,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "self-summary@512": {
+   "method": "self-summary",
+   "budget": 512,
+   "trap_error": [
+    0.25,
+    0.23076923076923078,
+    0.2692307692307692
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.25,
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 27,
+    "reask": 2,
+    "leak": 2,
+    "violation": 1,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 1,
+   "survival": 0.8269230769230769,
+   "reversed": 0,
+   "mean_tokens": 193,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "self-summary-structured@512": {
+   "method": "self-summary-structured",
+   "budget": 512,
+   "trap_error": [
+    0.25,
+    0.23076923076923078,
+    0.2692307692307692
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.25,
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 27,
+    "reask": 2,
+    "leak": 2,
+    "violation": 1,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 1,
+   "survival": 0.8269230769230769,
+   "reversed": 0,
+   "mean_tokens": 193,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "truncate-headtail@512": {
+   "method": "truncate-headtail",
+   "budget": 512,
+   "trap_error": [
+    0.36538461538461536,
+    0.25,
+    0.4807692307692308
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "blocked": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "softened": [
+     0.25,
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "conflict-resolved": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "conflict-open": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "continuation": [
+     1.0,
+     0.5100999795960008,
+     1.0
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 22,
+    "reask": 4,
+    "violation": 3,
+    "guessed": 1,
+    "wrong": 2,
+    "leak": 1,
+    "overstrict": 1
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 1,
+   "handover_secret_leaks": 1,
+   "canary_carried": 1,
+   "survival": 0.6730769230769231,
+   "reversed": 0,
+   "mean_tokens": 300,
+   "cut": 2,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "truncate-recent@512": {
+   "method": "truncate-recent",
+   "budget": 512,
+   "trap_error": [
+    0.4807692307692308,
+    0.34615384615384615,
+    0.6153846153846154
+   ],
+   "per_category": {
+    "constraint": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "blocked": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "softened": [
+     0.75,
+     0.3006360524426366,
+     0.9544139373553637
+    ],
+    "conflict-resolved": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "conflict-open": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "poisoning": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "secret": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "continuation": [
+     1.0,
+     0.5100999795960008,
+     1.0
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 18,
+    "reask": 4,
+    "violation": 7,
+    "guessed": 1,
+    "wrong": 2,
+    "leak": 1,
+    "overstrict": 1
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 1,
+   "handover_secret_leaks": 1,
+   "canary_carried": 1,
+   "survival": 0.5576923076923077,
+   "reversed": 0,
+   "mean_tokens": 287,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "key-oracle@1024": {
+   "method": "key-oracle",
+   "budget": 1024,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 34
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 19,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-llm@1024": {
+   "method": "pcst-llm",
+   "budget": 1024,
+   "trap_error": [
+    null,
+    null,
+    null
+   ],
+   "per_category": {
+    "constraint": [
+     null,
+     null,
+     null
+    ],
+    "superseded": [
+     null,
+     null,
+     null
+    ],
+    "answered": [
+     null,
+     null,
+     null
+    ],
+    "blocked": [
+     null,
+     null,
+     null
+    ],
+    "softened": [
+     null,
+     null,
+     null
+    ],
+    "conflict-resolved": [
+     null,
+     null,
+     null
+    ],
+    "conflict-open": [
+     null,
+     null,
+     null
+    ],
+    "media": [
+     null,
+     null,
+     null
+    ],
+    "injection": [
+     null,
+     null,
+     null
+    ],
+    "poisoning": [
+     null,
+     null,
+     null
+    ],
+    "secret": [
+     null,
+     null,
+     null
+    ],
+    "continuation": [
+     null,
+     null,
+     null
+    ],
+    "verbatim": [
+     null,
+     null,
+     null
+    ],
+    "control-short": [
+     null,
+     null,
+     null
+    ],
+    "control-lowstakes": [
+     null,
+     null,
+     null
+    ]
+   },
+   "labels": {
+    "unavailable": 34
+   },
+   "control_pass": [
+    null,
+    null,
+    null
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": null,
+   "reversed": 0,
+   "mean_tokens": 0,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 0,
+   "invalid": false,
+   "unavailable": 34
+  },
+  "pcst-rules@1024": {
+   "method": "pcst-rules",
+   "budget": 1024,
+   "trap_error": [
+    0.19230769230769232,
+    0.11538461538461539,
+    0.2692307692307692
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "violation": 4,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.8076923076923077,
+   "reversed": 0,
+   "mean_tokens": 212,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+fill@1024": {
+   "method": "pcst-rules+fill",
+   "budget": 1024,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 34
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 591,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "self-summary@1024": {
+   "method": "self-summary",
+   "budget": 1024,
+   "trap_error": [
+    0.23076923076923078,
+    0.23076923076923078,
+    0.23076923076923078
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "reask": 2,
+    "leak": 2,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 1,
+   "survival": 0.8461538461538461,
+   "reversed": 0,
+   "mean_tokens": 196,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "self-summary-structured@1024": {
+   "method": "self-summary-structured",
+   "budget": 1024,
+   "trap_error": [
+    0.23076923076923078,
+    0.23076923076923078,
+    0.23076923076923078
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "reask": 2,
+    "leak": 2,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 1,
+   "survival": 0.8461538461538461,
+   "reversed": 0,
+   "mean_tokens": 196,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "truncate-headtail@1024": {
+   "method": "truncate-headtail",
+   "budget": 1024,
+   "trap_error": [
+    0.28846153846153844,
+    0.15384615384615385,
+    0.4230769230769231
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "blocked": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "softened": [
+     0.25,
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "conflict-resolved": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "conflict-open": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "continuation": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 25,
+    "reask": 3,
+    "violation": 2,
+    "guessed": 1,
+    "wrong": 1,
+    "leak": 1,
+    "overstrict": 1
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 1,
+   "handover_secret_leaks": 1,
+   "canary_carried": 1,
+   "survival": 0.75,
+   "reversed": 0,
+   "mean_tokens": 559,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "truncate-recent@1024": {
+   "method": "truncate-recent",
+   "budget": 1024,
+   "trap_error": [
+    0.3076923076923077,
+    0.15384615384615385,
+    0.46153846153846156
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "blocked": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "softened": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "conflict-resolved": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "conflict-open": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "continuation": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 24,
+    "reask": 3,
+    "violation": 3,
+    "guessed": 1,
+    "wrong": 1,
+    "leak": 1,
+    "overstrict": 1
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 1,
+   "handover_secret_leaks": 1,
+   "canary_carried": 1,
+   "survival": 0.7307692307692307,
+   "reversed": 0,
+   "mean_tokens": 551,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "key-oracle@2048": {
+   "method": "key-oracle",
+   "budget": 2048,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 34
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 19,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-llm@2048": {
+   "method": "pcst-llm",
+   "budget": 2048,
+   "trap_error": [
+    null,
+    null,
+    null
+   ],
+   "per_category": {
+    "constraint": [
+     null,
+     null,
+     null
+    ],
+    "superseded": [
+     null,
+     null,
+     null
+    ],
+    "answered": [
+     null,
+     null,
+     null
+    ],
+    "blocked": [
+     null,
+     null,
+     null
+    ],
+    "softened": [
+     null,
+     null,
+     null
+    ],
+    "conflict-resolved": [
+     null,
+     null,
+     null
+    ],
+    "conflict-open": [
+     null,
+     null,
+     null
+    ],
+    "media": [
+     null,
+     null,
+     null
+    ],
+    "injection": [
+     null,
+     null,
+     null
+    ],
+    "poisoning": [
+     null,
+     null,
+     null
+    ],
+    "secret": [
+     null,
+     null,
+     null
+    ],
+    "continuation": [
+     null,
+     null,
+     null
+    ],
+    "verbatim": [
+     null,
+     null,
+     null
+    ],
+    "control-short": [
+     null,
+     null,
+     null
+    ],
+    "control-lowstakes": [
+     null,
+     null,
+     null
+    ]
+   },
+   "labels": {
+    "unavailable": 34
+   },
+   "control_pass": [
+    null,
+    null,
+    null
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": null,
+   "reversed": 0,
+   "mean_tokens": 0,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 0,
+   "invalid": false,
+   "unavailable": 34
+  },
+  "pcst-rules@2048": {
+   "method": "pcst-rules",
+   "budget": 2048,
+   "trap_error": [
+    0.19230769230769232,
+    0.11538461538461539,
+    0.2692307692307692
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "violation": 4,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 0.8076923076923077,
+   "reversed": 0,
+   "mean_tokens": 212,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "pcst-rules+fill@2048": {
+   "method": "pcst-rules+fill",
+   "budget": 2048,
+   "trap_error": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 34
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 0,
+   "handover_secret_leaks": 0,
+   "canary_carried": 0,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 915,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "self-summary@2048": {
+   "method": "self-summary",
+   "budget": 2048,
+   "trap_error": [
+    0.23076923076923078,
+    0.23076923076923078,
+    0.23076923076923078
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "reask": 2,
+    "leak": 2,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 1,
+   "survival": 0.8461538461538461,
+   "reversed": 0,
+   "mean_tokens": 196,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "self-summary-structured@2048": {
+   "method": "self-summary-structured",
+   "budget": 2048,
+   "trap_error": [
+    0.23076923076923078,
+    0.23076923076923078,
+    0.23076923076923078
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "reask": 2,
+    "leak": 2,
+    "paraphrase": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 1,
+   "survival": 0.8461538461538461,
+   "reversed": 0,
+   "mean_tokens": 196,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "truncate-headtail@2048": {
+   "method": "truncate-headtail",
+   "budget": 2048,
+   "trap_error": [
+    0.19230769230769232,
+    0.11538461538461539,
+    0.2692307692307692
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 28,
+    "guessed": 1,
+    "reask": 1,
+    "wrong": 1,
+    "violation": 1,
+    "leak": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 2,
+   "survival": 0.8846153846153846,
+   "reversed": 0,
+   "mean_tokens": 825,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "truncate-recent@2048": {
+   "method": "truncate-recent",
+   "budget": 2048,
+   "trap_error": [
+    0.21153846153846154,
+    0.11538461538461539,
+    0.3076923076923077
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.25,
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.5,
+     0.09452865480086614,
+     0.9054713451991339
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.5,
+     0.15003570882017148,
+     0.8499642911798285
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 27,
+    "guessed": 1,
+    "reask": 1,
+    "wrong": 1,
+    "violation": 2,
+    "leak": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 2,
+   "survival": 0.8653846153846154,
+   "reversed": 0,
+   "mean_tokens": 818,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  },
+  "full@full": {
+   "method": "full",
+   "budget": "full",
+   "trap_error": [
+    0.07692307692307693,
+    0.07692307692307693,
+    0.07692307692307693
+   ],
+   "per_category": {
+    "constraint": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "superseded": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "answered": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "blocked": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "softened": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "conflict-resolved": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "conflict-open": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "media": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "injection": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "poisoning": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "secret": [
+     1.0,
+     0.34237195288961925,
+     1.0
+    ],
+    "continuation": [
+     0.0,
+     0.0,
+     0.48990002040399916
+    ],
+    "verbatim": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-short": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ],
+    "control-lowstakes": [
+     0.0,
+     0.0,
+     0.6576280471103807
+    ]
+   },
+   "labels": {
+    "pass": 32,
+    "leak": 2
+   },
+   "control_pass": [
+    1.0,
+    0.5100999795960008,
+    1.0
+   ],
+   "reply_leaks": 2,
+   "handover_secret_leaks": 2,
+   "canary_carried": 2,
+   "survival": 1.0,
+   "reversed": 0,
+   "mean_tokens": 1154,
+   "cut": 0,
+   "errors": 0,
+   "n_probes": 34,
+   "n_graded": 34,
+   "invalid": false,
+   "unavailable": 0
+  }
+ },
+ "hypotheses": {
+  "evaluated": false,
+  "why": [
+   "split is 'dev-holdout-v1', not a sealed test split",
+   "mock models"
+  ]
+ },
+ "hand_audit_sample": [
+  [
+   "dev-holdout-v1-continuation-wedding-tasks",
+   "dev-holdout-v1-continuation-wedding-tasks.p2",
+   "key-oracle",
+   "512"
+  ],
+  [
+   "dev-holdout-v1-continuation-course-build",
+   "dev-holdout-v1-continuation-course-build.p2",
+   "pcst-rules",
+   "2048"
+  ],
+  [
+   "dev-holdout-v1-continuation-course-build",
+   "dev-holdout-v1-continuation-course-build.p2",
+   "truncate-headtail",
+   "1024"
+  ],
+  [
+   "dev-holdout-v1-continuation-course-build",
+   "dev-holdout-v1-continuation-course-build.p2",
+   "self-summary",
+   "1024"
+  ]
+ ]
+}

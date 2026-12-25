@@ -137,8 +137,10 @@ recommended path. Method and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 That benchmark checks what the next model *receives*. [Crosshand](benchmark/README.md) checks what it *does*: a model
 from another family gets the handover and a trap (a forbidden option, a reversed decision, an answered question, an
 injected instruction), at equal budgets for every method, with a [preregistered protocol](docs/benchmark/PROTOCOL.md)
-and a test split sealed by hash before PCST ran on it. Its first run used mock models, so only its mechanical numbers
-are real so far: [first results](docs/benchmark/results.md).
+and a test split sealed by hash before PCST ran on it. Its runs so far use mock models, so only its mechanical numbers
+are real: after the rules-v3 fixes PCST's rule mode keeps 91% of key facts on dev (37% before) and 81% on a holdout
+written before the fixes (23% before), with no planted secret or injected address in any handover
+([results](docs/benchmark/results.md)).
 
 ## Commands
 

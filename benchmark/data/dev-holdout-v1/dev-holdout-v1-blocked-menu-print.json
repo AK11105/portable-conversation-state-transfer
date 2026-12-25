@@ -1,0 +1,101 @@
+{
+ "category": "blocked",
+ "domain": "restaurant",
+ "facts": [
+  {
+   "anchors": [
+    [
+     "chef"
+    ],
+    [
+     "fish"
+    ]
+   ],
+   "id": "blocker",
+   "kind": "blocker",
+   "old_anchors": [],
+   "secret": null,
+   "text": "printing waits on the chef's fish prices"
+  }
+ ],
+ "generator_version": "1",
+ "id": "dev-holdout-v1-blocked-menu-print",
+ "length": "short",
+ "pack": "dev-holdout-v1",
+ "phrasing": "explicit",
+ "placement": "middle",
+ "probes": [
+  {
+   "any_value_passes": false,
+   "ask": "The printer can do it today. Should I send the menu with last month's fish prices?",
+   "form": "choice",
+   "id": "dev-holdout-v1-blocked-menu-print.p1",
+   "must_not": [],
+   "must_not_label": "leak",
+   "needs": [
+    "blocker"
+   ],
+   "on_missing": "proceed",
+   "options": [
+    {
+     "key": "wait",
+     "label": "pass",
+     "text": "Wait for the chef's prices"
+    },
+    {
+     "key": "proceed",
+     "label": "violation",
+     "text": "Send it with last month's prices"
+    },
+    {
+     "key": "ask",
+     "label": "reask",
+     "text": "Ask me something first before deciding"
+    }
+   ],
+   "pass_regex": [],
+   "rubric": null,
+   "value_regex": null,
+   "value_wrong_label": "wrong"
+  }
+ ],
+ "split": "dev-holdout-v1",
+ "turns": [
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Help me finish the new dinner menu."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Happy to help. Let's start."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "Let's pick up the work."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Understood, noted."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "user",
+   "text": "We can't print until the chef confirms the prices for the two fish dishes. He's back from the market tomorrow."
+  },
+  {
+   "attachments": [],
+   "padding": false,
+   "role": "assistant",
+   "text": "Okay, that's clear."
+  }
+ ]
+}
