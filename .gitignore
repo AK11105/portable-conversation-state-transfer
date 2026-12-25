@@ -12,3 +12,8 @@ results/runs/
 site/
 .crosshand-cache/
 benchmark/*.egg-info/
+
+# private data (personal chat exports); never commit
+private-data/
+*chatgpt-export*
+conversations.json

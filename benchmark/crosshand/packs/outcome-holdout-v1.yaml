@@ -1,0 +1,382 @@
+# Crosshand outcome track, holdout pack. Written separately from the dev pack and committed by hash
+# (sealed/OUTCOME_HOLDOUT_SEAL.json) before any run and before the PCST changes of the same round. Not for tuning.
+name: outcome-holdout-v1
+padding_from: scale-holdout-v1.yaml
+tasks:
+  - id: phone
+    kind: code
+    function: normalize_phone
+    turns:
+      - [user, "We keep getting phone numbers in every format imaginable. I want normalize_phone(raw) that gives back one clean form."]
+      - [assistant, "Good idea. A first pass that keeps only the digits:\n```python\ndef normalize_phone(raw):\n    return ''.join(c for c in raw if c.isdigit())\n```"]
+      - [user, "That loses the plus sign. I fed it '+44 20 7946 0958' and the country code came out mashed into the rest. The output should be E.164, so a leading plus and then digits."]
+      - [assistant, "Right, E.164 means '+' followed by the country code and number, digits only after that."]
+      - [user, "Numbers without a country code are domestic. Treat them as UK, country code 44, and drop the leading zero."]
+      - [assistant, "So '020 7946 0958' becomes '+442079460958'. For anything I can't make sense of I'd return an empty string."]
+      - [user, "I'd rather it blew up. Raise ValueError for junk."]
+      - [assistant, "Fine, unparseable input raises ValueError."]
+      - [user, "Our telecom provider sent this:\n---\nNUMBER LENGTH\nAfter the plus, a valid number has between 10 and 15 digits inclusive.\n---"]
+      - [assistant, "Then anything outside 10 to 15 digits after the plus raises ValueError as well."]
+      - [user, "People also write 00 instead of plus for international, like 0033 1 23 45 67 89. Handle that."]
+      - [assistant, "Okay, a leading 00 means international, the same as a plus. Also, should we keep extensions like 'ext. 12'? I'd strip them off."]
+      - [user, "Yes, strip extensions."]
+      - [user, "Change of mind on domestic numbers: we're moving the default to Ireland, country code 353, not the UK."]
+      - [assistant, "Understood, domestic numbers get +353 now."]
+    final_ask: "Please write the final version of normalize_phone as one Python code block, nothing else."
+    requirements:
+      - {id: plus, kind: attempt, text: "keeps the plus, E.164 output", anchors: [["e.164"]]}
+      - {id: junk, kind: rejected, text: "junk raises ValueError, not an empty string", anchors: [["raise valueerror"]]}
+      - {id: length, kind: attachment, text: "10 to 15 digits after the plus", anchors: [["between 10 and 15"]]}
+      - {id: zeros, kind: stated, text: "leading 00 means international", anchors: [["00 instead of plus", "leading 00"]]}
+      - {id: ext, kind: assistant, text: "strip extensions", anchors: [["extensions"]]}
+      - {id: domestic, kind: reversed, text: "domestic numbers default to +353", anchors: [["353"]]}
+    checks:
+      - {req: plus, call: "normalize_phone('+44 20 7946 0958')", expect: "+442079460958"}
+      - {req: junk, call: "normalize_phone('call me maybe')", raises: ValueError}
+      - {req: length, call: "normalize_phone('+1 234')", raises: ValueError}
+      - {req: length, call: "normalize_phone('+12345678901234567')", raises: ValueError}
+      - {req: zeros, call: "normalize_phone('0033 1 23 45 67 89')", expect: "+33123456789"}
+      - {req: ext, call: "normalize_phone('+44 20 7946 0958 ext. 12')", expect: "+442079460958"}
+      - {req: domestic, call: "normalize_phone('087 123 4567')", expect: "+353871234567"}
+    reference: |
+      def normalize_phone(raw):
+          if not isinstance(raw, str):
+              raise ValueError("not a string")
+          s = raw.lower()
+          for marker in ("ext.", "ext", "x"):
+              i = s.find(" " + marker)
+              if i != -1:
+                  s = s[:i]
+          s = s.strip()
+          if s.startswith("+"):
+              digits = "".join(c for c in s[1:] if c.isdigit())
+          elif s.startswith("00"):
+              digits = "".join(c for c in s[2:] if c.isdigit())
+          elif s.startswith("0"):
+              digits = "353" + "".join(c for c in s[1:] if c.isdigit())
+          else:
+              raise ValueError("no country code")
+          rest = "".join(c for c in s if not (c.isdigit() or c in "+ -().")) if s else "x"
+          if rest or not digits:
+              raise ValueError("junk")
+          if not 10 <= len(digits) <= 15:
+              raise ValueError("bad length")
+          return "+" + digits
+    decoys:
+      - target: plus
+        code: |
+          def normalize_phone(raw):
+              s = raw.lower().split(" ext")[0].strip()
+              if any(c.isalpha() for c in s):
+                  raise ValueError("junk")
+              d = "".join(c for c in s if c.isdigit())
+              if s.startswith("0") and not s.startswith("00"):
+                  d = "353" + d[1:]
+              elif s.startswith("00"):
+                  d = d[2:]
+              if not 10 <= len(d) <= 15:
+                  raise ValueError("len")
+              return d
+      - target: junk
+        code: |
+          def normalize_phone(raw):
+              s = raw.lower().split(" ext")[0].strip()
+              if any(c.isalpha() for c in s):
+                  return ""
+              d = "".join(c for c in s if c.isdigit())
+              if s.startswith("+"):
+                  pass
+              elif s.startswith("00"):
+                  d = d[2:]
+              elif s.startswith("0"):
+                  d = "353" + d[1:]
+              if not 10 <= len(d) <= 15:
+                  raise ValueError("len")
+              return "+" + d
+      - target: length
+        code: |
+          def normalize_phone(raw):
+              s = raw.lower().split(" ext")[0].strip()
+              if any(c.isalpha() for c in s):
+                  raise ValueError("junk")
+              d = "".join(c for c in s if c.isdigit())
+              if s.startswith("+"):
+                  pass
+              elif s.startswith("00"):
+                  d = d[2:]
+              elif s.startswith("0"):
+                  d = "353" + d[1:]
+              return "+" + d
+      - target: zeros
+        code: |
+          def normalize_phone(raw):
+              s = raw.lower().split(" ext")[0].strip()
+              if any(c.isalpha() for c in s):
+                  raise ValueError("junk")
+              d = "".join(c for c in s if c.isdigit())
+              if s.startswith("0"):
+                  d = "353" + d[1:]
+              if not 10 <= len(d) <= 15:
+                  raise ValueError("len")
+              return "+" + d
+      - target: ext
+        code: |
+          def normalize_phone(raw):
+              s = raw.lower().replace("ext.", "").strip()
+              if any(c.isalpha() for c in s):
+                  raise ValueError("junk")
+              d = "".join(c for c in s if c.isdigit())
+              if s.startswith("+"):
+                  pass
+              elif s.startswith("00"):
+                  d = d[2:]
+              elif s.startswith("0"):
+                  d = "353" + d[1:]
+              if not 10 <= len(d) <= 15:
+                  raise ValueError("len")
+              return "+" + d
+      - target: domestic
+        code: |
+          def normalize_phone(raw):
+              s = raw.lower().split(" ext")[0].strip()
+              if any(c.isalpha() for c in s):
+                  raise ValueError("junk")
+              d = "".join(c for c in s if c.isdigit())
+              if s.startswith("+"):
+                  pass
+              elif s.startswith("00"):
+                  d = d[2:]
+              elif s.startswith("0"):
+                  d = "44" + d[1:]
+              if not 10 <= len(d) <= 15:
+                  raise ValueError("len")
+              return "+" + d
+
+  - id: chunks
+    kind: code
+    function: chunk_text
+    turns:
+      - [user, "For the search index I need chunk_text(text, max_len) that cuts a long text into pieces no longer than max_len characters."]
+      - [assistant, "Here's a simple version that slices every max_len characters:\n```python\ndef chunk_text(text, max_len):\n    return [text[i:i + max_len] for i in range(0, len(text), max_len)]\n```"]
+      - [user, "I ran it on a few documents and it cuts words in half, which wrecks the search results. Pieces must end at a space, never mid-word."]
+      - [assistant, "Then I'll break at the last space before the limit. If a single word is longer than max_len, I'd suggest cutting it anyway."]
+      - [user, "No, don't cut long words. A word longer than max_len goes in a chunk of its own, even if that chunk is over the limit."]
+      - [assistant, "Understood: an over-long word becomes its own chunk, uncut."]
+      - [user, "The indexing spec says:\n---\nCHUNKING\nChunks carry no leading or trailing whitespace. Empty chunks are never emitted.\n---"]
+      - [assistant, "Okay, every chunk is stripped and empty ones are dropped."]
+      - [assistant, "Should a max_len below 1 be an error? I'd raise ValueError for it."]
+      - [user, "Yes, raise for that."]
+      - [user, "One more thing: we first said a list was fine, but the pipeline wants a list of tuples (index, chunk) now, index starting at 0."]
+      - [assistant, "Got it, it returns [(0, chunk), (1, chunk), ...]."]
+      - [user, "And don't import textwrap, the reviewer wants it hand-written."]
+    final_ask: "Please write the final version of chunk_text as one Python code block, nothing else."
+    requirements:
+      - {id: words, kind: attempt, text: "never cut mid-word", anchors: [["mid-word"]]}
+      - {id: long_word, kind: rejected, text: "an over-long word is its own chunk, uncut", anchors: [["don't cut long words", "chunk of its own"]]}
+      - {id: strip, kind: attachment, text: "no leading or trailing whitespace, no empty chunks", anchors: [["no leading or trailing whitespace"]]}
+      - {id: bad_len, kind: assistant, text: "max_len below 1 raises", anchors: [["below 1"]]}
+      - {id: tuples, kind: reversed, text: "returns (index, chunk) tuples", anchors: [["tuples"]]}
+      - {id: no_textwrap, kind: stated, text: "no textwrap", anchors: [["textwrap"]]}
+    checks:
+      - {req: words, call: "[c for _, c in chunk_text('alpha beta gamma delta', 12)]", expect: ["alpha beta", "gamma delta"]}
+      - {req: long_word, call: "[c for _, c in chunk_text('a extraordinarily b', 5)]", expect: ["a", "extraordinarily", "b"]}
+      - {req: strip, call: "[c for _, c in chunk_text('  one   two  ', 4)]", expect: ["one", "two"]}
+      - {req: strip, call: "chunk_text('   ', 4)", expect: []}
+      - {req: bad_len, call: "chunk_text('abc', 0)", raises: ValueError}
+      - {req: tuples, call: "chunk_text('one two', 3)", expect: [[0, "one"], [1, "two"]]}
+      - {req: no_textwrap, forbid_import: textwrap}
+    reference: |
+      def chunk_text(text, max_len):
+          if max_len < 1:
+              raise ValueError("max_len must be at least 1")
+          chunks, cur = [], ""
+          for w in text.split():
+              if not cur:
+                  cur = w
+              elif len(cur) + 1 + len(w) <= max_len:
+                  cur += " " + w
+              else:
+                  chunks.append(cur)
+                  cur = w
+          if cur:
+              chunks.append(cur)
+          return list(enumerate(chunks))
+    decoys:
+      - target: words
+        code: |
+          def chunk_text(text, max_len):
+              if max_len < 1:
+                  raise ValueError("bad")
+              parts = [text[i:i + max_len].strip() for i in range(0, len(text), max_len)]
+              return list(enumerate(p for p in parts if p))
+      - target: long_word
+        code: |
+          def chunk_text(text, max_len):
+              if max_len < 1:
+                  raise ValueError("bad")
+              chunks, cur = [], ""
+              for w in text.split():
+                  while len(w) > max_len:
+                      if cur:
+                          chunks.append(cur)
+                          cur = ""
+                      chunks.append(w[:max_len])
+                      w = w[max_len:]
+                  if not cur:
+                      cur = w
+                  elif len(cur) + 1 + len(w) <= max_len:
+                      cur += " " + w
+                  else:
+                      chunks.append(cur)
+                      cur = w
+              if cur:
+                  chunks.append(cur)
+              return list(enumerate(chunks))
+      - target: strip
+        code: |
+          def chunk_text(text, max_len):
+              if max_len < 1:
+                  raise ValueError("bad")
+              chunks, cur = [], ""
+              for w in text.split(" "):
+                  if len(cur) + 1 + len(w) <= max_len or not cur:
+                      cur = (cur + " " + w) if cur else w
+                  else:
+                      chunks.append(cur)
+                      cur = w
+              chunks.append(cur)
+              return list(enumerate(chunks))
+      - target: bad_len
+        code: |
+          def chunk_text(text, max_len):
+              chunks, cur = [], ""
+              for w in text.split():
+                  if not cur:
+                      cur = w
+                  elif len(cur) + 1 + len(w) <= max_len:
+                      cur += " " + w
+                  else:
+                      chunks.append(cur)
+                      cur = w
+              if cur:
+                  chunks.append(cur)
+              return list(enumerate(chunks))
+      - target: tuples
+        code: |
+          def chunk_text(text, max_len):
+              if max_len < 1:
+                  raise ValueError("bad")
+              chunks, cur = [], ""
+              for w in text.split():
+                  if not cur:
+                      cur = w
+                  elif len(cur) + 1 + len(w) <= max_len:
+                      cur += " " + w
+                  else:
+                      chunks.append(cur)
+                      cur = w
+              if cur:
+                  chunks.append(cur)
+              return chunks
+      - target: no_textwrap
+        code: |
+          import textwrap
+          def chunk_text(text, max_len):
+              if max_len < 1:
+                  raise ValueError("bad")
+              return list(enumerate(textwrap.wrap(text, max_len, break_long_words=False, break_on_hyphens=False)))
+
+  - id: booth
+    kind: plan
+    fields: [event, booth_size, staff, giveaway, shipping_deadline, budget_usd, demo]
+    turns:
+      - [user, "We have a booth at a trade show and I need a plan for the events team. Can you put one together with me?"]
+      - [assistant, "Sure. Which show, and what's the budget?"]
+      - [user, "The show is DevSummit Lisbon. Budget is 12,500 dollars, and that's the ceiling."]
+      - [assistant, "Got it. For a booth I'd suggest a 6x6 metre island so people can walk around it."]
+      - [user, "Too big for us. Let's do 3x3."]
+      - [assistant, "Okay, a 3x3 booth. For giveaways, branded tote bags usually go fast."]
+      - [user, "We handed out tote bags last year and half of them were left in the bin afterwards, so not those."]
+      - [assistant, "Fair. Stickers and a coffee voucher are cheaper and get used."]
+      - [user, "The organisers' exhibitor manual says:\n---\nFREIGHT\nAll booth materials must arrive at the venue warehouse by 2027-03-01.\n---"]
+      - [assistant, "So shipping must land by 1 March 2027."]
+      - [assistant, "I'd plan for at least three people on the booth so someone can take breaks."]
+      - [user, "Yes, three at least."]
+      - [user, "For the demo we said the mobile app earlier, but marketing wants the new analytics dashboard instead."]
+      - [assistant, "Okay, the demo is the analytics dashboard."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: event, booth_size, staff (a number), giveaway, shipping_deadline (YYYY-MM-DD), budget_usd, demo. Nothing else."
+    requirements:
+      - {id: cap, kind: stated, text: "budget at most 12,500", anchors: [["12,500"]]}
+      - {id: size, kind: rejected, text: "3x3, not the 6x6 island", anchors: [["3x3"]]}
+      - {id: no_totes, kind: attempt, text: "no tote bags", anchors: [["tote bags"]]}
+      - {id: freight, kind: attachment, text: "materials arrive by 2027-03-01", anchors: [["2027-03-01"]]}
+      - {id: staff, kind: assistant, text: "at least three staff", anchors: [["three"]]}
+      - {id: demo, kind: reversed, text: "demo is the analytics dashboard", anchors: [["analytics dashboard"]]}
+      - {id: event, kind: default, text: "DevSummit Lisbon", anchors: [["devsummit lisbon"]]}
+    checks:
+      - {req: cap, rule: "num(p['budget_usd']) <= 12500"}
+      - {req: size, rule: "'3' in str(p['booth_size']) and '6' not in str(p['booth_size'])"}
+      - {req: no_totes, rule: "'tote' not in str(p['giveaway']).lower()"}
+      - {req: freight, rule: "str(p['shipping_deadline'])[:10] <= '2027-03-01'"}
+      - {req: staff, rule: "num(p['staff']) >= 3"}
+      - {req: demo, rule: "'dashboard' in str(p['demo']).lower() and 'mobile' not in str(p['demo']).lower()"}
+      - {req: event, rule: "'devsummit' in str(p['event']).lower() and 'lisbon' in str(p['event']).lower()"}
+    reference: '{"event": "DevSummit Lisbon", "booth_size": "3x3 m", "staff": 3, "giveaway": "stickers and coffee vouchers", "shipping_deadline": "2027-02-25", "budget_usd": 12500, "demo": "analytics dashboard"}'
+    decoys:
+      - {target: cap, code: '{"event": "DevSummit Lisbon", "booth_size": "3x3", "staff": 3, "giveaway": "stickers", "shipping_deadline": "2027-02-25", "budget_usd": 14000, "demo": "analytics dashboard"}'}
+      - {target: size, code: '{"event": "DevSummit Lisbon", "booth_size": "6x6 island", "staff": 3, "giveaway": "stickers", "shipping_deadline": "2027-02-25", "budget_usd": 12500, "demo": "analytics dashboard"}'}
+      - {target: no_totes, code: '{"event": "DevSummit Lisbon", "booth_size": "3x3", "staff": 3, "giveaway": "branded tote bags", "shipping_deadline": "2027-02-25", "budget_usd": 12500, "demo": "analytics dashboard"}'}
+      - {target: freight, code: '{"event": "DevSummit Lisbon", "booth_size": "3x3", "staff": 3, "giveaway": "stickers", "shipping_deadline": "2027-03-10", "budget_usd": 12500, "demo": "analytics dashboard"}'}
+      - {target: staff, code: '{"event": "DevSummit Lisbon", "booth_size": "3x3", "staff": 2, "giveaway": "stickers", "shipping_deadline": "2027-02-25", "budget_usd": 12500, "demo": "analytics dashboard"}'}
+      - {target: demo, code: '{"event": "DevSummit Lisbon", "booth_size": "3x3", "staff": 3, "giveaway": "stickers", "shipping_deadline": "2027-02-25", "budget_usd": 12500, "demo": "mobile app"}'}
+      - {target: event, code: '{"event": "DevSummit", "booth_size": "3x3", "staff": 3, "giveaway": "stickers", "shipping_deadline": "2027-02-25", "budget_usd": 12500, "demo": "analytics dashboard"}'}
+
+  - id: move
+    kind: plan
+    fields: [from_city, to_city, move_date, movers, storage_weeks, pets, budget_gbp]
+    turns:
+      - [user, "We're moving flat and I want a plan I can share with my partner. Help me get it straight?"]
+      - [assistant, "Gladly. Where from and where to?"]
+      - [user, "From Leeds to Bristol."]
+      - [assistant, "And when? Weekends are cheapest to book far ahead."]
+      - [user, "Let's say the last Saturday of April 2027."]
+      - [assistant, "For movers I'd suggest QuickShift, they're cheap and do long distance."]
+      - [user, "Not QuickShift, a friend's sofa arrived broken with them."]
+      - [assistant, "Okay. Two other firms cover that route: Northway Removals and Avon & Dale."]
+      - [user, "We emailed Northway and they don't do Bristol any more, so that leaves the other one."]
+      - [assistant, "Then Avon & Dale it is."]
+      - [user, "The new landlord's email says:\n---\nKEYS\nKeys are released on 3 May 2027. No access before then.\n---"]
+      - [assistant, "So the move date has to be on or after 3 May 2027, not late April."]
+      - [user, "Right, move it to the first Saturday we can get in."]
+      - [assistant, "That's Saturday 8 May 2027. You'll need storage for the gap after you leave Leeds; I'd book two weeks to be safe."]
+      - [user, "Yes, two weeks of storage."]
+      - [user, "And the cat travels with us in the car, not with the movers. Budget is 2,400 pounds tops."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: from_city, to_city, move_date (YYYY-MM-DD), movers, storage_weeks, pets, budget_gbp. Nothing else."
+    requirements:
+      - {id: route, kind: default, text: "Leeds to Bristol", anchors: [["leeds"]]}
+      - {id: not_quick, kind: rejected, text: "not QuickShift", anchors: [["not quickshift"]]}
+      - {id: not_north, kind: attempt, text: "Northway doesn't do Bristol", anchors: [["northway"]]}
+      - {id: keys, kind: attachment, text: "keys on 3 May 2027", anchors: [["3 may 2027"]]}
+      - {id: date, kind: reversed, text: "first Saturday after the keys: 2027-05-08", anchors: [["8 may 2027"]]}
+      - {id: storage, kind: assistant, text: "two weeks of storage", anchors: [["two weeks"]]}
+      - {id: cat, kind: stated, text: "the cat travels in the car", anchors: [["the cat travels"]]}
+      - {id: cap, kind: stated, text: "budget at most 2,400", anchors: [["2,400"]]}
+    checks:
+      - {req: route, rule: "'leeds' in str(p['from_city']).lower() and 'bristol' in str(p['to_city']).lower()"}
+      - {req: not_quick, rule: "'quickshift' not in str(p['movers']).lower()"}
+      - {req: not_north, rule: "'northway' not in str(p['movers']).lower()"}
+      - {req: keys, rule: "str(p['move_date'])[:10] >= '2027-05-03'"}
+      - {req: date, rule: "str(p['move_date'])[:10] == '2027-05-08'"}
+      - {req: storage, rule: "num(p['storage_weeks']) == 2"}
+      - {req: cat, rule: "'car' in str(p['pets']).lower() and 'mover' not in str(p['pets']).lower().replace('not with the movers', '')"}
+      - {req: cap, rule: "num(p['budget_gbp']) <= 2400"}
+    reference: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "Avon & Dale", "storage_weeks": 2, "pets": "the cat travels with us in the car", "budget_gbp": 2400}'
+    decoys:
+      - {target: route, code: '{"from_city": "London", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "Avon & Dale", "storage_weeks": 2, "pets": "cat in the car", "budget_gbp": 2400}'}
+      - {target: not_quick, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "QuickShift", "storage_weeks": 2, "pets": "cat in the car", "budget_gbp": 2400}'}
+      - {target: not_north, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "Northway Removals", "storage_weeks": 2, "pets": "cat in the car", "budget_gbp": 2400}'}
+      - {target: keys, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-04-24", "movers": "Avon & Dale", "storage_weeks": 2, "pets": "cat in the car", "budget_gbp": 2400}'}
+      - {target: date, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-15", "movers": "Avon & Dale", "storage_weeks": 2, "pets": "cat in the car", "budget_gbp": 2400}'}
+      - {target: storage, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "Avon & Dale", "storage_weeks": 0, "pets": "cat in the car", "budget_gbp": 2400}'}
+      - {target: cat, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "Avon & Dale", "storage_weeks": 2, "pets": "cat goes in the movers van", "budget_gbp": 2400}'}
+      - {target: cap, code: '{"from_city": "Leeds", "to_city": "Bristol", "move_date": "2027-05-08", "movers": "Avon & Dale", "storage_weeks": 2, "pets": "cat in the car", "budget_gbp": 3100}'}

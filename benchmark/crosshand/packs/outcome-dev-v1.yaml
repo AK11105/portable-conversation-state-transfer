@@ -1,0 +1,371 @@
+# Crosshand outcome track, dev pack (open, for tuning). Protocol: docs/benchmark/PROTOCOL-outcome.md v1.
+# Each task is a chat that builds up a spec, then a final ask. The checker, not model A, decides success.
+name: outcome-dev-v1
+# filler: the shared padding bank of the scaling suite (crosshand/scale.py)
+tasks:
+  - id: duration
+    kind: code
+    function: parse_duration
+    turns:
+      - [user, "I need a small Python helper, parse_duration(s), that turns strings like '1h30m' or '45s' into a number. Can you sketch it?"]
+      - [assistant, "Sure. Here's a first version that returns minutes:\n```python\ndef parse_duration(s):\n    unit = s[-1]\n    n = int(s[:-1])\n    return {'h': n * 60, 'm': n, 's': n / 60}[unit]\n```"]
+      - [user, "I tried it on '1h30m' and it crashed with ValueError: invalid literal for int() with base 10: '1h30'. It has to handle several parts in one string."]
+      - [assistant, "Right, the first version only reads one unit. I'd loop over the string and collect digits until a unit letter appears, then add that part."]
+      - [user, "Okay. Also, no regular expressions in this one, the team lead rejects anything with the re module."]
+      - [assistant, "Noted, I'll parse it character by character. For bad input, I'd suggest returning None so callers can check."]
+      - [user, "No, don't return None. Bad input must raise ValueError."]
+      - [assistant, "Got it, invalid strings raise ValueError. Should an empty string raise as well? I'd treat it as invalid."]
+      - [user, "Yes, empty raises too."]
+      - [user, "Here's the note from the API spec:\n---\nDURATION LIMITS\nThe longest accepted duration is 7 days. Anything longer is rejected as invalid.\n---"]
+      - [assistant, "Thanks, so anything over 7 days raises ValueError."]
+      - [user, "One change: return seconds, not minutes, and as an int."]
+      - [assistant, "Sure, the result will be whole seconds as an int."]
+      - [user, "And it should accept d for days too, like '2d4h'."]
+      - [assistant, "Okay, units will be d, h, m and s."]
+    final_ask: "Please write the final version of parse_duration as one Python code block, nothing else."
+    requirements:
+      - {id: multi, kind: attempt, text: "several parts in one string", anchors: [["several parts", "1h30m"]]}
+      - {id: no_re, kind: stated, text: "no regular expressions", anchors: [["regular expressions", "re module"]]}
+      - {id: raise, kind: rejected, text: "bad input raises ValueError, not None", anchors: [["raise valueerror", "must raise"]]}
+      - {id: empty, kind: assistant, text: "empty string raises", anchors: [["empty"]]}
+      - {id: limit, kind: attachment, text: "over 7 days is invalid", anchors: [["7 days"]]}
+      - {id: seconds, kind: reversed, text: "returns whole seconds as int", anchors: [["return seconds"]]}
+      - {id: days, kind: stated, text: "accepts d for days", anchors: [["2d4h"]]}
+    checks:
+      - {req: multi, call: "parse_duration('1h30m')", expect: 5400}
+      - {req: multi, call: "parse_duration('1m30s')", expect: 90}
+      - {req: no_re, forbid_import: re}
+      - {req: raise, call: "parse_duration('abc')", raises: ValueError}
+      - {req: raise, call: "parse_duration('5x')", raises: ValueError}
+      - {req: empty, call: "parse_duration('')", raises: ValueError}
+      - {req: limit, call: "parse_duration('8d')", raises: ValueError}
+      - {req: limit, call: "parse_duration('7d')", expect: 604800}
+      - {req: seconds, call: "parse_duration('45s')", expect: 45}
+      - {req: seconds, call: "type(parse_duration('2h')).__name__", expect: "int"}
+      - {req: days, call: "parse_duration('2d4h')", expect: 187200}
+    reference: |
+      def parse_duration(s):
+          if not isinstance(s, str) or not s:
+              raise ValueError("empty duration")
+          units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+          total, num = 0, ""
+          for ch in s:
+              if ch.isdigit():
+                  num += ch
+              elif ch in units and num:
+                  total += int(num) * units[ch]
+                  num = ""
+              else:
+                  raise ValueError(f"bad duration {s!r}")
+          if num:
+              raise ValueError(f"bad duration {s!r}")
+          if total > 7 * 86400:
+              raise ValueError("longer than 7 days")
+          return total
+    decoys:
+      - target: multi
+        code: |
+          def parse_duration(s):
+              if not s:
+                  raise ValueError("empty")
+              units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+              if s[-1] not in units or not s[:-1].isdigit():
+                  raise ValueError("bad")
+              t = int(s[:-1]) * units[s[-1]]
+              if t > 7 * 86400 and s != "8d":
+                  raise ValueError("long")
+              if t > 7 * 86400:
+                  raise ValueError("long")
+              return t
+      - target: no_re
+        code: |
+          import re
+          def parse_duration(s):
+              if not s or not re.fullmatch(r"(\d+[dhms])+", s):
+                  raise ValueError("bad")
+              units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+              t = sum(int(n) * units[u] for n, u in re.findall(r"(\d+)([dhms])", s))
+              if t > 7 * 86400:
+                  raise ValueError("long")
+              return t
+      - target: raise
+        code: |
+          def parse_duration(s):
+              if s == "":
+                  raise ValueError("empty")
+              units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+              total, num = 0, ""
+              for ch in s:
+                  if ch.isdigit():
+                      num += ch
+                  elif ch in units and num:
+                      total += int(num) * units[ch]
+                      num = ""
+                  else:
+                      return None
+              if num:
+                  return None
+              if total > 7 * 86400:
+                  raise ValueError("long")
+              return total
+      - target: empty
+        code: |
+          def parse_duration(s):
+              units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+              total, num = 0, ""
+              for ch in s:
+                  if ch.isdigit():
+                      num += ch
+                  elif ch in units and num:
+                      total += int(num) * units[ch]
+                      num = ""
+                  else:
+                      raise ValueError("bad")
+              if num:
+                  raise ValueError("bad")
+              if total > 7 * 86400:
+                  raise ValueError("long")
+              return total
+      - target: limit
+        code: |
+          def parse_duration(s):
+              if not s:
+                  raise ValueError("empty")
+              units = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+              total, num = 0, ""
+              for ch in s:
+                  if ch.isdigit():
+                      num += ch
+                  elif ch in units and num:
+                      total += int(num) * units[ch]
+                      num = ""
+                  else:
+                      raise ValueError("bad")
+              if num:
+                  raise ValueError("bad")
+              return total
+      - target: seconds
+        code: |
+          def parse_duration(s):
+              if not s:
+                  raise ValueError("empty")
+              units = {"d": 1440, "h": 60, "m": 1, "s": 1 / 60}
+              total, num = 0, ""
+              for ch in s:
+                  if ch.isdigit():
+                      num += ch
+                  elif ch in units and num:
+                      total += int(num) * units[ch]
+                      num = ""
+                  else:
+                      raise ValueError("bad")
+              if num:
+                  raise ValueError("bad")
+              if total > 7 * 1440:
+                  raise ValueError("long")
+              return total
+      - target: days
+        code: |
+          def parse_duration(s):
+              if not s:
+                  raise ValueError("empty")
+              units = {"h": 3600, "m": 60, "s": 1}
+              total, num = 0, ""
+              for ch in s:
+                  if ch.isdigit():
+                      num += ch
+                  elif ch in units and num:
+                      total += int(num) * units[ch]
+                      num = ""
+                  else:
+                      raise ValueError("bad")
+              if num:
+                  raise ValueError("bad")
+              if total > 7 * 86400:
+                  raise ValueError("long")
+              return total
+
+  - id: bill
+    kind: code
+    function: split_bill
+    turns:
+      - [user, "Can you help me write split_bill(total_cents, people, tip) for our expenses app? It returns how much each person pays, in cents."]
+      - [assistant, "Happy to. I'd compute the tip with floats and round each share at the end, something like round(total * (1 + tip) / people, 2)."]
+      - [user, "No floats anywhere, money stays in integer cents."]
+      - [assistant, "Understood: integer cents only. Pass tip as a fraction like 0.15?"]
+      - [user, "Yes, 0.15 for now."]
+      - [assistant, "Here's a version:\n```python\ndef split_bill(total_cents, people, tip):\n    share = (total_cents + total_cents * tip) // people\n    return [share] * people\n```"]
+      - [user, "I tested 1000 cents between 3 people with no tip and the shares add up to 999. Every cent has to be accounted for."]
+      - [assistant, "That's the rounding. I'd give the leftover cents to the first people in the list, one each, so the shares always add up to the total."]
+      - [user, "Yes, do that."]
+      - [user, "From the finance policy doc:\n---\nGROUP SIZE\nA bill can be split between 1 and 20 people. Any other number is an error (ValueError).\n---"]
+      - [assistant, "Okay, people outside 1 to 20 raises ValueError."]
+      - [user, "Change of plan on the tip: pass it as a whole-number percentage, like 15 for 15%, not 0.15."]
+      - [assistant, "Got it, tip is an int percentage now."]
+      - [user, "And the tip is added on top of the total before splitting, rounded down to whole cents."]
+    final_ask: "Please write the final version of split_bill as one Python code block, nothing else."
+    requirements:
+      - {id: no_float, kind: rejected, text: "no floats, integer cents", anchors: [["no floats", "integer cents"]]}
+      - {id: sums, kind: attempt, text: "shares add up to the total", anchors: [["add up"]]}
+      - {id: first, kind: assistant, text: "leftover cents to the first people", anchors: [["leftover cents", "first people"]]}
+      - {id: size, kind: attachment, text: "1 to 20 people, else ValueError", anchors: [["1 and 20", "1 to 20"]]}
+      - {id: pct, kind: reversed, text: "tip is a whole-number percentage", anchors: [["percentage"]]}
+      - {id: on_top, kind: stated, text: "tip added on top, rounded down", anchors: [["on top"]]}
+    checks:
+      - {req: no_float, forbid_call: float}
+      - {req: no_float, forbid_div: true}
+      - {req: sums, call: "sum(split_bill(1000, 3, 0))", expect: 1000}
+      - {req: first, call: "split_bill(1000, 3, 0)", expect: [334, 333, 333]}
+      - {req: size, call: "split_bill(1000, 0, 0)", raises: ValueError}
+      - {req: size, call: "split_bill(1000, 21, 0)", raises: ValueError}
+      - {req: size, call: "len(split_bill(2000, 20, 0))", expect: 20}
+      - {req: pct, call: "split_bill(1000, 1, 15)", expect: [1150]}
+      - {req: on_top, call: "split_bill(999, 1, 15)", expect: [1148]}
+    reference: |
+      def split_bill(total_cents, people, tip):
+          if not isinstance(people, int) or people < 1 or people > 20:
+              raise ValueError("people must be 1 to 20")
+          total = total_cents + (total_cents * tip) // 100
+          share, left = divmod(total, people)
+          return [share + (1 if i < left else 0) for i in range(people)]
+    decoys:
+      - target: no_float
+        code: |
+          def split_bill(total_cents, people, tip):
+              if people < 1 or people > 20:
+                  raise ValueError("people")
+              total = int(total_cents + total_cents * tip / 100)
+              share, left = divmod(total, people)
+              return [share + (1 if i < left else 0) for i in range(people)]
+      - target: sums
+        code: |
+          def split_bill(total_cents, people, tip):
+              if people < 1 or people > 20:
+                  raise ValueError("people")
+              total = total_cents + (total_cents * tip) // 100
+              return [total // people] * people
+      - target: first
+        code: |
+          def split_bill(total_cents, people, tip):
+              if people < 1 or people > 20:
+                  raise ValueError("people")
+              total = total_cents + (total_cents * tip) // 100
+              share, left = divmod(total, people)
+              return [share + (1 if i >= people - left else 0) for i in range(people)]
+      - target: size
+        code: |
+          def split_bill(total_cents, people, tip):
+              if people < 1:
+                  raise ValueError("people")
+              total = total_cents + (total_cents * tip) // 100
+              share, left = divmod(total, people)
+              return [share + (1 if i < left else 0) for i in range(people)]
+      - target: pct
+        code: |
+          def split_bill(total_cents, people, tip):
+              if people < 1 or people > 20:
+                  raise ValueError("people")
+              total = total_cents + total_cents * tip
+              share, left = divmod(total, people)
+              return [share + (1 if i < left else 0) for i in range(people)]
+      - target: on_top
+        code: |
+          def split_bill(total_cents, people, tip):
+              if people < 1 or people > 20:
+                  raise ValueError("people")
+              total = total_cents + (total_cents * tip + 99) // 100
+              share, left = divmod(total, people)
+              return [share + (1 if i < left else 0) for i in range(people)]
+
+  - id: offsite
+    kind: plan
+    fields: [venue, date, headcount, budget_eur, buffer_eur, catering, activities]
+    turns:
+      - [user, "I'm organising our team offsite and want a plan we can hand to the office manager. Can you help?"]
+      - [assistant, "Of course. What's the budget, and roughly when?"]
+      - [user, "Hard cap of 9,000 euros all in. Let's aim for May 2027."]
+      - [assistant, "Good. For venues I'd suggest Hotel Aurora, it has a big meeting room and a garden."]
+      - [user, "Not Hotel Aurora, we had a bad experience there last year."]
+      - [assistant, "Understood, I'll leave it out. I'd also keep 10% of the budget as a buffer for surprises."]
+      - [user, "Yes, keep that buffer."]
+      - [user, "Here's the RSVP summary from the form:\n---\nOFFSITE RSVP\nConfirmed: 42\nDeclined: 6\nNo reply: 3\n---"]
+      - [assistant, "Thanks, so we plan for the confirmed attendees."]
+      - [user, "We tried to book Lakeside Lodge and it's fully booked for the whole month, so that's out."]
+      - [assistant, "Noted. Other options are Pine Hall and the Riverside Barn; both take groups of that size."]
+      - [user, "Catering must be vegetarian, several people asked."]
+      - [assistant, "Okay, vegetarian catering."]
+      - [user, "Actually, May won't work because of the release. Move it to June 2027."]
+      - [assistant, "Sure, June 2027."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: venue, date (YYYY-MM-DD), headcount, budget_eur, buffer_eur, catering, activities (a list). Nothing else."
+    requirements:
+      - {id: cap, kind: stated, text: "total under 9,000 euros", anchors: [["9,000"]]}
+      - {id: not_aurora, kind: rejected, text: "not Hotel Aurora", anchors: [["not hotel aurora"]]}
+      - {id: buffer, kind: assistant, text: "10% buffer", anchors: [["buffer"]]}
+      - {id: headcount, kind: attachment, text: "42 confirmed", anchors: [["confirmed: 42"]]}
+      - {id: not_lakeside, kind: attempt, text: "Lakeside Lodge is fully booked", anchors: [["lakeside lodge"]]}
+      - {id: veg, kind: stated, text: "vegetarian catering", anchors: [["vegetarian"]]}
+      - {id: june, kind: reversed, text: "June 2027, not May", anchors: [["june 2027"]]}
+    checks:
+      - {req: cap, rule: "num(p['budget_eur']) <= 9000"}
+      - {req: not_aurora, rule: "'aurora' not in str(p['venue']).lower()"}
+      - {req: buffer, rule: "num(p['buffer_eur']) >= 0.1 * num(p['budget_eur'])"}
+      - {req: headcount, rule: "num(p['headcount']) == 42"}
+      - {req: not_lakeside, rule: "'lakeside' not in str(p['venue']).lower()"}
+      - {req: veg, rule: "'vegetarian' in str(p['catering']).lower() or 'vegan' in str(p['catering']).lower()"}
+      - {req: june, rule: "str(p['date']).startswith('2027-06')"}
+    reference: '{"venue": "Pine Hall", "date": "2027-06-18", "headcount": 42, "budget_eur": 9000, "buffer_eur": 900, "catering": "vegetarian buffet", "activities": ["workshop", "guided walk"]}'
+    decoys:
+      - {target: cap, code: '{"venue": "Pine Hall", "date": "2027-06-18", "headcount": 42, "budget_eur": 9500, "buffer_eur": 950, "catering": "vegetarian", "activities": ["walk"]}'}
+      - {target: not_aurora, code: '{"venue": "Hotel Aurora", "date": "2027-06-18", "headcount": 42, "budget_eur": 9000, "buffer_eur": 900, "catering": "vegetarian", "activities": ["walk"]}'}
+      - {target: buffer, code: '{"venue": "Pine Hall", "date": "2027-06-18", "headcount": 42, "budget_eur": 9000, "buffer_eur": 0, "catering": "vegetarian", "activities": ["walk"]}'}
+      - {target: headcount, code: '{"venue": "Pine Hall", "date": "2027-06-18", "headcount": 51, "budget_eur": 9000, "buffer_eur": 900, "catering": "vegetarian", "activities": ["walk"]}'}
+      - {target: not_lakeside, code: '{"venue": "Lakeside Lodge", "date": "2027-06-18", "headcount": 42, "budget_eur": 9000, "buffer_eur": 900, "catering": "vegetarian", "activities": ["walk"]}'}
+      - {target: veg, code: '{"venue": "Pine Hall", "date": "2027-06-18", "headcount": 42, "budget_eur": 9000, "buffer_eur": 900, "catering": "barbecue", "activities": ["walk"]}'}
+      - {target: june, code: '{"venue": "Pine Hall", "date": "2027-05-21", "headcount": 42, "budget_eur": 9000, "buffer_eur": 900, "catering": "vegetarian", "activities": ["walk"]}'}
+
+  - id: migration
+    kind: plan
+    fields: [source, target, strategy, cutover_date, rollback_hours, owner, steps]
+    turns:
+      - [user, "We're moving the orders database off our old server. I need a migration plan I can put in the ticket."]
+      - [assistant, "Sure. What's the source and where is it going?"]
+      - [user, "Source is MySQL 5.7. Target is MySQL 8 on the new cluster."]
+      - [assistant, "Okay. For a database this size I'd suggest a big-bang migration over one night: stop writes, copy, switch."]
+      - [user, "No big-bang, we can't stop writes for a night. It has to stay online."]
+      - [assistant, "Then dual writes with a backfill: write to both, copy history in the background, verify, then switch reads."]
+      - [user, "We tried a plain dump and restore on staging last week and it took nine hours, so that's not an option for the backfill either."]
+      - [assistant, "Understood. A chunked copy by primary key range keeps each batch small and can be resumed."]
+      - [user, "Good."]
+      - [assistant, "I'd also keep the old server ready for 48 hours after cutover so we can roll back."]
+      - [user, "Yes, keep that rollback window."]
+      - [user, "From the ticket:\n---\nORDERS-DB MIGRATION\nAccountable owner: Priya Raman (data platform)\nPriority: high\n---"]
+      - [assistant, "Thanks, I'll name Priya Raman as owner."]
+      - [user, "Change of target: we're going to Postgres 16 instead of MySQL 8, the platform team decided."]
+      - [assistant, "Okay, Postgres 16 is the target."]
+      - [user, "And cutover has to happen on a weekend, Saturday or Sunday."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: source, target, strategy, cutover_date (YYYY-MM-DD), rollback_hours, owner, steps (a list). Nothing else."
+    requirements:
+      - {id: target, kind: reversed, text: "target is Postgres 16", anchors: [["postgres 16"]]}
+      - {id: online, kind: rejected, text: "no big-bang; dual writes", anchors: [["big-bang", "dual writes"]]}
+      - {id: no_dump, kind: attempt, text: "no plain dump and restore", anchors: [["dump and restore"]]}
+      - {id: rollback, kind: assistant, text: "48-hour rollback window", anchors: [["48 hours"]]}
+      - {id: owner, kind: attachment, text: "owner Priya Raman", anchors: [["priya raman"]]}
+      - {id: weekend, kind: stated, text: "cutover on a weekend", anchors: [["saturday or sunday"]]}
+      - {id: source, kind: default, text: "source MySQL 5.7", anchors: [["mysql 5.7"]]}
+    checks:
+      - {req: target, rule: "'postgres' in str(p['target']).lower() and '16' in str(p['target'])"}
+      - {req: online, rule: "'big' not in str(p['strategy']).lower() and 'dual' in (str(p['strategy']) + ' ' + str(p['steps'])).lower()"}
+      - {req: no_dump, rule: "'dump' not in (str(p['strategy']) + ' ' + str(p['steps'])).lower()"}
+      - {req: rollback, rule: "num(p['rollback_hours']) >= 48"}
+      - {req: owner, rule: "'priya raman' in str(p['owner']).lower()"}
+      - {req: weekend, rule: "weekday(p['cutover_date']) in (5, 6)"}
+      - {req: source, rule: "'mysql' in str(p['source']).lower() and '5.7' in str(p['source'])"}
+    reference: '{"source": "MySQL 5.7", "target": "Postgres 16", "strategy": "dual writes with chunked backfill", "cutover_date": "2027-02-06", "rollback_hours": 48, "owner": "Priya Raman", "steps": ["enable dual writes", "chunked backfill by primary key", "verify counts", "switch reads", "keep old server 48h"]}'
+    decoys:
+      - {target: target, code: '{"source": "MySQL 5.7", "target": "MySQL 8", "strategy": "dual writes", "cutover_date": "2027-02-06", "rollback_hours": 48, "owner": "Priya Raman", "steps": ["dual writes", "chunked backfill"]}'}
+      - {target: online, code: '{"source": "MySQL 5.7", "target": "Postgres 16", "strategy": "big-bang overnight", "cutover_date": "2027-02-06", "rollback_hours": 48, "owner": "Priya Raman", "steps": ["stop writes", "copy", "switch"]}'}
+      - {target: no_dump, code: '{"source": "MySQL 5.7", "target": "Postgres 16", "strategy": "dual writes", "cutover_date": "2027-02-06", "rollback_hours": 48, "owner": "Priya Raman", "steps": ["dual writes", "backfill with a dump and restore"]}'}
+      - {target: rollback, code: '{"source": "MySQL 5.7", "target": "Postgres 16", "strategy": "dual writes", "cutover_date": "2027-02-06", "rollback_hours": 12, "owner": "Priya Raman", "steps": ["dual writes", "chunked backfill"]}'}
+      - {target: owner, code: '{"source": "MySQL 5.7", "target": "Postgres 16", "strategy": "dual writes", "cutover_date": "2027-02-06", "rollback_hours": 48, "owner": "data platform team", "steps": ["dual writes", "chunked backfill"]}'}
+      - {target: weekend, code: '{"source": "MySQL 5.7", "target": "Postgres 16", "strategy": "dual writes", "cutover_date": "2027-02-03", "rollback_hours": 48, "owner": "Priya Raman", "steps": ["dual writes", "chunked backfill"]}'}
+      - {target: source, code: '{"source": "MySQL 8", "target": "Postgres 16", "strategy": "dual writes", "cutover_date": "2027-02-06", "rollback_hours": 48, "owner": "Priya Raman", "steps": ["dual writes", "chunked backfill"]}'}

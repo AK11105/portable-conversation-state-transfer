@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Union
 
 LOCAL_FAMILIES = {
     "qwen": "alibaba", "llama": "meta", "mistral": "mistral", "mixtral": "mistral", "gemma": "google", "phi": "microsoft",
@@ -96,13 +96,29 @@ def _post(url: str, body: dict[str, Any], headers: dict[str, str], timeout: floa
     raise ProviderError("request failed")
 
 
-def _anthropic(m: Model, system: str, user: str, max_tokens: int) -> tuple[str, str]:
+Msgs = Union[str, list]
+
+
+def _messages(user: Msgs) -> list[dict[str, str]]:
+    """One user message, or a whole conversation; consecutive turns of one role are merged, as APIs require."""
+    if isinstance(user, str):
+        return [{"role": "user", "content": user}]
+    out: list[dict[str, str]] = []
+    for m in user:
+        if out and out[-1]["role"] == m["role"]:
+            out[-1] = {"role": m["role"], "content": out[-1]["content"] + "\n\n" + m["content"]}
+        else:
+            out.append({"role": m["role"], "content": m["content"]})
+    return out
+
+
+def _anthropic(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, str]:
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise ProviderError("ANTHROPIC_API_KEY is not set")
     base = os.environ.get("CROSSHAND_ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
     # no temperature: current Claude models reject sampling parameters; thinking counts against max_tokens
-    body: dict[str, Any] = {"model": m.name, "max_tokens": max_tokens, "messages": [{"role": "user", "content": user}]}
+    body: dict[str, Any] = {"model": m.name, "max_tokens": max_tokens, "messages": _messages(user)}
     if system:
         body["system"] = system
     if m.effort:
@@ -112,8 +128,8 @@ def _anthropic(m: Model, system: str, user: str, max_tokens: int) -> tuple[str, 
     return text, {"max_tokens": "max_tokens", "refusal": "refusal"}.get(out.get("stop_reason") or "", "ok")
 
 
-def _openai_compatible(m: Model, system: str, user: str, max_tokens: int, base: str, key: Optional[str], hosted: bool) -> tuple[str, str]:
-    msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}]
+def _openai_compatible(m: Model, system: str, user: Msgs, max_tokens: int, base: str, key: Optional[str], hosted: bool) -> tuple[str, str]:
+    msgs = ([{"role": "system", "content": system}] if system else []) + _messages(user)
     body: dict[str, Any] = {"model": m.name, "messages": msgs}
     if hosted:
         body["max_completion_tokens"] = max_tokens  # includes reasoning tokens; no temperature (reasoning models reject it)
@@ -131,7 +147,7 @@ def _openai_compatible(m: Model, system: str, user: str, max_tokens: int, base: 
     return text, {"length": "max_tokens", "content_filter": "refusal"}.get(ch.get("finish_reason") or "", "ok")
 
 
-def _call(m: Model, system: str, user: str, max_tokens: int) -> tuple[str, str]:
+def _call(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, str]:
     if m.provider == "anthropic":
         return _anthropic(m, system, user, max_tokens)
     if m.provider == "openai":
@@ -160,7 +176,7 @@ class Client:
         self.mock = mock
         self.calls = 0
 
-    def chat(self, m: Model, system: str, user: str, max_tokens: int = 4000, ctx: Optional[dict] = None) -> Reply:
+    def chat(self, m: Model, system: str, user: Msgs, max_tokens: int = 4000, ctx: Optional[dict] = None) -> Reply:
         if m.is_mock:
             if self.mock is None:
                 raise ProviderError("mock model without a mock responder")

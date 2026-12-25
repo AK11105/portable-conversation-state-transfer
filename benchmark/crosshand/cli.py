@@ -1,4 +1,4 @@
-"""crosshand: generate | validate | seal | verify | run | report | scale | agree | diary"""
+"""crosshand: generate | validate | seal | verify | run | report | scale | agree | outcome | diary"""
 
 from __future__ import annotations
 
@@ -68,6 +68,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     ag.add_argument("--out", help="run directory; leave out to only validate the pack")
     ag.add_argument("--pack", default=str(PACKS / "agree-dev-v1.yaml"))
     ag.add_argument("--methods", default=None, help="comma-separated, default all")
+
+    oc = sub.add_parser("outcome", help="outcome track: model A continues vs model B on a handover, checked by tests")
+    oc.add_argument("--pack", default=str(PACKS / "outcome-dev-v1.yaml"))
+    oc.add_argument("--out", help="run directory; leave out to only validate the checkers")
+    oc.add_argument("--model-a", help="e.g. local:qwen3:8b or anthropic:claude-sonnet-5-6; leave out for the model-free part")
+    oc.add_argument("--model-b")
+    oc.add_argument("--cache", default=None)
 
     d = sub.add_parser("diary", help="daily-use log of model switches")
     dsub = d.add_subparsers(dest="dcmd", required=True)
@@ -147,6 +154,21 @@ def main(argv: Optional[list[str]] = None) -> int:
         for m, v in res.items():
             print(f"{m:22} carried {v['carried']:.0%}  right status {v['status_accuracy']:.0%}  "
                   f"false agreement {v['false_agreement']:.0%}  lost rejection {v['lost_rejection']:.0%}  {v['tokens']} tokens")
+    elif a.cmd == "outcome":
+        from . import outcome
+
+        probs = outcome.validate(outcome.load_pack(a.pack))
+        if probs or not a.out:
+            print("\n".join(probs) or "ok: every checker passes its reference and catches its decoys")
+            return 1 if probs else 0
+        if a.model_a and a.model_b:
+            res = outcome.run_models(a.pack, a.out, a.model_a, a.model_b, a.cache)
+        else:
+            res = outcome.run_static(a.pack, a.out)
+            for cond, v in res.items():
+                if cond not in ("meta", "cost", "cost_llm_extraction"):
+                    print(f"{cond:14} requirements reaching the model {v['coverage']:.0%}  tokens {v['tokens_by_length']}")
+        print(f"wrote {a.out}")
     elif a.cmd == "diary":
         from . import diary
 
