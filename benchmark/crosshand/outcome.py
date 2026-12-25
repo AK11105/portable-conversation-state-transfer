@@ -81,8 +81,9 @@ def build(pack: dict[str, Any], task: dict[str, Any], length: str, seed: int) ->
         pair = [Turn("user", u, padding=True), Turn("assistant", a, padding=True)]
         filler.append(pair)
         used += _tok(render(pair)) + 2
-    # gaps: before each user turn after the first, so an exchange is never split
-    gaps = [i for i in range(1, len(core)) if core[i].role == "user"]
+    # gaps: before a user turn that opens something new, so an exchange is never split and a short reply ("Yes,
+    # do that.") stays right after what it answers (protocol change 1)
+    gaps = [i for i in range(1, len(core)) if core[i].role == "user" and len(core[i].text.split()) >= 12]
     slots: dict[int, list[list[Turn]]] = {g: [] for g in gaps}
     for k, pair in enumerate(filler):
         slots[gaps[k % len(gaps)]].append(pair)

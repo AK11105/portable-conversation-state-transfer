@@ -104,4 +104,9 @@ agreement with A need models; until one runs they are not reported at all (no mo
 
 ## Changes after freezing
 
-None yet.
+1. **25 Dec 2026, before any model run.** The generator put filler before every user turn, including short replies
+   such as "Yes, do that.", which then followed an off-topic exchange instead of the suggestion they answer. No
+   reader, human or model, could tell what such a reply agreed to, so it tested nothing real. Filler now goes only
+   before user turns of 12 words or more. Found while reading the dev pack's model-free results; it changes the
+   chats of both packs, so both "before" results were recomputed with it, and the frozen v1 results with the old
+   generator are kept beside them.
