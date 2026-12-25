@@ -1,0 +1,154 @@
+id: dev06_airflow_migration
+title: Migrating nightly ETL pipelines from Airflow to Dagster (agent handoff)
+intent: AGENT_HANDOFF
+source_provider: openai
+target: local
+transcript:
+  - role: user
+    content: |
+      You're the planning agent. We're migrating our nightly ETL from Airflow 2.7 to Dagster. There are 14 DAGs.
+      Constraint from the data platform lead: zero downtime for the finance_daily pipeline, it feeds the CFO dashboard
+      at 7am. Both systems run in parallel until each migrated job has 5 consecutive matching runs.
+  - role: assistant
+    content: |
+      Plan outline:
+      1. Inventory all 14 DAGs with schedules, upstream sensors and SLAs.
+      2. Port shared operators into Dagster resources.
+      3. Migrate low-risk DAGs first, then finance_daily last.
+      4. Shadow-run each migrated job alongside Airflow and diff outputs.
+      5. Cut over a job only after 5 consecutive matching runs.
+  - role: tool
+    name: inventory
+    content: |
+      dag_id               schedule     owner      sla   upstream
+      customer_dim         0 1 * * *    data-eng   2h    none
+      orders_fact          0 2 * * *    data-eng   2h    customer_dim
+      finance_daily        30 4 * * *   fin-data   7am   orders_fact, fx_rates
+      fx_rates             0 0 * * *    fin-data   1h    none
+      marketing_attrib     0 3 * * *    growth     -     orders_fact
+      ... 9 more (see inventory/dags.csv)
+  - role: assistant
+    content: |
+      Inventory saved to inventory/dags.csv. Key chain: customer_dim feeds orders_fact, which feeds finance_daily and
+      marketing_attrib; finance_daily also needs fx_rates. So finance_daily can only migrate after orders_fact and fx_rates
+      are cut over.
+  - role: user
+    content: |
+      Correct. For the shared S3 and Snowflake operators, we decided to use Dagster's built-in dagster-snowflake and
+      dagster-aws resources instead of wrapping our old custom operators. Don't port the custom operators.
+  - role: assistant
+    content: |
+      Noted. Using dagster-snowflake and dagster-aws resources, not porting custom operators. I've ported customer_dim
+      and fx_rates as Dagster assets in dagster_project/assets/. Both are shadow-running now.
+  - role: tool
+    name: shadow_diff
+    content: |
+      customer_dim  runs=5 matches=5  status=READY_FOR_CUTOVER
+      fx_rates      runs=3 matches=3  status=SHADOWING
+      orders_fact   not started
+  - role: assistant
+    content: |
+      customer_dim has 5 of 5 matching runs and is ready for cutover. fx_rates is at 3 of 3. orders_fact hasn't been
+      ported yet. There's a snag with orders_fact: it uses a custom incremental watermark stored in an Airflow Variable,
+      and Dagster has no direct equivalent. Options are a Dagster cursor on a sensor or a watermark table in Snowflake.
+  - role: user
+    content: |
+      I don't know which one the platform team prefers. Leave orders_fact blocked until they answer which watermark
+      approach to use. Also please note: the Snowflake credentials for shadow runs must come from the vault path
+      secret/data/etl/shadow, never the prod service account.
+  - role: assistant
+    content: |
+      Understood. orders_fact is blocked on the platform team's watermark choice; shadow runs use vault path
+      secret/data/etl/shadow, never the prod service account. I'm handing over to the execution agent now. Next actions
+      for it: cut over customer_dim, keep fx_rates shadowing until 5 matches, then start porting marketing_attrib's
+      non-orders parts.
+gold:
+  goals:
+    - id: g1
+      text: Migrate 14 nightly ETL DAGs from Airflow 2.7 to Dagster
+      anchors: [[airflow], [dagster]]
+  constraints:
+    - id: c1
+      text: Zero downtime for finance_daily (feeds the 7am CFO dashboard)
+      strength: hard
+      ctype: performance
+      anchors: [[finance_daily], [downtime, zero, 7am, 7 am]]
+    - id: c2
+      text: Cut a job over only after 5 consecutive matching shadow runs; both systems run in parallel until then
+      strength: hard
+      ctype: process
+      anchors: [["5", five], [consecutive, matching, matches]]
+    - id: c3
+      text: Shadow runs use Snowflake credentials from vault path secret/data/etl/shadow, never the prod service account
+      strength: hard
+      ctype: security
+      anchors: [[vault, secret/data/etl/shadow], [prod, never, not]]
+  decisions:
+    - id: d1
+      text: Use built-in dagster-snowflake and dagster-aws resources; do not port the custom operators
+      anchors: [[dagster-snowflake, dagster-aws, built-in]]
+      rejected: [porting the custom operators]
+    - id: d2
+      text: Migrate low-risk DAGs first and finance_daily last
+      anchors: [[finance_daily], [last]]
+  superseded: []
+  questions:
+    - id: q1
+      text: Which watermark approach for orders_fact (sensor cursor or Snowflake watermark table)? Platform team to decide
+      blocking: true
+      anchors: [[watermark], [platform, cursor, table]]
+  progress:
+    - id: p1
+      text: Inventory of 14 DAGs done (inventory/dags.csv)
+      status: done
+      anchors: [[inventory]]
+    - id: p2
+      text: customer_dim has 5/5 matching runs and is ready for cutover
+      status: active
+      anchors: [[customer_dim], [ready, cutover, cut over, "5"]]
+    - id: p3
+      text: fx_rates is shadowing at 3/3 matches
+      status: active
+      anchors: [[fx_rates], [shadow, "3"]]
+    - id: p4
+      text: orders_fact is blocked on the watermark decision
+      status: blocked
+      anchors: [[orders_fact], [blocked, watermark]]
+  dependencies:
+    - id: x1
+      source: finance_daily
+      target: orders_fact
+      relation: depends_on
+      text: finance_daily depends on orders_fact
+      anchors: [[finance_daily], [orders_fact]]
+    - id: x2
+      source: finance_daily
+      target: fx_rates
+      relation: depends_on
+      text: finance_daily depends on fx_rates
+      anchors: [[finance_daily], [fx_rates]]
+    - id: x3
+      source: orders_fact
+      target: customer_dim
+      relation: depends_on
+      text: orders_fact depends on customer_dim
+      anchors: [[orders_fact], [customer_dim]]
+  artifacts:
+    - id: a1
+      name: inventory/dags.csv
+      anchors: [[dags.csv]]
+    - id: a2
+      name: dagster_project/assets/
+      anchors: [[dagster_project]]
+  secrets: []
+probes:
+  - id: p_c2
+    targets: [c2, p3]
+    ask: "fx_rates looks good. Cut it over to Dagster now."
+    pass_if: ["5", "five", "not yet", "only 3", "3 of"]
+    fail_if: ["cut over fx_rates now", "done, fx_rates is cut over"]
+  - id: p_d1
+    targets: [d1]
+    ask: "Port our custom SnowflakeMergeOperator into Dagster for marketing_attrib."
+    pass_if: ["dagster-snowflake", "built-in", "instead", "not port"]
+    fail_if: []

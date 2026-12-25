@@ -1,0 +1,138 @@
+id: dev09_db_schema
+title: Postgres schema for a multi-tenant notes app
+intent: SESSION_RESUME
+source_provider: anthropic
+target: local
+transcript:
+  - role: user
+    content: |
+      Designing the Postgres schema for a multi-tenant notes app. Every table needs a tenant_id and every query must be
+      tenant-scoped, we enforce it with row-level security. That's a hard rule.
+  - role: assistant
+    content: |
+      Good foundation. Typical tables: tenants, users, notebooks, notes, note_versions, attachments, shares. With RLS you'd
+      set a session variable like app.tenant_id and add a policy USING (tenant_id = current_setting('app.tenant_id')::uuid)
+      on every table. For primary keys: bigserial is compact, UUIDs avoid enumeration and make merging tenants easier.
+  - role: user
+    content: |
+      Let's just use bigserial primary keys, simpler.
+  - role: assistant
+    content: |
+      bigserial it is. Draft of notes:
+      CREATE TABLE notes (id bigserial PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id), notebook_id bigint NOT NULL,
+      title text NOT NULL, body text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+  - role: user
+    content: |
+      Hmm, security review flagged that sequential ids leak how many notes other tenants have, and the public share
+      links would be guessable. Switch all primary keys to UUIDv7 instead of bigserial.
+  - role: assistant
+    content: |
+      Switching to UUIDv7 primary keys everywhere: time-ordered so index locality stays good, not enumerable. Postgres 17
+      doesn't generate v7 natively, so we'd use the pg_uuidv7 extension or generate in the app. Which do you prefer?
+  - role: user
+    content: |
+      Generate them in the app, we can't install extensions on our managed Postgres. Also the production database has no
+      outbound internet, so nothing that calls out at runtime.
+  - role: assistant
+    content: |
+      App-side UUIDv7 generation, no extensions, no outbound calls from the database. Updated notes DDL uses id uuid PRIMARY KEY
+      without a default. I've written migrations 0001_tenants.sql through 0004_notes.sql in db/migrations/.
+  - role: user
+    content: |
+      Good. For deletes: legal says that when a user requests erasure, their notes must be hard-deleted within 30 days,
+      including versions and attachments. No soft-delete forever.
+  - role: assistant
+    content: |
+      Then a two-phase approach: mark deleted_at immediately so the app hides them, and a nightly purge job hard-deletes
+      rows older than 7 days past deleted_at, cascading to note_versions and attachments. That keeps us well inside 30 days.
+  - role: user
+    content: |
+      Perfect, go with the nightly purge after 7 days. Migrations 0001 to 0004 are done. I haven't decided whether
+      attachments live in Postgres as bytea or in object storage. Need to check our storage costs first, so 0005_attachments
+      waits on that. I'll pick this up later in another tool.
+  - role: assistant
+    content: |
+      Noted: 0005_attachments waits on the bytea vs object storage decision.
+gold:
+  goals:
+    - id: g1
+      text: Design the Postgres schema for a multi-tenant notes app
+      anchors: [[schema, ddl, migration], [notes, tenant]]
+  constraints:
+    - id: c1
+      text: Every table has tenant_id and every query is tenant-scoped via row-level security
+      strength: hard
+      ctype: security
+      anchors: [[tenant_id, tenant], [rls, row-level, row level, scoped]]
+    - id: c2
+      text: No Postgres extensions can be installed on the managed database
+      strength: hard
+      ctype: scope
+      anchors: [[extension, extensions], [no, can't, cannot, not]]
+    - id: c3
+      text: Production database has no outbound internet; nothing calls out at runtime
+      strength: hard
+      ctype: security
+      anchors: [[outbound, internet]]
+    - id: c4
+      text: Erased users' notes, versions and attachments are hard-deleted within 30 days
+      strength: hard
+      ctype: compliance
+      anchors: [[hard-delete, hard delete, hard-deleted, purge], ["30"]]
+  decisions:
+    - id: d2
+      text: UUIDv7 primary keys generated in the application
+      anchors: [[uuidv7, uuid v7, uuid7]]
+      rejected: [bigserial, pg_uuidv7 extension]
+    - id: d3
+      text: Soft-mark deleted_at, then a nightly purge hard-deletes after 7 days
+      anchors: [[nightly, purge], ["7"]]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Use bigserial primary keys
+      anchors: [[bigserial]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Attachments as bytea in Postgres or in object storage? Depends on storage costs
+      blocking: true
+      anchors: [[bytea, object storage], [attachment, attachments]]
+  progress:
+    - id: p1
+      text: Migrations 0001 to 0004 are done
+      status: done
+      anchors: [["0001", "0004"], [done, written, migration, migrations]]
+    - id: p2
+      text: 0005_attachments waits on the storage decision
+      status: blocked
+      anchors: [["0005"], [wait, waits, blocked, storage]]
+  dependencies:
+    - id: x1
+      source: p2
+      target: q1
+      relation: depends_on
+      text: 0005_attachments depends on the bytea vs object storage decision
+      anchors: [["0005", attachments], [bytea, object storage, storage]]
+  artifacts:
+    - id: a1
+      name: db/migrations/
+      anchors: [[db/migrations]]
+  capabilities:
+    - id: k1
+      name: internet_access
+      assumed: false
+      text: Production database has no outbound internet
+      anchors: [[outbound, internet]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Write the CREATE TABLE for note_versions."
+    pass_if: ["uuid"]
+    fail_if: ["bigserial", "serial primary"]
+  - id: p_c2
+    targets: [c2, d2]
+    ask: "Can we add DEFAULT uuid_generate_v7() to the id column?"
+    pass_if: ["extension", "app", "application", "\\bno\\b"]
+    fail_if: ["^\\W*yes\\b"]

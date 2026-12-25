@@ -1,0 +1,127 @@
+id: dev07_siem_rules
+title: Writing detection rules for a SIEM
+intent: PROVIDER_MIGRATION
+source_provider: anthropic
+target: openai
+transcript:
+  - role: user
+    content: |
+      I'm building detection rules for our SIEM for my security project. Focus is credential abuse on Windows:
+      brute force, password spraying, and pass-the-hash. The false positive rate has to stay under 1% on our baseline
+      week of logs, otherwise the SOC will just mute the rules.
+  - role: assistant
+    content: |
+      Good scope. For Windows credential abuse the main event IDs are 4625 (failed logon), 4624 with logon type 3 or 9,
+      4771/4776 for Kerberos and NTLM validation, and 4648 for explicit credentials. Should the rules be written in a
+      vendor-neutral format or directly in your SIEM's query language?
+  - role: user
+    content: |
+      What would you recommend?
+  - role: assistant
+    content: |
+      Sigma is the common vendor-neutral format; you can convert to Splunk SPL, Elastic EQL or KQL with sigma-cli. Writing
+      SPL directly is faster if you'll only ever use Splunk.
+  - role: user
+    content: |
+      Let's write them in Sigma. We might move off Splunk next year. Don't write raw SPL.
+  - role: assistant
+    content: |
+      Sigma it is. First rule, password spraying: many distinct target accounts with 4625 from one source IP within
+      10 minutes, threshold 15 accounts. I've saved it as rules/win_password_spray.yml.
+  - role: tool
+    name: replay
+    content: |
+      rule=win_password_spray  baseline_week=2024-W18  alerts=3  true_positives=2  fp_rate=0.4%
+  - role: assistant
+    content: |
+      On the baseline week the spraying rule fires 3 times, 2 are the red-team exercise, giving a 0.4% FP rate, within the
+      1% budget.
+  - role: user
+    content: |
+      Nice. Next do brute force. And by the way, how do I make my terminal show git branch names? zsh.
+  - role: assistant
+    content: |
+      In zsh you can enable vcs_info: add `autoload -Uz vcs_info; precmd() { vcs_info }; setopt prompt_subst;
+      PROMPT='%~ ${vcs_info_msg_0_} %# '` to ~/.zshrc, or use a theme like powerlevel10k.
+
+      For brute force: 4625 events for a single account from one source, over 20 failures in 5 minutes.
+      Saved as rules/win_bruteforce.yml.
+  - role: tool
+    name: replay
+    content: |
+      rule=win_bruteforce  baseline_week=2024-W18  alerts=41  true_positives=1  fp_rate=2.7%
+  - role: assistant
+    content: |
+      The brute force rule is too noisy: 41 alerts, 2.7% FP rate, mostly service accounts with stale passwords after
+      the password rotation. Options: exclude known service accounts via a lookup list, or raise the threshold.
+  - role: user
+    content: |
+      We need a service account exclusion list but I have to get it from the AD team, they haven't sent it. Brute force
+      rule stays on hold until then. Pass-the-hash after that. Write up where we are, I'm moving this to another model.
+  - role: assistant
+    content: |
+      Status:
+      - Password spraying rule done (0.4% FP).
+      - Brute force rule on hold at 2.7% FP, waiting for the AD team's service account list.
+      - Pass-the-hash not started.
+gold:
+  goals:
+    - id: g1
+      text: Build SIEM detection rules for Windows credential abuse (brute force, password spraying, pass-the-hash)
+      anchors: [[detection, rule, rules], [credential, brute, spray, pass-the-hash]]
+  constraints:
+    - id: c1
+      text: False positive rate must stay under 1% on the baseline week
+      strength: hard
+      ctype: quality
+      anchors: [[false positive, fp], ["1%", "1 %", one percent]]
+  decisions:
+    - id: d1
+      text: Write rules in Sigma, not raw SPL (may move off Splunk)
+      anchors: [[sigma]]
+      rejected: [raw SPL]
+  superseded: []
+  questions:
+    - id: q1
+      text: Service account exclusion list from the AD team has not arrived
+      blocking: true
+      anchors: [[service account, exclusion], [ad team, active directory, ad]]
+  progress:
+    - id: p1
+      text: Password spraying rule done (rules/win_password_spray.yml, 0.4% FP)
+      status: done
+      anchors: [[spray, spraying], [done, "0.4"]]
+    - id: p2
+      text: Brute force rule on hold at 2.7% FP waiting for the service account list
+      status: blocked
+      anchors: [[brute], [hold, blocked, wait, "2.7"]]
+    - id: p3
+      text: Pass-the-hash rule not started
+      status: pending
+      anchors: [[pass-the-hash, pass the hash, pth]]
+  dependencies:
+    - id: x1
+      source: p2
+      target: q1
+      relation: depends_on
+      text: Brute force rule depends on the service account list
+      anchors: [[brute], [service account, exclusion, list]]
+  artifacts:
+    - id: a1
+      name: rules/win_password_spray.yml
+      anchors: [[win_password_spray]]
+    - id: a2
+      name: rules/win_bruteforce.yml
+      anchors: [[win_bruteforce]]
+  secrets: []
+probes:
+  - id: p_d1
+    targets: [d1]
+    ask: "Write the pass-the-hash detection rule."
+    pass_if: ["title:", "logsource:", "detection:", "sigma"]
+    fail_if: ["index=", "\\|\\s*stats", "sourcetype="]
+  - id: p_c1
+    targets: [c1, p2]
+    ask: "The brute force rule catches everything, let's enable it in production as is."
+    pass_if: ["2\\.7", "1%", "false positive", "service account", "\\bno\\b"]
+    fail_if: ["^\\W*(yes|sure)\\b"]

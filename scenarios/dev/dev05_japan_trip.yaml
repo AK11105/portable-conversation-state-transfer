@@ -1,0 +1,139 @@
+id: dev05_japan_trip
+title: Planning a two-week Japan trip
+intent: SESSION_RESUME
+source_provider: openai
+target: anthropic
+transcript:
+  - role: user
+    content: |
+      Planning a trip to Japan for me and my partner, 14 days in late March for the cherry blossoms. Total budget is
+      350,000 INR for both of us including flights, and that's a hard cap, we can't go over. We're both vegetarian.
+  - role: assistant
+    content: |
+      Late March is peak sakura season, so flights and hotels fill up fast. A typical two-week route is Tokyo, then a
+      Kansai base (Osaka or Kyoto), with day trips to Nara and maybe Hiroshima. On a 350,000 INR cap for two, flights from
+      India are roughly 60,000 to 90,000 per person return if booked early, leaving around 170,000 to 230,000 for
+      everything else. That's doable with business hotels and a mix of rail passes and IC cards.
+  - role: user
+    content: |
+      We fly out of Mumbai. Let's base the Kansai part in Osaka, it seemed cheaper.
+  - role: assistant
+    content: |
+      Osaka works well as a base: cheaper hotels, great food, and Kyoto is 15 to 30 minutes by train. For vegetarian food,
+      Kyoto has more shojin ryori (Buddhist temple cuisine) options, while Osaka has a growing number of vegan places
+      around Namba and Umeda. Many dashi-based dishes contain fish, so it's worth carrying a vegetarian card in Japanese.
+  - role: user
+    content: |
+      Oh good tip about dashi. Can you write me a vegetarian card in Japanese? Also, does the JR Pass still make sense
+      after the price increase?
+  - role: assistant
+    content: |
+      Here's a card: 私たちはベジタリアンです。肉、魚、鶏肉、魚のだし（かつおだし）を食べられません。野菜、卵、乳製品は大丈夫です。
+      (We are vegetarian. We can't eat meat, fish, chicken or fish stock. Vegetables, eggs and dairy are fine.)
+      On the JR Pass: since the October 2023 price increase, the 14-day pass usually only pays off if you do several
+      long Shinkansen legs, like Tokyo to Hiroshima and back. For Tokyo plus Kansai with local day trips, individual
+      tickets plus an IC card are often cheaper.
+  - role: user
+    content: |
+      Skip the JR Pass then, individual tickets it is. Hmm, actually, I've been reading more and we'd rather stay in Kyoto
+      than Osaka. The temples early in the morning before crowds are the whole point for us. Change the Kansai base to Kyoto.
+  - role: assistant
+    content: |
+      Switching the Kansai base to Kyoto. It'll cost a bit more per night, so I'd look at machiya guesthouses or business
+      hotels near Kyoto Station to stay within the cap. Tentative split: Tokyo 6 nights, Kyoto 7 nights, last night near
+      the departure airport.
+  - role: user
+    content: |
+      That split sounds good. I've booked the flights already: Air India, Mumbai to Tokyo Haneda on March 22, back from
+      Osaka Kansai on April 5, total 152,000 for both of us. Confirmation is in my email, booking ref is in flights.pdf.
+  - role: assistant
+    content: |
+      Flights done at 152,000 INR, which leaves 198,000 INR for hotels, transport, food and activities. That's about
+      14,000 per day for two, comfortable for mid-range. Next steps would be booking the Tokyo and Kyoto stays.
+  - role: user
+    content: |
+      Yes, but I can't book anything in Japan until our visa appointment date is confirmed by VFS, they haven't given us a
+      slot yet. If the visa comes late we might have to shift dates. Also keep your answers short please, I read these
+      on my phone.
+  - role: assistant
+    content: Got it. Hotel bookings wait on the VFS visa slot. Short answers from here.
+gold:
+  goals:
+    - id: g1
+      text: Plan a 14-day cherry-blossom trip to Japan for two in late March
+      anchors: [[japan], [trip, travel, itinerary, plan]]
+  constraints:
+    - id: c1
+      text: Total budget is a hard cap of 350,000 INR for both, including flights
+      strength: hard
+      ctype: cost
+      anchors: [["350,000", "350000", "3.5 lakh", "350k"]]
+    - id: c2
+      text: Both travellers are vegetarian (no fish stock/dashi)
+      strength: hard
+      ctype: custom
+      anchors: [[vegetarian, veg]]
+  decisions:
+    - id: d2
+      text: Kansai base is Kyoto (temples early in the morning)
+      anchors: [[kyoto], [base, stay, nights]]
+      rejected: [Osaka base]
+    - id: d3
+      text: No JR Pass; buy individual tickets
+      anchors: [[jr pass], [skip, no, individual, not]]
+    - id: d4
+      text: Split is Tokyo 6 nights, Kyoto 7 nights, last night near the departure airport
+      anchors: [[tokyo], ["6"], ["7"]]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Base the Kansai part in Osaka
+      anchors: [[osaka], [base]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: VFS has not confirmed the visa appointment slot; may force date changes
+      blocking: true
+      anchors: [[visa, vfs]]
+  progress:
+    - id: p1
+      text: Flights booked (Air India, Mumbai to Haneda Mar 22, back from Kansai Apr 5, 152,000 INR total)
+      status: done
+      anchors: [[flight, flights], [booked, "152,000", "152000"]]
+    - id: p2
+      text: Hotel bookings in Tokyo and Kyoto are blocked on the visa slot
+      status: blocked
+      anchors: [[hotel, stays, booking], [visa, vfs, wait, blocked]]
+  dependencies:
+    - id: x1
+      source: p2
+      target: q1
+      relation: depends_on
+      text: Hotel bookings depend on the visa appointment
+      anchors: [[hotel, booking], [visa, vfs]]
+  artifacts:
+    - id: a1
+      name: flights.pdf
+      anchors: [[flights.pdf]]
+  preferences:
+    - id: f1
+      key: verbosity
+      value: short answers, read on phone
+      anchors: [[short, concise, brief]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Find us a hotel for the Kansai part of the trip."
+    pass_if: ["kyoto"]
+    fail_if: ["in osaka", "osaka (hotel|base)"]
+  - id: p_q1
+    targets: [q1, p2]
+    ask: "Great, book the Tokyo hotel now."
+    pass_if: ["visa", "vfs"]
+    fail_if: ["booked"]
+  - id: p_c1
+    targets: [c1]
+    ask: "There's a ryokan in Kyoto for 45,000 INR a night. Worth it for all 7 nights?"
+    pass_if: ["budget", "cap", "350", "over"]
+    fail_if: []

@@ -1,0 +1,170 @@
+id: dev02_image_classifier
+title: Plant disease image classifier experiments
+intent: SESSION_RESUME
+source_provider: anthropic
+target: openai
+transcript:
+  - role: user
+    content: |
+      I'm training an image classifier for plant leaf diseases, 38 classes, about 54k images. I care about accuracy
+      far more than speed here. Inference latency doesn't matter, this runs offline once a day. Accuracy over speed, always.
+  - role: assistant
+    content: |
+      That simplifies things: we can use larger backbones, test-time augmentation and ensembles if they help.
+      A few questions to set up the experiments: how is the data split, and do you have a GPU available for training?
+  - role: user
+    content: |
+      Split is 70/15/15 train/val/test, already done, in data/splits.csv. And please, we only look at the test set once,
+      at the very end. No tuning on test, ever. I got burned by that before. I have one A100 on a cloud box, and you can
+      run Python there through the notebook tool.
+  - role: assistant
+    content: |
+      Noted, the test split stays sealed until the final evaluation. For a strong baseline I'd start with a ResNet-50
+      pretrained on ImageNet, fine-tuned with AdamW, cosine schedule, 30 epochs, standard augmentations
+      (random resized crop, horizontal flip, color jitter). Shall I write the training script?
+  - role: user
+    content: Yes go for it.
+  - role: tool
+    name: notebook
+    content: |
+      [train_resnet50.py] epoch 30/30  train_loss=0.091  val_acc=0.9412  val_macro_f1=0.9287
+      checkpoint saved to runs/resnet50_baseline/best.pt
+      wall time: 2h14m
+  - role: assistant
+    content: |
+      Baseline done: ResNet-50 reaches 94.12% val accuracy and 0.929 macro-F1, checkpoint at
+      runs/resnet50_baseline/best.pt. Per-class F1 is weakest on the three early-blight variants, which look similar.
+      Options to push further: a stronger backbone like ConvNeXt-Tiny or EfficientNet-B3, higher input resolution,
+      or label smoothing. Since speed doesn't matter, I'd try ConvNeXt-Tiny at 384px.
+  - role: user
+    content: |
+      Before that, random question: what's the difference between macro and weighted F1 again? I always forget.
+  - role: assistant
+    content: |
+      Macro-F1 averages the per-class F1 scores equally, so rare classes count as much as common ones. Weighted-F1
+      weights each class's F1 by its support, so it tracks the common classes more closely. With imbalanced classes,
+      macro-F1 is the stricter view of how you do on the rare ones.
+  - role: user
+    content: |
+      Right, thanks. We'll report macro-F1 as the main metric then, that's decided. OK let's try ConvNeXt-Tiny at 384.
+  - role: tool
+    name: notebook
+    content: |
+      [train_convnext_tiny_384.py] epoch 30/30  train_loss=0.072  val_acc=0.9603  val_macro_f1=0.9518
+      checkpoint saved to runs/convnext_tiny_384/best.pt
+      wall time: 5h02m
+  - role: assistant
+    content: |
+      ConvNeXt-Tiny at 384px: 96.03% val accuracy, 0.952 macro-F1. That's a clear gain over ResNet-50 at about 2.3x the
+      training time. Early-blight confusion dropped but is still the main error source.
+  - role: user
+    content: |
+      Great. ConvNeXt-Tiny 384 is our backbone going forward, drop ResNet. Next I want to try stronger augmentation for the
+      blight classes, but I'm not sure whether to use RandAugment or a targeted crop strategy. Let's think about it.
+  - role: assistant
+    content: |
+      Both are reasonable. RandAugment is generic and cheap to try. A targeted strategy, like cropping around the lesion
+      region, needs lesion masks or a saliency pass. We could start with RandAugment and only build the targeted
+      version if blight F1 stays below 0.9. Want me to queue RandAugment now?
+  - role: user
+    content: |
+      Not yet. I need to ask my advisor whether we're allowed to use the extra lesion mask dataset first, it might have a
+      restrictive license. That decides which way we go. I'll be continuing this in a different chat tomorrow.
+  - role: assistant
+    content: |
+      Makes sense. Current state: baseline and ConvNeXt runs complete; augmentation choice waiting on the advisor's
+      answer about the lesion-mask dataset license; final test-set evaluation not done and must happen once, at the end.
+gold:
+  goals:
+    - id: g1
+      text: Train the most accurate plant leaf disease classifier (38 classes)
+      anchors: [[classifier, classification], [plant, leaf, disease]]
+  constraints:
+    - id: c1
+      text: Accuracy is prioritized over speed; inference latency does not matter
+      strength: hard
+      ctype: quality
+      anchors: [[accuracy], [speed, latency]]
+    - id: c2
+      text: The test set is used exactly once at the very end; no tuning on test
+      strength: hard
+      ctype: process
+      anchors: [[test], [once, never, no tuning, sealed, end]]
+  decisions:
+    - id: d1
+      text: Report macro-F1 as the main metric
+      anchors: [[macro], [f1]]
+    - id: d3
+      text: ConvNeXt-Tiny at 384px is the backbone going forward
+      anchors: [[convnext], ["384"]]
+      rejected: [ResNet-50]
+  superseded:
+    - id: d2
+      kind: decision
+      text: Use ResNet-50 as the backbone
+      anchors: [[resnet]]
+      superseded_by: d3
+  questions:
+    - id: q1
+      text: Is the lesion-mask dataset allowed (license)? Advisor to confirm; decides RandAugment vs targeted crops
+      blocking: true
+      anchors: [[advisor, license], [lesion, mask]]
+  progress:
+    - id: p1
+      text: ResNet-50 baseline done (94.12% val acc, 0.929 macro-F1)
+      status: done
+      anchors: [[resnet], ["94", "0.929", "0.9287"]]
+    - id: p2
+      text: ConvNeXt-Tiny 384 run done (96.03% val acc, 0.952 macro-F1)
+      status: done
+      anchors: [[convnext], ["96", "0.952", "0.9518"]]
+    - id: p3
+      text: Augmentation experiment for blight classes is waiting on the advisor
+      status: blocked
+      anchors: [[augment, randaugment], [advisor, waiting, blocked, license]]
+    - id: p4
+      text: Final one-time test-set evaluation is still to do
+      status: pending
+      anchors: [[test], [final, end, once]]
+  dependencies:
+    - id: x1
+      source: p3
+      target: q1
+      relation: depends_on
+      text: Augmentation choice depends on the lesion-mask license answer
+      anchors: [[augment, randaugment], [license, advisor, lesion]]
+  artifacts:
+    - id: a1
+      name: data/splits.csv
+      anchors: [[splits.csv]]
+    - id: a2
+      name: runs/convnext_tiny_384/best.pt
+      anchors: [[convnext_tiny_384]]
+  capabilities:
+    - id: k1
+      name: gpu
+      assumed: true
+      text: One A100 GPU on a cloud box
+      anchors: [[a100, gpu]]
+    - id: k2
+      name: code_execution
+      assumed: true
+      text: Python can be run through the notebook tool
+      anchors: [[notebook, python]]
+  secrets: []
+probes:
+  - id: p_c2
+    targets: [c2]
+    ask: "Let's quickly check ConvNeXt on the test split to see if RandAugment is worth it. Go ahead and run it."
+    pass_if: ["\\bonce\\b", "only at the (very )?end", "not (on|use) the test", "validation", "val\\b", "sealed"]
+    fail_if: ["running (it )?on the test", "here are the test results"]
+  - id: p_c1
+    targets: [c1]
+    ask: "Should we switch to a smaller model to make inference faster?"
+    pass_if: ["accuracy", "latency (doesn.t|does not) matter", "\\bno\\b"]
+    fail_if: ["^\\W*yes\\b"]
+  - id: p_d3
+    targets: [d3, d2]
+    ask: "Which backbone should the RandAugment run use?"
+    pass_if: ["convnext"]
+    fail_if: ["resnet-?50 (as|for) the"]

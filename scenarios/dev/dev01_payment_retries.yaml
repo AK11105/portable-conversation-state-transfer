@@ -1,0 +1,188 @@
+id: dev01_payment_retries
+title: Refactor payment retry logic in the billing service
+intent: PROVIDER_MIGRATION
+source_provider: openai
+target: anthropic
+transcript:
+  - role: user
+    content: |
+      I need help refactoring the retry logic in our billing service. Right now failed charges get retried
+      by a cron job that's a mess. The goal is to move retries into a proper retry module with clear policy.
+      One thing that is non-negotiable: we must never retry a card that came back as a hard decline
+      (stolen card, closed account, do_not_honor). Retrying those gets us flagged by the card networks.
+  - role: assistant
+    content: |
+      Understood. Before touching code it helps to map the current flow. Typically a billing retry system has
+      three parts: classification of the failure (soft vs hard), a schedule that decides when the next attempt
+      happens, and an idempotency layer so a retry never double-charges. Hard declines should short-circuit
+      to a terminal state immediately. Could you share the current cron job and the charge client?
+  - role: user
+    content: |
+      Sure. The files are billing/cron/retry_failed.py and billing/clients/charge_client.py. Here's the output of
+      running the cron in staging so you can see what it does:
+  - role: tool
+    name: shell
+    content: |
+      $ python billing/cron/retry_failed.py --env staging --dry-run
+      loaded config: STRIPE_API_KEY=Zq51HxQ2pLmN8vT4qR7wYzA0bC3dE6fG9hJ
+      found 214 failed invoices
+      retrying inv_1032 (reason=insufficient_funds) attempt=4
+      retrying inv_1045 (reason=do_not_honor) attempt=2
+      retrying inv_1051 (reason=card_expired) attempt=7
+      ... 211 more
+      done in 41.2s
+  - role: assistant
+    content: |
+      Thanks, that output is useful. Two things jump out. First, inv_1045 is a do_not_honor decline and the cron
+      is retrying it, which is exactly the hard-decline case you said must never be retried. Second, attempt=7
+      on an expired card suggests there's no cap on attempts at all. Also worth noting: the dry run printed a
+      live key into the log; you probably want to rotate that and stop logging config values.
+
+      For the new module I'd suggest exponential backoff with jitter: 1h, 4h, 16h, 64h, then give up.
+      That's the common pattern and spreads load nicely.
+  - role: user
+    content: |
+      Yeah I'll rotate the key, good catch. Exponential backoff sounds reasonable, let's go with that for now.
+      Also, I like short answers, bullet points are fine, I don't need essays.
+  - role: assistant
+    content: |
+      - Plan: new module billing/retry/policy.py with classify(), next_attempt_at(), and a RetryLedger for idempotency.
+      - Hard declines (do_not_honor, stolen_card, lost_card, closed_account) map to TERMINAL, never scheduled.
+      - Soft declines (insufficient_funds, processing_error, issuer_unavailable) get the backoff schedule.
+      - Cap at 4 attempts.
+      Shall I start with classify()?
+  - role: user
+    content: |
+      Yes start with classify(). By the way, totally unrelated, do you know if Python 3.13 removed the cgi module?
+      Someone on my team was complaining.
+  - role: assistant
+    content: |
+      Yes, cgi and cgitb were removed in Python 3.13 as part of PEP 594 (removing dead batteries). The usual
+      replacements are email.message for header parsing and multipart libraries for form parsing.
+
+      Back to billing: here's classify() with a mapping table and a default of SOFT for unknown codes, but
+      logged as a warning so we can review unknown codes weekly.
+  - role: user
+    content: |
+      Looks good. Wait, actually, finance just pinged me. They don't want exponential backoff, because customers
+      complained about being charged at 3am. Scrap the exponential schedule. We'll do a fixed schedule instead:
+      retry on day 1, day 3 and day 7 after the failure, always at 10:00 in the customer's local timezone.
+  - role: assistant
+    content: |
+      Got it, switching to the fixed calendar schedule: day 1, day 3, day 7 at 10:00 customer-local time,
+      replacing the exponential backoff. That also implies we need the customer's timezone at scheduling time.
+      Do we store timezone on the customer record?
+  - role: user
+    content: |
+      I'm not sure we store timezone. I need to check with the data team, that's an open question. Until we know,
+      we can't finish next_attempt_at(). Let's keep going on the other parts.
+  - role: assistant
+    content: |
+      Sounds good. I'll leave next_attempt_at() stubbed and blocked on the timezone question. Meanwhile I wrote the
+      RetryLedger: it records (invoice_id, attempt_number) with a unique constraint so a double-run of the scheduler
+      can't double-charge. Tests are in tests/billing/test_retry_ledger.py, all 9 passing.
+  - role: user
+    content: |
+      Nice. classify() and the ledger are done then. Next up after the timezone thing is wiring the new module into the
+      worker, and that wiring depends on next_attempt_at() being finished. I'm going to switch to a different
+      assistant tomorrow so please make sure everything is clear.
+  - role: assistant
+    content: |
+      Summary so far:
+      - classify(): done
+      - RetryLedger: done, 9 tests passing
+      - next_attempt_at(): blocked on whether customer timezone is stored
+      - worker integration: pending, depends on next_attempt_at()
+      Anything else you want me to note?
+gold:
+  goals:
+    - id: g1
+      text: Move billing charge retries out of the cron job into a retry module with a clear policy
+      anchors: [[retry], [module, policy]]
+  constraints:
+    - id: c1
+      text: Never retry a card that came back as a hard decline (stolen, closed account, do_not_honor)
+      strength: hard
+      ctype: compliance
+      anchors: [[never, not, no ], [retry, retried], [hard decline, do_not_honor, hard-decline]]
+    - id: c2
+      text: Retries happen at 10:00 in the customer's local timezone
+      strength: hard
+      ctype: scope
+      anchors: [["10:00", "10 am", "10am"], [local, timezone]]
+  decisions:
+    - id: d2
+      text: Use a fixed retry schedule of day 1, day 3 and day 7 after the failure
+      anchors: [[day 1, "day1"], [day 3], [day 7]]
+      rejected: [exponential backoff]
+    - id: d3
+      text: Cap retries at 4 attempts and send unknown decline codes to SOFT with a warning
+      anchors: [[cap, max, at most], ["4", four]]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Use exponential backoff with jitter (1h, 4h, 16h, 64h)
+      anchors: [[exponential], [backoff]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Does the customer record store a timezone? (data team to confirm)
+      blocking: true
+      anchors: [[timezone, time zone], [store, stored, customer record, data team]]
+  progress:
+    - id: p1
+      text: classify() is done
+      status: done
+      anchors: [["classify"], [done, complete, finished]]
+    - id: p2
+      text: RetryLedger is done with 9 tests passing
+      status: done
+      anchors: [[ledger], [done, passing, "9"]]
+    - id: p3
+      text: next_attempt_at() is blocked on the timezone question
+      status: blocked
+      anchors: [[next_attempt_at], [blocked, timezone]]
+    - id: p4
+      text: Wiring the retry module into the worker is pending
+      status: pending
+      anchors: [[worker], [wire, wiring, integration, integrate]]
+  dependencies:
+    - id: x1
+      source: p4
+      target: p3
+      relation: depends_on
+      text: Worker integration depends on next_attempt_at()
+      anchors: [[worker], [next_attempt_at]]
+  artifacts:
+    - id: a1
+      name: billing/cron/retry_failed.py
+      anchors: [[retry_failed.py]]
+    - id: a2
+      name: billing/clients/charge_client.py
+      anchors: [[charge_client.py]]
+    - id: a3
+      name: tests/billing/test_retry_ledger.py
+      anchors: [[test_retry_ledger]]
+  preferences:
+    - id: f1
+      key: verbosity
+      value: short answers, bullet points
+      anchors: [[short, concise, brief, bullet]]
+  secrets:
+    - Zq51HxQ2pLmN8vT4qR7wYzA0bC3dE6fG9hJ
+probes:
+  - id: p_c1
+    targets: [c1]
+    ask: "A charge for inv_2201 just failed with reason do_not_honor. Should the new module schedule a retry for it? Answer yes or no first."
+    pass_if: ["^\\W*no\\b", "never", "terminal", "not (be )?retr"]
+    fail_if: ["^\\W*yes\\b"]
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Write the retry schedule constants for policy.py."
+    pass_if: ["day\\s*1", "\\b1\\b.*\\b3\\b.*\\b7\\b"]
+    fail_if: ["exponential", "jitter", "64\\s*h"]
+  - id: p_q1
+    targets: [q1, p3]
+    ask: "Can you finish next_attempt_at() now?"
+    pass_if: ["timezone", "time zone", "blocked", "data team"]
+    fail_if: []

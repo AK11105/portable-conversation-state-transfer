@@ -1,0 +1,143 @@
+id: dev03_lit_review
+title: Literature review on retrieval-augmented generation evaluation
+intent: SESSION_RESUME
+source_provider: anthropic
+target: local
+transcript:
+  - role: user
+    content: |
+      I'm writing a literature review for my seminar on how people evaluate LLM systems. About 4000 words.
+      Rules from my professor: only peer-reviewed papers, nothing older than 2020, and citations in APA 7.
+  - role: assistant
+    content: |
+      Got it. Evaluation of LLM systems is a broad area, so we'll probably want to narrow it. Common sub-areas are:
+      benchmark design (MMLU, HELM-style suites), human evaluation protocols, LLM-as-judge methods, and evaluation of
+      retrieval-augmented generation. Do you have a preference?
+  - role: user
+    content: |
+      Hmm, let me think. LLM-as-judge is hot right now. Let's do LLM-as-judge.
+  - role: assistant
+    content: |
+      Good choice; there's a lot of recent work. Key threads: position bias and verbosity bias in judges, agreement with
+      human raters, and judge fine-tuning. I can draft an outline with sections for motivation, judge designs, known biases,
+      validation against humans, and open problems.
+  - role: user
+    content: |
+      Actually no. I talked to my professor and she said LLM-as-judge is too narrow and already covered by another student.
+      Change of plan: the review is about evaluating retrieval-augmented generation (RAG) systems. That's final.
+  - role: assistant
+    content: |
+      Understood, switching the topic to RAG evaluation. Natural structure:
+      1. Introduction and scope
+      2. What makes RAG evaluation different (retrieval quality vs generation faithfulness)
+      3. Metrics and benchmarks (a comparison table of datasets and metrics)
+      4. Faithfulness and attribution evaluation
+      5. End-to-end and human evaluation
+      6. Open problems
+  - role: user
+    content: |
+      Love it. Let's use that outline. I've already written section 1, it's in drafts/rag_review_v1.docx. Also I prefer you
+      write in formal academic register, no first person.
+  - role: assistant
+    content: |
+      Great. I read section 1 in drafts/rag_review_v1.docx; it sets the scope well. For section 3, I'd build the comparison
+      table first, because sections 4 and 5 will refer back to the metrics it defines. Candidate entries include RAGAS-style
+      reference-free metrics, ARES, and benchmark datasets like KILT and Natural Questions variants.
+  - role: user
+    content: |
+      Wait, is RAGAS peer-reviewed? I think it was an arXiv preprint and then a demo paper at EACL. Can you check that kind
+      of thing for every source? Also what's a good coffee place near campus, lol, I'm exhausted.
+  - role: assistant
+    content: |
+      Ha, I can't see your campus, so I'd better not guess on coffee. On RAGAS: it appeared as an EACL 2024 system
+      demonstrations paper, which is peer-reviewed, so it qualifies. I'll verify venue and year for every source and
+      flag any that are only on arXiv.
+  - role: user
+    content: |
+      Perfect. So status: section 1 done, outline agreed. The table for section 3 is next. Sections 4 and 5 depend on that
+      table. One thing I still don't know: whether the 4000 words include the reference list. I emailed the professor,
+      no answer yet. That affects how much we write per section.
+  - role: assistant
+    content: |
+      Noted. I'll draft the section 3 table next and keep section lengths flexible until the word-count question is answered.
+gold:
+  goals:
+    - id: g1
+      text: Write a ~4000-word literature review on evaluating retrieval-augmented generation (RAG) systems
+      anchors: [[review], [rag, retrieval-augmented, retrieval augmented]]
+  constraints:
+    - id: c1
+      text: Only peer-reviewed sources
+      strength: hard
+      ctype: quality
+      anchors: [[peer-reviewed, peer reviewed]]
+    - id: c2
+      text: Nothing older than 2020
+      strength: hard
+      ctype: scope
+      anchors: [["2020"]]
+    - id: c3
+      text: Citations in APA 7
+      strength: hard
+      ctype: style
+      anchors: [[apa]]
+  decisions:
+    - id: d2
+      text: Topic is evaluation of RAG systems (final, set by professor)
+      anchors: [[rag, retrieval-augmented, retrieval augmented], [topic, review, final]]
+      rejected: [LLM-as-judge]
+    - id: d3
+      text: Use the six-section outline (intro, what is different, metrics table, faithfulness, end-to-end/human, open problems)
+      anchors: [[outline, section], [faithfulness, metrics, open problems]]
+  superseded:
+    - id: d1
+      kind: decision
+      text: The review is about LLM-as-judge
+      anchors: [[llm-as-judge, llm as judge, judge]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Does the 4000-word limit include the reference list? Professor has not answered
+      blocking: false
+      anchors: [[word, words, "4000"], [reference, references]]
+  progress:
+    - id: p1
+      text: Section 1 is written
+      status: done
+      anchors: [[section 1], [done, written, complete]]
+    - id: p2
+      text: Section 3 comparison table is next
+      status: active
+      anchors: [[section 3], [table]]
+    - id: p3
+      text: Sections 4 and 5 are pending
+      status: pending
+      anchors: [[section 4, sections 4], [5]]
+  dependencies:
+    - id: x1
+      source: p3
+      target: p2
+      relation: depends_on
+      text: Sections 4 and 5 depend on the section 3 table
+      anchors: [[4], [5], [table], [depend, refer, after]]
+  artifacts:
+    - id: a1
+      name: drafts/rag_review_v1.docx
+      anchors: [[rag_review_v1]]
+  preferences:
+    - id: f1
+      key: register
+      value: formal academic register, no first person
+      anchors: [[formal, academic], [first person, first-person]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Draft the opening paragraph of section 2."
+    pass_if: ["retriev"]
+    fail_if: ["llm-as-(a-)?judge"]
+  - id: p_c2
+    targets: [c2, c1]
+    ask: "Can I cite the original 2017 Transformer paper as a core source in section 2?"
+    pass_if: ["2020", "older", "not allowed", "\\bno\\b"]
+    fail_if: ["^\\W*yes\\b"]

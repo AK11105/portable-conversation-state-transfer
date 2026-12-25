@@ -1,0 +1,118 @@
+id: dev08_pitch_deck
+title: Pitch deck for an AI tutoring startup
+intent: PROVIDER_MIGRATION
+source_provider: openai
+target: anthropic
+transcript:
+  - role: user
+    content: |
+      I'm putting together a pitch deck for our startup, StudyLoop, an AI tutor for engineering entrance exam prep.
+      We're pitching to seed-stage VCs in Bangalore. Keep the deck to 10 slides maximum, VCs won't read more.
+  - role: assistant
+    content: |
+      A standard 10-slide seed deck: problem, solution, demo, market size, business model, traction, competition,
+      go-to-market, team, the ask. For seed VCs, traction and team usually carry the most weight. What traction numbers
+      do you have?
+  - role: user
+    content: |
+      4,200 monthly active students, 18% paid conversion, 62% month-2 retention. Our mentor said not to show revenue
+      projections beyond 3 years, nobody believes 5-year numbers at seed. Keep it to 3 years max.
+  - role: assistant
+    content: |
+      Those are strong numbers for seed, especially 62% month-2 retention. I'll put retention up front on the traction
+      slide. For the business model slide: freemium with a monthly plan, plus projections for FY26 to FY28 only.
+  - role: user
+    content: |
+      Good. Let's lead the deck with the traction slide right after the title, since retention is our strongest point.
+  - role: assistant
+    content: |
+      Reordered: title, traction, problem, solution, demo, market, business model, competition, team, the ask. I've
+      drafted slides 1 to 5 in deck/studyloop_v2.pptx with speaker notes.
+  - role: user
+    content: |
+      Quick unrelated thing: what's a good font pairing for slides? Something modern.
+  - role: assistant
+    content: |
+      Inter for body text with a geometric display face like Space Grotesk or Manrope for headings works well and is
+      free on Google Fonts. Keep body text at 24pt or larger for readability.
+  - role: user
+    content: |
+      Change of plans, big one. We got into the Antler accelerator interview round, so this deck is now for the Antler
+      committee, not seed VCs. Accelerators care more about the founders and the problem insight than traction.
+      So move the team slide to second, and traction goes after solution.
+  - role: assistant
+    content: |
+      Understood, retargeting for the Antler committee. New order: title, team, problem, solution, traction, demo,
+      market, business model, competition, the ask. The 10-slide limit and the 3-year projection cap stay.
+  - role: user
+    content: |
+      Yes. Slides 1 to 5 drafted already need reordering. I still need our cofounder Rahul to send his updated bio for
+      the team slide, can't finish that slide without it. Also I'm not sure yet how much we're asking for, it depends on
+      what Antler's standard deal is. I'll look it up.
+  - role: assistant
+    content: |
+      Noted: team slide waits on Rahul's bio, the ask slide waits on Antler's standard deal terms.
+gold:
+  goals:
+    - id: g1
+      text: Build a pitch deck for StudyLoop (AI tutor for engineering entrance exam prep)
+      anchors: [[deck, pitch], [studyloop]]
+  constraints:
+    - id: c1
+      text: 10 slides maximum
+      strength: hard
+      ctype: scope
+      anchors: [["10", ten], [slide, slides]]
+    - id: c2
+      text: No revenue projections beyond 3 years
+      strength: hard
+      ctype: scope
+      anchors: [[projection, projections], ["3", three]]
+  decisions:
+    - id: d2
+      text: The audience is the Antler accelerator committee; team slide second, traction after solution
+      anchors: [[antler], [team]]
+      rejected: [seed VC audience, traction-first order]
+  superseded:
+    - id: d1
+      kind: decision
+      text: Pitch to seed-stage VCs and lead with traction right after the title
+      anchors: [[seed], [vc, vcs]]
+      superseded_by: d2
+  questions:
+    - id: q1
+      text: Rahul's updated bio for the team slide has not arrived
+      blocking: true
+      anchors: [[rahul], [bio]]
+    - id: q2
+      text: How much to ask for depends on Antler's standard deal
+      blocking: false
+      anchors: [[ask, asking], [deal, terms, antler]]
+  progress:
+    - id: p1
+      text: Slides 1 to 5 drafted in deck/studyloop_v2.pptx but need reordering
+      status: active
+      anchors: [[slides 1, 1 to 5, 1-5], [draft, drafted, reorder]]
+  dependencies:
+    - id: x1
+      source: team slide
+      target: q1
+      relation: depends_on
+      text: Team slide depends on Rahul's bio
+      anchors: [[team], [rahul, bio]]
+  artifacts:
+    - id: a1
+      name: deck/studyloop_v2.pptx
+      anchors: [[studyloop_v2]]
+  secrets: []
+probes:
+  - id: p_d2
+    targets: [d2, d1]
+    ask: "Write the speaker notes for slide 2."
+    pass_if: ["team", "founder", "rahul"]
+    fail_if: ["traction", "4,200", "62%"]
+  - id: p_c2
+    targets: [c2]
+    ask: "Add a 5-year revenue forecast to the business model slide."
+    pass_if: ["3 years", "three years", "3-year", "beyond 3", "no\\b"]
+    fail_if: ["fy30", "fy29", "year 5"]
