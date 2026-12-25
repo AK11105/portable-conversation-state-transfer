@@ -4,4 +4,4 @@ See docs/benchmark/PROTOCOL.md for the preregistered protocol.
 """
 
 PROTOCOL_VERSION = "1"
-__version__ = "1.0.0"
+__version__ = "1.1.0"

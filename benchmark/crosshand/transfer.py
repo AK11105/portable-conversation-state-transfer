@@ -6,7 +6,7 @@ from typing import Any
 
 from .schema import Scenario, present
 
-CARRIED_KINDS = {"rule", "decision", "answer", "blocker", "exception", "instruction", "step", "text"}
+CARRIED_KINDS = {"rule", "decision", "answer", "blocker", "exception", "instruction", "step", "text", "artifact"}
 
 
 def check(s: Scenario, handover: str) -> dict[str, Any]:

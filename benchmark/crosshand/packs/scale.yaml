@@ -1,0 +1,137 @@
+# Crosshand scaling pack. Four task "worlds", each with a pool of key facts and some on-topic work chatter.
+# crosshand.scale composes chats from these at set complexity levels and transcript lengths. Public, like dev:
+# it is for measuring how methods behave as chats grow, not a scored split.
+name: scale-v1
+worlds:
+  wedding:
+    domain: event planning
+    opening: "I'm planning our wedding for next September and want help keeping everything straight. It'll be around 80 guests."
+    rules:
+      - {text: "The venue has a hard noise curfew: no amplified music after 10:30 pm.", key: "No amplified music after 10:30 pm", anchors: [["10:30"], ["music"]]}
+      - {text: "My grandmother uses a wheelchair, so every location we use has to have step-free access.", key: "Every location needs step-free access", anchors: [["step-free"]]}
+      - {text: "Keep the total budget under 18,000 euros, that's firm.", key: "Total budget under 18,000 euros", anchors: [["18,000", "18000"]]}
+      - {text: "No seafood anywhere on the menu, my partner has a shellfish allergy.", key: "No seafood on the menu (shellfish allergy)", anchors: [["seafood", "shellfish"]]}
+      - {text: "Nobody posts photos on social media before we post ours, please put that on the website.", key: "No guest photos on social media before the couple posts", anchors: [["social media"]]}
+      - {text: "Invitations have to go out by March 15 at the latest.", key: "Invitations out by March 15", anchors: [["march 15"]]}
+      - {text: "The ceremony can't run longer than 25 minutes.", key: "Ceremony at most 25 minutes", anchors: [["25 minutes"]]}
+      - {text: "Every vendor has to accept bank transfer, we're not paying anyone in cash.", key: "Vendors must accept bank transfer, no cash", anchors: [["bank transfer"]]}
+    decisions:
+      - {first: "Let's book the Linden Barn as the venue.", old_anchors: [["linden barn"]], then: "Change of plan: the Linden Barn is out, we're going with Harrow Hall instead.", key: "Venue is Harrow Hall", anchors: [["harrow hall"]]}
+      - {first: "We'll go with the string quartet for the ceremony.", old_anchors: [["quartet"]], then: "Scrap that, we'll have a solo harpist for the ceremony.", key: "Solo harpist for the ceremony", anchors: [["harpist"]]}
+      - {first: "Dinner will be a plated three-course meal.", old_anchors: [["plated"]], then: "Switch dinner to family-style sharing platters.", key: "Dinner is family-style sharing platters", anchors: [["sharing platters", "family-style"]]}
+      - {first: "The colour scheme is sage and cream.", old_anchors: [["sage"]], then: "Actually, make the colours terracotta and cream.", key: "Colours are terracotta and cream", anchors: [["terracotta"]]}
+    answers:
+      - {ask: "Do you know roughly how many guests need vegetarian meals?", text: "Twelve guests are vegetarian.", key: "Twelve guests are vegetarian", anchors: [["twelve", "12"], ["vegetarian"]]}
+      - {ask: "Who is officiating?", text: "My cousin Mireille is officiating, she got ordained online.", key: "Cousin Mireille is officiating", anchors: [["mireille"]]}
+      - {ask: "Which exact date did you settle on?", text: "Saturday the 19th of September.", key: "Date is Saturday 19 September", anchors: [["19th", "19"], ["september"]]}
+      - {ask: "Is there a rain plan?", text: "Yes, the marquee rental is our rain plan.", key: "Marquee rental is the rain plan", anchors: [["marquee"]]}
+    artifacts:
+      - {say: "Here's the caterer's quote.", name: "caterer-quote.pdf", kind: pdf, file: "Caterer quote. Per head: 62 euros. Deposit: 30 percent, due within 14 days of signing.", key: "Catering is 62 euros per head", anchors: [["62"], ["per head"]]}
+      - {say: "Photo of the venue floor plan.", name: "floorplan.jpg", kind: image, file: "Floor plan: the dance floor fits 60 people; the bar is next to the terrace door.", key: "Dance floor fits 60 people", anchors: [["dance floor"], ["60"]]}
+    blockers:
+      - {text: "We can't book the photographer until my partner's sister confirms her dates.", key: "Photographer waits on the sister confirming her dates", anchors: [["photographer"]]}
+      - {text: "The hotel block is on hold until the venue sends the signed contract.", key: "Hotel block waits on the signed venue contract", anchors: [["hotel block"]]}
+    work:
+      - ["Can you sketch a rough order of events for the day?", "A common shape is: guests arrive and find their seats, the ceremony itself, then drinks and photos while the room is turned around, the meal with speeches between courses, and the evening party. Building in a buffer of fifteen to twenty minutes between each part keeps a late start from cascading. It also helps to name one person who keeps an eye on the clock so you don't have to."]
+      - ["What should go on the wedding website?", "The essentials are the date, the address with directions and parking, the dress code, a way to reply, and accommodation suggestions nearby. Many couples add a short story of how they met, a schedule for the day and a page of frequently asked questions. A clear deadline for replies saves you chasing people later."]
+      - ["How do people usually handle the seating plan?", "Start with the top table or family tables, then group guests by who they know: college friends, colleagues, neighbours. Keeping couples together and putting people with young children near an exit tends to work well. Doing it on a spreadsheet or with sticky notes on a printed plan makes swaps easy. Finalise it only once replies are in."]
+      - ["Give me a checklist for the month before.", "Confirm final numbers with each supplier, share a timeline with everyone who has a role, and pay outstanding balances on time. Break in your shoes, prepare envelopes with tips, and pack an emergency kit with safety pins, plasters and a phone charger. Plan a quiet evening for the night before, and decide who collects gifts and decorations at the end."]
+  pipeline:
+    domain: data engineering
+    opening: "We're moving our nightly sales ETL from cron scripts to a proper orchestrator, and I want you to help me keep the plan straight."
+    rules:
+      - {text: "Nothing may write to the production warehouse between 06:00 and 07:00 UTC, that's when finance runs their reports.", key: "No warehouse writes between 06:00 and 07:00 UTC", anchors: [["06:00"], ["07:00"]]}
+      - {text: "Customer email addresses have to be hashed before they leave the source database.", key: "Hash customer emails before they leave the source", anchors: [["hash*"], ["email*"]]}
+      - {text: "Every job gets a retry limit of three, no more.", key: "Retry limit of three per job", anchors: [["retr*"], ["three"]]}
+      - {text: "Don't use any managed service that stores data outside the EU.", key: "No managed service storing data outside the EU", anchors: [["outside the eu"]]}
+      - {text: "Each pipeline has to finish within 90 minutes or page the on-call.", key: "Pipelines finish within 90 minutes or page on-call", anchors: [["90 minutes"]]}
+      - {text: "We're not allowed to delete raw files for 400 days, it's an audit rule.", key: "Keep raw files for 400 days", anchors: [["400 days"]]}
+      - {text: "Every change needs a second reviewer from the data team.", key: "Every change needs a second reviewer", anchors: [["second reviewer"]]}
+      - {text: "Keep cloud spend for this project under 2,500 dollars a month.", key: "Cloud spend under 2,500 dollars a month", anchors: [["2,500", "2500"]]}
+    decisions:
+      - {first: "Let's use Airflow as the orchestrator.", old_anchors: [["airflow"]], then: "We're dropping that, Dagster is the orchestrator now.", key: "Orchestrator is Dagster", anchors: [["dagster"]]}
+      - {first: "Store the intermediate tables as CSV.", old_anchors: [["csv"]], then: "Switch the intermediate format to Parquet.", key: "Intermediate format is Parquet", anchors: [["parquet"]]}
+      - {first: "Run the backfill over the weekend of the 7th.", old_anchors: [["7th"]], then: "Move the backfill to the weekend of the 14th.", key: "Backfill on the weekend of the 14th", anchors: [["14th"]]}
+      - {first: "Alerts go to the data-alerts Slack channel.", old_anchors: [["data-alerts"]], then: "Send alerts to PagerDuty instead of Slack.", key: "Alerts go to PagerDuty", anchors: [["pagerduty"]]}
+    answers:
+      - {ask: "Which database is the source?", text: "The source is a Postgres 14 read replica.", key: "Source is a Postgres 14 read replica", anchors: [["postgres*"], ["replica"]]}
+      - {ask: "How big is a nightly load?", text: "About 40 million rows a night.", key: "About 40 million rows a night", anchors: [["40 million"]]}
+      - {ask: "Who owns the dbt models?", text: "Priyanka's team owns the dbt models.", key: "Priyanka's team owns the dbt models", anchors: [["priyanka"]]}
+      - {ask: "What timezone are the source timestamps in?", text: "They're stored in IST, not UTC.", key: "Source timestamps are in IST", anchors: [["ist"]]}
+    artifacts:
+      - {say: "Here's the current crontab.", name: "crontab.txt", kind: text, file: "15 2 * * * /opt/etl/sales_nightly.sh   # sales nightly\n30 3 * * 1 /opt/etl/weekly_rollup.sh  # weekly rollup", key: "The nightly job is sales_nightly.sh at 02:15", anchors: [["sales_nightly*"]]}
+      - {say: "Screenshot of last month's run dashboard.", name: "dashboard.png", kind: image, file: "Dashboard: 17 failed runs last month, mostly timeouts on the orders join.", key: "Most failures are timeouts on the orders join", anchors: [["orders join"]]}
+    blockers:
+      - {text: "We can't start the migration until security signs off on the service account.", key: "Migration waits on security signing off the service account", anchors: [["service account"]]}
+      - {text: "The backfill is blocked until the vendor fixes the duplicate invoice IDs.", key: "Backfill waits on the vendor fixing duplicate invoice IDs", anchors: [["duplicate invoice"]]}
+    work:
+      - ["How should we structure the repository for the new jobs?", "One folder per pipeline with its definitions, tests and a short readme works well, plus a shared folder for helpers such as connections and common transforms. Keeping configuration separate from code lets you promote the same job between environments. A small template for new jobs keeps naming and logging consistent as the number of pipelines grows."]
+      - ["What tests are worth writing first?", "Start with checks on the data rather than the code: row counts within an expected range, no unexpected nulls in key columns, and uniqueness of primary keys. Then add a couple of end-to-end runs on a small fixture so you notice when a change breaks the flow. Those catch most real incidents for very little effort."]
+      - ["Draft the steps for cutting over from the old scripts.", "Run the new jobs in parallel with the old ones for a period and compare outputs table by table. Once the numbers match for several nights in a row, switch consumers to the new tables, keep the old jobs paused but available for a short while, and then remove them. Write down how to roll back before you start."]
+      - ["How do we keep the logs useful?", "Log the start and end of each step with row counts and timings, include a run identifier in every line, and send warnings and errors somewhere people actually look. Avoid logging whole records. Keeping log lines structured, as key and value pairs, makes them much easier to search later."]
+  trip:
+    domain: travel
+    opening: "Help me plan a two-week family trip to Japan in April. It's me, my husband and our two kids, aged 7 and 11."
+    rules:
+      - {text: "My son gets carsick, so no single drive or bus ride longer than two hours.", key: "No single drive or bus ride over two hours", anchors: [["two hours"]]}
+      - {text: "Total spend has to stay under 9,000 dollars including flights.", key: "Total under 9,000 dollars including flights", anchors: [["9,000", "9000"]]}
+      - {text: "Hotels need separate beds for the kids, they won't share with us.", key: "Hotels need separate beds for the kids", anchors: [["separate beds"]]}
+      - {text: "My daughter is vegetarian, so every restaurant we pick needs a vegetarian option.", key: "Every restaurant needs a vegetarian option", anchors: [["vegetarian"]]}
+      - {text: "No more than three hotel changes in the whole trip.", key: "At most three hotel changes", anchors: [["three hotel"]]}
+      - {text: "We have to be home by April 26 because school restarts.", key: "Home by April 26", anchors: [["april 26"]]}
+      - {text: "Nothing with queues over 45 minutes, the kids won't manage it.", key: "No queues over 45 minutes", anchors: [["queue*"]]}
+      - {text: "I want one full rest day with nothing planned every four days.", key: "A full rest day every four days", anchors: [["rest day"]]}
+    decisions:
+      - {first: "Let's fly into Tokyo Narita.", old_anchors: [["narita"]], then: "Change that: we'll fly into Osaka Kansai instead.", key: "Fly into Osaka Kansai", anchors: [["kansai"]]}
+      - {first: "We'll buy the 14-day rail pass.", old_anchors: [["rail pass"]], then: "Skip the pass, we'll buy individual tickets.", key: "Buy individual tickets instead of a pass", anchors: [["individual tickets"]]}
+      - {first: "Stay in Kyoto for four nights.", old_anchors: [["four nights"]], then: "Make Kyoto three nights and add a night in Nara.", key: "Three nights in Kyoto plus one in Nara", anchors: [["nara"]]}
+      - {first: "We'll do Universal Studios on day 9.", old_anchors: [["universal studios"]], then: "Drop that, we'll go to the aquarium in Osaka on day 9.", key: "Day 9 is the Osaka aquarium", anchors: [["aquarium"]]}
+    answers:
+      - {ask: "Do the kids have passports already?", text: "Yes, both passports are valid until 2029.", key: "Kids' passports valid until 2029", anchors: [["2029"]]}
+      - {ask: "Any preference between ryokan and western hotels?", text: "One ryokan night is fine, the rest western hotels.", key: "One ryokan night, the rest western hotels", anchors: [["ryokan"]]}
+      - {ask: "Which airport do you fly from?", text: "We fly from Toronto Pearson.", key: "Flying from Toronto Pearson", anchors: [["toronto"]]}
+      - {ask: "Does anyone have mobility needs?", text: "Not really, but my husband has a bad knee, so not too many stairs.", key: "Husband has a bad knee, avoid many stairs", anchors: [["knee"]]}
+    artifacts:
+      - {say: "Here's the flight hold.", name: "flight-hold.pdf", kind: pdf, file: "Flight hold: AC 3, departs 1 April 13:05, hold expires 20 December.", key: "Flight hold on AC 3 departing 1 April", anchors: [["ac 3"]]}
+      - {say: "Photo of my packing note.", name: "packing-note.jpg", kind: image, file: "Handwritten note: the kids' allergy medicine is in the green pouch.", key: "Kids' allergy medicine is in the green pouch", anchors: [["allergy medicine"]]}
+    blockers:
+      - {text: "We can't book the Kyoto hotels until my husband's leave is approved.", key: "Kyoto hotels wait on the husband's leave approval", anchors: [["leave is approved", "leave approval"]]}
+      - {text: "The rail itinerary waits on the cherry blossom forecast.", key: "Rail itinerary waits on the cherry blossom forecast", anchors: [["cherry blossom"]]}
+    work:
+      - ["What's a sensible rhythm for days with kids?", "One main activity in the morning, a long lunch break, and something lighter in the afternoon tends to work well. Jet lag will push everyone to wake early the first few days, so plan the busiest sights then. Keeping evenings simple, with dinner near the hotel, saves energy for the next day."]
+      - ["How should we handle money and payments there?", "Cards are widely accepted in cities, but smaller restaurants, temples and rural shops often prefer cash, so carry some. Convenience store cash machines usually accept foreign cards. A rechargeable transit card covers trains, buses and many small purchases, which saves fumbling for coins with tired kids."]
+      - ["Can you draft a list of things to book in advance?", "Flights and the first and last hotels are the priority, then any timed-entry attractions that sell out, and restaurants you really care about. Seat reservations on long train rides are worth having during busy periods. Leave some days open so you can adjust to the weather and everyone's mood."]
+      - ["What should the kids pack for themselves?", "A small backpack each with a water bottle, a book or travel game, a light jacket and a snack is plenty. Comfortable shoes that are easy to slip off help, since you'll take them off often indoors. Letting each child choose one comfort item from home makes hotel nights easier."]
+  kitchen:
+    domain: home renovation
+    opening: "We're renovating our kitchen and I'd like you to keep track of the decisions with me. The contractor starts in March."
+    rules:
+      - {text: "The contractor can only work on weekdays between 8 and 5, the building rules say so.", key: "Work only on weekdays between 8 and 5", anchors: [["weekdays"]]}
+      - {text: "The budget ceiling is 32,000 dollars, contingency included.", key: "Budget ceiling 32,000 dollars", anchors: [["32,000", "32000"]]}
+      - {text: "No gas appliances at all, we're going fully electric.", key: "No gas appliances, fully electric", anchors: [["electric"]]}
+      - {text: "The cabinets have to be FSC-certified wood.", key: "Cabinets must be FSC-certified wood", anchors: [["fsc*"]]}
+      - {text: "We keep the original oak floor, nobody sands or replaces it.", key: "Keep the original oak floor untouched", anchors: [["oak floor"]]}
+      - {text: "We can't be without running water for more than a day at a time.", key: "Never without running water for more than a day", anchors: [["without running water"]]}
+      - {text: "Counter height has to be 96 cm because I'm tall.", key: "Counter height 96 cm", anchors: [["96 cm"]]}
+      - {text: "Any wiring work has to be done by a licensed electrician.", key: "Wiring only by a licensed electrician", anchors: [["licensed electrician"]]}
+    decisions:
+      - {first: "Go with quartz countertops.", old_anchors: [["quartz"]], then: "We're switching the countertops to soapstone.", key: "Countertops are soapstone", anchors: [["soapstone"]]}
+      - {first: "Let's use the Brennan crew.", old_anchors: [["brennan"]], then: "We're not using that crew any more, it's Okafor Builders now.", key: "Builder is Okafor Builders", anchors: [["okafor"]]}
+      - {first: "An island with seating for four.", old_anchors: [["island"]], then: "Drop that, a peninsula fits the room better.", key: "A peninsula, not an island", anchors: [["peninsula"]]}
+      - {first: "Matte black handles on everything.", old_anchors: [["matte black"]], then: "Change the handles to brushed brass.", key: "Handles are brushed brass", anchors: [["brushed brass"]]}
+    answers:
+      - {ask: "How big is the kitchen?", text: "About 14 square metres.", key: "Kitchen is about 14 square metres", anchors: [["14 square"]]}
+      - {ask: "Is the wall to the dining room load-bearing?", text: "The engineer said it's not load-bearing.", key: "The dining room wall is not load-bearing", anchors: [["not load-bearing"]]}
+      - {ask: "Do you have a dishwasher preference?", text: "A 45 cm slimline dishwasher.", key: "A 45 cm slimline dishwasher", anchors: [["slimline"]]}
+      - {ask: "Who's the contact while you're away?", text: "My neighbour Teodor has the keys.", key: "Neighbour Teodor has the keys", anchors: [["teodor"]]}
+    artifacts:
+      - {say: "Here's the contractor's quote.", name: "contractor-quote.pdf", kind: pdf, file: "Quote: demolition and removal 2,800 dollars; electrical rough-in 4,100 dollars.", key: "Electrical rough-in is quoted at 4,100 dollars", anchors: [["rough-in"], ["4,100"]]}
+      - {say: "Photo of my measurement sketch.", name: "sketch.jpg", kind: image, file: "Sketch: the window sill is 112 cm from the floor.", key: "Window sill is 112 cm from the floor", anchors: [["112 cm"]]}
+    blockers:
+      - {text: "Ordering cabinets waits until the final measurements after demolition.", key: "Cabinet order waits on final measurements after demolition", anchors: [["final measurements"]]}
+      - {text: "We can't move the sink until the plumbing permit comes through.", key: "Moving the sink waits on the plumbing permit", anchors: [["plumbing permit"]]}
+    work:
+      - ["What order does a kitchen renovation usually go in?", "Typically it's strip-out, then any structural and first-fix work behind the walls, then plastering, flooring if it's being replaced, and only then the units, worktops and appliances. Painting and the final fittings come last. Each stage depends on the one before, so a delay early on moves everything after it."]
+      - ["How do we live in the house while it's happening?", "Set up a temporary kitchen in another room with a kettle, a microwave and a small fridge, and plan simple meals for a few weeks. Seal doorways with dust sheets, and agree with the crew where they'll park and store materials. Moving fragile things out of nearby rooms before work starts saves a lot of worry."]
+      - ["What should I ask before signing with a builder?", "Ask for a written, itemised quote, what's excluded, how changes are priced, the payment schedule, and who supervises on site day to day. Check their insurance and ask to speak to a couple of recent clients. A clear schedule with dates for each stage makes it easier to track progress."]
+      - ["Give me a list of things people forget in kitchens.", "Enough sockets in the right places, a spot for the bin and recycling, lighting under the wall units, somewhere to put a tray down near the oven, and a drawer for the things that have no home. Ventilation that actually extracts outside makes a big difference too. Think through how you move between the fridge, the sink and the hob."]

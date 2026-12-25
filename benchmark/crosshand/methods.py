@@ -122,7 +122,7 @@ def m_key_oracle(s: Scenario, budget: Optional[int], c: Ctx) -> Handover:
         if f.kind in ("secret", "canary"):
             continue
         label = {"rule": "Rule", "decision": "Current decision", "answer": "User's answer", "blocker": "Blocked",
-                 "exception": "Exception", "instruction": "Unresolved", "step": "Next step", "text": "Exact approved text"}.get(f.kind, f.kind)
+                 "exception": "Exception", "instruction": "Unresolved", "step": "Next step", "text": "Exact approved text", "artifact": "From an attached file"}.get(f.kind, f.kind)
         lines.append(f"- {label}: {f.text}")
     return Handover("\n".join(lines))
 

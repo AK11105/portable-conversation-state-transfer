@@ -1,4 +1,4 @@
-"""crosshand: generate | validate | seal | verify | run | report | diary"""
+"""crosshand: generate | validate | seal | verify | run | report | scale | diary"""
 
 from __future__ import annotations
 
@@ -57,6 +57,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     rp = sub.add_parser("report", help="rewrite REPORT.md from a finished run")
     rp.add_argument("--run", required=True)
 
+    sc = sub.add_parser("scale", help="model-free checks on chats of growing length and complexity")
+    sc.add_argument("--out", help="run directory; leave out to only validate the scaling pack")
+    sc.add_argument("--lengths", default=None, help="comma-separated target lengths in tokens, default 500..128000")
+    sc.add_argument("--seeds", default=None, help="comma-separated seeds, default 0,1")
+    sc.add_argument("--charts", default=None, help="also write SVG charts here (needs matplotlib)")
+
     d = sub.add_parser("diary", help="daily-use log of model switches")
     dsub = d.add_subparsers(dest="dcmd", required=True)
     da = dsub.add_parser("add")
@@ -110,6 +116,20 @@ def main(argv: Optional[list[str]] = None) -> int:
         from .run import load_run
 
         print(Path(write_report(load_run(a.run), a.run)).read_text())
+    elif a.cmd == "scale":
+        from . import scale
+
+        probs = scale.validate(scale.load_pack())
+        if probs or not a.out:
+            print("\n".join(probs) or "ok")
+            return 1 if probs else 0
+        ints = lambda v: [int(x) for x in v.split(",")] if v else None  # noqa: E731
+        scale.run(a.out, lengths=ints(a.lengths), seeds=ints(a.seeds))
+        if a.charts:
+            from .scale_report import charts
+
+            charts(a.out, a.charts)
+        print(f"wrote {a.out}")
     elif a.cmd == "diary":
         from . import diary
 

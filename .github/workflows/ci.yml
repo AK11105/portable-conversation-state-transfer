@@ -15,4 +15,4 @@ jobs:
       - run: pytest -q
       - run: pcst bench --out /tmp/results
       - run: pcst bench-multimodal --out /tmp/results
-      - run: crosshand validate && crosshand run --split benchmark/data/dev --out /tmp/crosshand-mock --cache /tmp/crosshand-cache
+      - run: crosshand validate && crosshand scale && crosshand run --split benchmark/data/dev --out /tmp/crosshand-mock --cache /tmp/crosshand-cache
