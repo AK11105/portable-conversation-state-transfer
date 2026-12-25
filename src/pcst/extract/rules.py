@@ -50,10 +50,26 @@ HARD_CUES = re.compile(
     r"can'?t install|cannot install|no outbound|nothing that calls out|we can'?t use|only ever)\b",
     re.I,
 )
-HARD_EXCLUDE = re.compile(r"\b(i always|might have to|may have to|would have to|you have to admit)\b", re.I)
+NEG_ACTION = re.compile(
+    r"\b(can'?t|cannot|won'?t|isn'?t|aren'?t|not to be|nobody|no one|don'?t|do not|please don'?t|never|not)\b"
+    r"[^.]{0,40}?\b(claim|push|pushes|touch|touching|grow|exceed|go over|send|share|process|processed|install|retry|tune|"
+    r"refactor|refactoring|rewrite|rewriting|move|deploy|merge|ship|show|include|use|permit|leave|cross|delete|change|"
+    r"an option|allowed|permitted)\b",
+    re.I,
+)
+REQUIREMENT = re.compile(
+    r"\b(needs? to be|has to be|have to be|must be|should never|only if|only go|ground rule|ceiling (?:for|is)|"
+    r"limit is|budget is|cap is|capped at|no more than|at least|first,? only|before anything|is minimal|be minimal)\b",
+    re.I,
+)
+HARD_EXCLUDE = re.compile(
+    r"\b(i always|might have to|may have to|would have to|you have to admit|i don'?t remember|don'?t know|not sure|"
+    r"i can'?t see|can'?t check|doesn'?t (?:say|mention))\b",
+    re.I,
+)
 DIET = re.compile(r"\b(vegetarian|vegan|allergic|allergy|halal|kosher|gluten[- ]free|lactose)\b", re.I)
 LABEL_CARRY = re.compile(r"\b(constraint|rule[s]?|requirement|non-negotiable|important)\b\s*(from [^:]+)?:", re.I)
-ANAPHORIC = re.compile(r"^(that'?s|this is|it'?s|that is|decision made|final)\b[^.]{0,30}[.!]?$", re.I)
+ANAPHORIC = re.compile(r"^(?:(that'?s|this is|it'?s|that is|decision made|final)\b[^.]{0,30}|[a-z]+ it)[.!]?$", re.I)
 CONTINUATION = re.compile(r"^(until then|until that|otherwise|in that case|which means)\b", re.I)
 ACCEPT = re.compile(
     r"^(yes|yeah|yep|sure|correct|perfect|great|good|nice|love it|sounds good|that (?:\w+ )?sounds good|"
@@ -71,23 +87,27 @@ PRIORITY_MORE = re.compile(r"\bcare about (\w+) (?:far |much )?more than\b", re.
 
 PREFERENCE_CUES = re.compile(
     r"\b(short answers?|keep (?:your )?answers short|bullet points|concise|no essays|formal academic|"
-    r"no first person|i prefer you|i like short|read these on my phone|answer(?:s)? short)\b",
+    r"no first person|i prefer you|i like short|read these on my phone|answer(?:s)? short|to the point|"
+    r"keep (?:it|answers|responses|replies) (?:short|brief|tight)|between meetings)\b",
     re.I,
 )
 
 DECISION_CUES = re.compile(
     r"\b(let'?s go with|let'?s use|let'?s do|let'?s write|let'?s just use|let'?s base|let'?s lead|we'?ll go with|we'?ll use|"
-    r"we'?ll do|we'?ll report|we decided|decision made|that'?s decided|that'?s final|go with|"
-    r"is our \w+ going forward|it is\b|it is\.|skip the|use that|let'?s keep|switch (?:all|to|the)|"
+    r"we'?ll do|we'?ll report|we'?ll keep|we'?ll ship|we decided|decision made|that'?s decided|that'?s final|go with|"
+    r"is our \w+ going forward|\w+ it is[.!]?$|skip the|use that|let'?s keep|switch (?:all|to|the)|i switched to|"
+    r"should (?:describe|use|say|be written)|i want the \w+ to|^just the|we'?re going with|we picked|we chose|"
     r"change the \w+(?: \w+)? to|change of plans?|is now for|move the \w+ slide|go for it)\b",
     re.I,
 )
 SUPERSEDE_CUES = re.compile(
     r"\b(actually|scrap|scratch that|change of plans?|instead of|instead\b|switch|no longer|drop \w+|"
-    r"rather stay|change the|not seed|is now for|don't want)\b",
+    r"rather stay|change the|not seed|is now for|don't want|wait,? no|i switched|rather than|skip the)\b",
     re.I,
 )
 REJECT_PATTERNS = [
+    re.compile(r"\brather than ([\w\- ./]+?)(?:[.,;]|,? even|$)", re.I),
+    re.compile(r",\s*not ([\w\- ./]+?)(?:[.,;]|$)", re.I),
     re.compile(r"\binstead of ([\w\- ./]+?)(?:[.,;]|$)", re.I),
     re.compile(r"\bdrop ([\w\- ./]+?)(?:[.,;]|$)", re.I),
     re.compile(r"\bdon'?t (?:write|port|use) ([\w\- ./]+?)(?:[.,;]|$)", re.I),
@@ -100,25 +120,34 @@ UNCERTAIN_CUES = re.compile(
     r"\b(not sure|don'?t know|i need to (?:check|ask)|have to (?:check|ask|get)|haven'?t decided|"
     r"haven'?t (?:sent|given|answered)|no answer yet|open question|need to check|it depends on|depends on what|"
     r"still don'?t know|one thing i (?:still )?don'?t know|reviewing it|has to approve|not yet\b|waiting (?:on|for)|"
-    r"i still need|still need)\b",
+    r"i still need|still need|less sure|can'?t confirm|haven'?t (?:agreed|settled|confirmed|heard|found)|dig up|"
+    r"don'?t remember|is collecting|still waiting|unclear whether|tbd)\b",
     re.I,
 )
 BLOCKING_CUES = re.compile(
     r"\b(can'?t (?:finish|book|start|do|move)|until|blocked|on hold|waits? on|that decides|"
-    r"can'?t \w+ (?:anything|that slide|it) without|leave [\w_]+ blocked|stays on hold)\b",
+    r"can'?t \w+ (?:anything|that slide|it) without|leave [\w_]+ blocked|stays on hold|park it|parked|"
+    r"can'?t be (?:written|done|started|finished)|need that before|before (?:evaluation|training|we can))\b",
     re.I,
 )
 
 DONE_CUES = re.compile(
     r"\b(is done|are done|done\b|finished|complete[d]?\b|already (?:written|defined|done|booked)|"
     r"i'?ve (?:already )?(?:written|booked|drafted|ported)|booked the|all \d+ passing|passing|baseline done|"
-    r"is defined already|drafted already|saved (?:it|to|as))\b",
+    r"is defined already|drafted already|saved (?:it|to|as)|passes|we'?ve (?:already )?paid|already paid|i rewrote|"
+    r"finished:|now only adds)\b",
     re.I,
 )
 NEXT_CUES = re.compile(r"\b(next up|next (?:is|would be|step|do)|is next|then next|start (?:with|on)|next\b)", re.I)
-ASSISTANT_NEXT = re.compile(r"\b(i'?ll start|next would be|i'?ll draft [\w ]+ next|next actions?)\b", re.I)
+ASSISTANT_NEXT = re.compile(
+    r"\b(i'?ll start|next would be|i'?ll (?:draft|write|add|build|implement|rerun|run) |next actions?)", re.I
+)
 PENDING_CUES = re.compile(r"\b(not started|pending|to do|still to do|after that|later)\b", re.I)
-BLOCKED_CUES = re.compile(r"\b(blocked|on hold|waits? on|waiting (?:on|for)|stays on hold|leave [\w_]+ blocked)\b", re.I)
+BLOCKED_CUES = re.compile(
+    r"\b(blocked|on hold|waits? on|waiting (?:on|for)|stays on hold|leave [\w_]+ blocked|park it|parked|"
+    r"can'?t be (?:written|done|started|finished) until|can'?t start (?:\w+ ){0,3}until)\b",
+    re.I,
+)
 
 DEPENDS = re.compile(
     r"(?P<a>[\w./ \-]{3,60}?)\s+(?:depends? on|waits? on|can only migrate after|is blocked on|blocked on|depend on)\s+(?P<b>[\w./' \-]{3,80})",
@@ -131,12 +160,15 @@ AFTER = re.compile(r"(?P<a>\b[a-z][\w]*_[\w]+)\s+can only \w+ after\s+(?P<b>[\w_
 GOAL_CUES = re.compile(
     r"\b(i need help|i need to|i want to|i'?m (?:building|writing|designing|training|planning|putting together|analys\w+)|"
     r"we'?re (?:migrating|analys\w+|building|designing|pitching)|designing the|the goal is|goal is to|"
-    r"planning a|help me)\b",
+    r"planning a|help me|i'?m (?:revising|redoing|refactoring|fixing|preparing|drafting|migrating|setting up)|"
+    r"we'?re (?:redoing|revising|fine-tuning|training|planning|moving)|we want to|find the cause)\b",
     re.I,
 )
 
 PATH = re.compile(
-    r"(?<![\w@])((?:/|~/|\.{1,2}/)?[\w\-]+(?:/[\w\-.]+)*\.(?:py|csv|pdf|docx|pptx|xlsx|yml|yaml|sql|parquet|pt|json|md|ipynb|txt|ts|js)"
+    r"(?<![\w@.])((?:/|~/|\.{1,2}/)?[\w\-]+(?:/[\w\-.]+)*\.(?:py|csv|pdf|docx|pptx|xlsx|yml|yaml|sql|parquet|pt|json|md|ipynb|txt|ts|js|tex)(?![\w])"
+    r"|/(?:[\w\-.]+/)+[\w\-.]+"
+    r"|(?<=[Bb]ranch )[\w\-]+/[\w.\-]+"
     r"|(?:[\w\-]+/){1,4}(?=[\s,.)]|$))"
 )
 URL = re.compile(r"https?://[^\s)>\]]+")
@@ -192,6 +224,9 @@ def overlap(a: str, b: str) -> float:
     return len(wa & wb) / min(len(wa), len(wb))
 
 
+ABBREV = re.compile(r"\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e|approx|no)\.", re.I)
+
+
 def sentences(text: str) -> list[str]:
     out: list[str] = []
     for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*\u2022]|\d+[.)])\s)", text):
@@ -202,8 +237,9 @@ def sentences(text: str) -> list[str]:
         if re.match(r"^\s*(?:[-*\u2022]|\d+[.)])\s", block):
             out.extend(line.strip(" -*\u2022") for line in block.splitlines() if line.strip())
             continue
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", block.replace("\n", " "))
-        out.extend(p.strip() for p in parts if p.strip())
+        prose = ABBREV.sub(lambda m: m.group(0).replace(".", "\u2024"), block.replace("\n", " "))
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", prose)
+        out.extend(p.strip().replace("\u2024", ".") for p in parts if p.strip())
     return out
 
 
@@ -216,6 +252,8 @@ class _Ctx:
     counters: dict[str, int]
     last_assistant: Optional[Event] = None
     pending_rejected: list[str] = field(default_factory=list)
+    last_sentence_kind: str = ""
+    prev_sentence: str = ""
 
     def next_id(self, prefix: str) -> str:
         self.counters[prefix] = self.counters.get(prefix, 0) + 1
@@ -240,6 +278,8 @@ class RuleExtractor:
         events = list(events)
         for ev in events:
             self._process_event(ctx, ev)
+            if ev.role == "user" and not ctx.doc.state.goals:
+                self._goal_fallback(ctx, ev)
         doc.session.event_count += len(events)
         self._link_dependencies(ctx)
         doc.log("extract", actor=self.name, events=len(events), entities=sum(1 for _ in doc.entities()))
@@ -262,7 +302,7 @@ class RuleExtractor:
         carry = False
         supersede_mode = False
         for i, sent in enumerate(merged):
-            if re.search(r"\b(actually,? no|change of plans?|scratch that|scrap)\b", sent, re.I):
+            if re.search(r"\b(actually,? no|change of plans?|scratch that|scrap|wait,? no)\b", sent, re.I):
                 supersede_mode = True
             if ev.role == "user" and i == 0 and ACCEPT.match(sent.strip()):
                 self._accept_proposal(ctx, ev, sent)
@@ -271,6 +311,7 @@ class RuleExtractor:
                     ctx.pending_rejected.extend(m.group(1).strip() for m in pat.finditer(sent))
             if self._sentence(ctx, ev, sent, carry=carry, supersede_mode=supersede_mode):
                 supersede_mode = False
+            ctx.prev_sentence = sent
             carry = bool(LABEL_CARRY.search(sent)) and ev.role in ("user", "system")
             self._dependencies_in(ctx, ev, sent)
         ctx.last_assistant = ev if ev.role == "assistant" else ctx.last_assistant
@@ -299,11 +340,14 @@ class RuleExtractor:
 
         if user_like:
             if not ctx.doc.state.goals and GOAL_CUES.search(s):
-                ctx.doc.add(Goal(id=ctx.next_id("g"), text=s, provenance=self._prov(ev, s, 0.85)))
+                text = s
+                if len(content_words(s)) < 8 and ctx.prev_sentence:
+                    text = f"{ctx.prev_sentence} {s}"  # short ask: keep the sentence that says what it is about
+                ctx.doc.add(Goal(id=ctx.next_id("g"), text=text, provenance=self._prov(ev, s, 0.85)))
             elif GOAL_CUES.search(s) and re.search(r"\bgoal is\b", s, re.I):
                 ctx.doc.add(Goal(id=ctx.next_id("g"), text=s, provenance=self._prov(ev, s, 0.9)))
 
-            hard = HARD_CUES.search(s) and not HARD_EXCLUDE.search(s) and (
+            hard = (HARD_CUES.search(s) or NEG_ACTION.search(s) or REQUIREMENT.search(s)) and not HARD_EXCLUDE.search(s) and (
                 not UNCERTAIN_CUES.search(s) or re.search(r"\buntil then no\b|\bno [\w-]+ (?:\w+ )?until\b", s, re.I)
             )
             if PREFERENCE_CUES.search(s):
@@ -321,6 +365,9 @@ class RuleExtractor:
 
             if UNCERTAIN_CUES.search(s):
                 self._question(ctx, ev, s)
+                ctx.last_sentence_kind = "question"
+                self._progress(ctx, ev, s)
+                return superseded
             elif BLOCKING_CUES.search(s):
                 # "Until we know, we can't finish X": the open question raised in this turn is blocking
                 for q in reversed(ctx.doc.state.questions):
@@ -331,9 +378,17 @@ class RuleExtractor:
                             q.text = f"{q.text} {s}"
                         break
 
+        ctx.last_sentence_kind = ""
         # Progress: both roles; assistant recaps are often the clearest status source
         self._progress(ctx, ev, s)
         return superseded
+
+    def _goal_fallback(self, ctx: _Ctx, ev: Event) -> None:
+        """No explicit goal cue in the first user turn: its first substantive sentence is the task."""
+        for sent in sentences(ev.content):
+            if len(content_words(sent)) >= 4 and not sent.endswith("?") and not re.match(r"^(hey|hi|hello|thanks)\b", sent, re.I):
+                ctx.doc.add(Goal(id=ctx.next_id("g"), text=sent, provenance=self._prov(ev, sent, 0.6)))
+                return
 
     def _accept_proposal(self, ctx: _Ctx, ev: Event, sent: str) -> None:
         """User says "yes / sounds good / correct": the assistant's last proposal becomes one decision."""
@@ -379,6 +434,9 @@ class RuleExtractor:
             chain = [m.group("a"), m.group("b")] + ([m.group("c")] if m.group("c") else [])
             for up, down in zip(chain, chain[1:]):
                 self._dependency(ctx, ev, s, down, up, explicit=f"{down} depends on {up}")
+        m = DEPENDS.search(s)
+        if m and ev.role in ("user", "system"):
+            self._dependency(ctx, ev, s, m.group("a"), m.group("b"))
         m = AFTER.search(s)
         if m:
             for up in re.split(r",\s*|\s+and\s+", m.group("b")):
@@ -513,6 +571,13 @@ class RuleExtractor:
 
     def _question(self, ctx: _Ctx, ev: Event, s: str) -> None:
         if len(content_words(s)) < 3:
+            return
+        last = ctx.doc.state.questions[-1] if ctx.doc.state.questions else None
+        if last is not None and last.provenance.source_refs[-1:] == [ev.event_id] and ctx.last_sentence_kind == "question":
+            last.text = f"{last.text} {s}"  # the same open question, continued
+            if BLOCKING_CUES.search(s) and not last.blocking:
+                last.blocking = True
+                last.continuity_class = ContinuityClass.PROTECTED
             return
         dup = self._find_similar(ctx, "questions", s, 0.6)
         if dup:

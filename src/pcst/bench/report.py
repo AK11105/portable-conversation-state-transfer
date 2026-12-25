@@ -10,16 +10,21 @@ from .runner import CONDITIONS, markdown_table
 
 
 def _extraction_table(rows: list[dict[str, Any]]) -> str:
-    lines = ["| split | noise | scenarios | mean F | mean content F | protected kept | omitted | distorted | inverted |", "|---|---|---|---|---|---|---|---|---|"]
-    keys = sorted({(r["split"], r["noise"]) for r in rows})
-    for split, noise in keys:
-        rs = [r for r in rows if r["split"] == split and r["noise"] == noise]
+    lines = [
+        "| extractor | split | noise | scenarios | mean F | mean content F | protected kept | omitted | distorted | inverted | entities matching gold |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    keys = sorted({(r["extractor"], r["split"], r["noise"]) for r in rows})
+    for ex, split, noise in keys:
+        rs = [r for r in rows if r["split"] == split and r["noise"] == noise and r["extractor"] == ex]
+        cur = sum(r["current_entities"] for r in rs)
+        sup = sum(r["supported_entities"] for r in rs)
         pk = sum(int(r["protected"].split("/")[0]) for r in rs)
         pt = sum(int(r["protected"].split("/")[1]) for r in rs)
         lines.append(
-            f"| {split} | {noise} | {len(rs)} | {statistics.fmean(r['composite'] for r in rs):.3f} | "
+            f"| {ex} | {split} | {noise} | {len(rs)} | {statistics.fmean(r['composite'] for r in rs):.3f} | "
             f"{statistics.fmean(r['content_composite'] for r in rs):.3f} | {pk}/{pt} | "
-            f"{sum(r['drift']['omitted'] for r in rs)} | {sum(r['drift']['distorted'] for r in rs)} | {sum(r['drift']['inverted'] for r in rs)} |"
+            f"{sum(r['drift']['omitted'] for r in rs)} | {sum(r['drift']['distorted'] for r in rs)} | {sum(r['drift']['inverted'] for r in rs)} | {sup}/{cur} |"
         )
     return "\n".join(lines)
 

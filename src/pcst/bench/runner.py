@@ -11,7 +11,8 @@ Conditions
   replay-headtail   baseline: first user turn + most recent turns
   summary-tfidf     baseline: generic extractive summary
   summary-cued      baseline: cue-word extractive summary (PCST's sentence picking without structure)
-  pcst-rules        PCST end to end with the deterministic extractor
+  pcst-rules-v1     PCST end to end with the frozen first rule extractor
+  pcst-rules        PCST end to end with the current rule extractor (rules-v2)
   pcst-rules+tail   PCST with the last 4 turns appended verbatim as a safety net
   pcst-oracle       PCST with gold state (perfect extraction): the representation's ceiling
 """
@@ -41,6 +42,7 @@ CONDITIONS = [
     "replay-headtail",
     "summary-tfidf",
     "summary-cued",
+    "pcst-rules-v1",
     "pcst-rules",
     "pcst-rules+tail",
     "pcst-oracle",
@@ -104,8 +106,13 @@ def run_scenario(
         events = pad(s.events, noise)
         t_tokens = estimate_tokens(render_transcript(events))
         extracted: Optional[PCSDocument] = None
-        if any(c.startswith("pcst-rules") for c in conditions):
+        extracted_v1: Optional[PCSDocument] = None
+        if any(c in ("pcst-rules", "pcst-rules+tail") for c in conditions):
             extracted = govern(extractor_factory().extract(events, session_id=s.id))
+        if "pcst-rules-v1" in conditions:
+            from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
+
+            extracted_v1 = govern(RuleExtractorV1().extract(events, session_id=s.id))
         for budget in budgets:
             for cond in conditions:
                 status = "DELIVERED"
@@ -114,6 +121,9 @@ def run_scenario(
                     enforced = False  # baselines have no policy gate: the transcript would be sent anyway
                 elif cond == "pcst-oracle":
                     payload, enforced, status = _pcst_payload(s, oracle, events, budget, 0)
+                elif cond == "pcst-rules-v1":
+                    assert extracted_v1 is not None
+                    payload, enforced, status = _pcst_payload(s, extracted_v1, events, budget, 0)
                 elif cond == "pcst-rules":
                     assert extracted is not None
                     payload, enforced, status = _pcst_payload(s, extracted, events, budget, 0)
@@ -132,28 +142,52 @@ def run_scenario(
     return out
 
 
-def run_extraction(scenarios: list[Scenario], noise_levels: list[int] = DEFAULT_NOISE) -> list[dict[str, Any]]:
+def _supported(doc: PCSDocument, gold) -> tuple[int, int]:  # noqa: ANN001
+    """(current extracted entities, how many of them match at least one gold item's anchors)."""
+    from ..fidelity import matches
+
+    items = [it for sec in ("goals", "constraints", "decisions", "questions", "progress", "dependencies", "artifacts", "capabilities", "preferences") for it in getattr(gold, sec)]
+    cur = [e for e in doc.entities() if e.is_current]
+    hit = 0
+    for e in cur:
+        text = " ".join(filter(None, [e.text, getattr(e, "name", None), getattr(e, "uri", None)]))
+        if any(matches(text, it.anchors) for it in items):
+            hit += 1
+    return len(cur), hit
+
+
+def run_extraction(
+    scenarios: list[Scenario], noise_levels: list[int] = DEFAULT_NOISE, extractors: Optional[dict[str, Callable[[], Any]]] = None
+) -> list[dict[str, Any]]:
+    from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
+
+    extractors = extractors or {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractor}
     rows = []
     for s in scenarios:
         for noise in noise_levels:
             events = pad(s.events, noise)
-            doc = govern(RuleExtractor().extract(events, session_id=s.id))
-            enforced = bool(doc.governance.transfer_restrictions) if s.gold.restrictions else None
-            rep = score_extraction(s.gold, doc, restriction_enforced=enforced)
-            d = rep.to_dict()
-            d.pop("items")
-            rows.append(
-                {
-                    "scenario": s.id,
-                    "split": s.split,
-                    "noise": noise,
-                    "entities": sum(1 for _ in doc.entities()),
-                    **d,
-                    "failed_items": [
-                        {"id": it.item_id, "outcome": it.outcome} for it in rep.items if it.outcome not in ("kept", "pass")
-                    ],
-                }
-            )
+            for ex_name, factory in extractors.items():
+                doc = govern(factory().extract(events, session_id=s.id))
+                enforced = bool(doc.governance.transfer_restrictions) if s.gold.restrictions else None
+                rep = score_extraction(s.gold, doc, restriction_enforced=enforced)
+                d = rep.to_dict()
+                d.pop("items")
+                n_cur, n_sup = _supported(doc, s.gold)
+                rows.append(
+                    {
+                        "scenario": s.id,
+                        "split": s.split,
+                        "noise": noise,
+                        "extractor": ex_name,
+                        "entities": sum(1 for _ in doc.entities()),
+                        "current_entities": n_cur,
+                        "supported_entities": n_sup,
+                        **d,
+                        "failed_items": [
+                            {"id": it.item_id, "outcome": it.outcome} for it in rep.items if it.outcome not in ("kept", "pass")
+                        ],
+                    }
+                )
     return rows
 
 
