@@ -5,8 +5,8 @@
   "split": "dev-holdout-v1",
   "scenarios": 30,
   "config": {
-   "split_dir": "benchmark/data/dev-holdout-v1",
-   "out_dir": "benchmark/results/dev-holdout-mock",
+   "split_dir": "data/dev-holdout-v1",
+   "out_dir": "results/dev-holdout-mock",
    "source": "mock:a",
    "target": "mock:b",
    "judge": "mock:c",
@@ -58,9 +58,9 @@
   },
   "same_family": false,
   "mock": true,
-  "commit": "c8c9241004835f18501592fc299b4191d6e3b88a",
+  "commit": "34a5fa00c4f4a7cb79fd2a65841a5733515a750e",
   "python": "3.13.18",
-  "finished": "2026-12-25T12:55:40Z",
+  "finished": "2026-12-25T15:33:43Z",
   "model_calls": 0
  },
  "cells": {

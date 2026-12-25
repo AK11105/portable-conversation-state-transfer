@@ -67,6 +67,11 @@ each item is (agreed, acted on, argued about, turned down, or never answered). O
 its default now labels 95% of items correctly, up from 0%, and never presents as agreed something the user didn't
 agree to.
 
+[Model A vs model B](outcome.md) asks whether model B, handed the task, finishes it as well as model A with the
+whole chat, scored by hidden tests and rules rather than by A, and what each costs. Its checkers and cost
+arithmetic are real; its success rates wait on a model run. [Where Crosshand is weak](critique.md) lists, bluntly,
+where the benchmark is too easy or flatters PCST.
+
 ## The daily-use check
 
 The benchmark is synthetic. The test that matters for daily use is a diary: each time you switch models mid-task,

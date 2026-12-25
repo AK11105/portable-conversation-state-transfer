@@ -1,0 +1,230 @@
+{
+ "meta": {
+  "agree_version": "1",
+  "pack": "agree-dev-v1",
+  "methods": [
+   "pcst-rules",
+   "pcst-default"
+  ],
+  "seconds": 7.1,
+  "finished": "2026-12-25T15:35:21Z"
+ },
+ "methods": {
+  "pcst-rules": {
+   "items": 128,
+   "carried": 1.0,
+   "status_accuracy": 1.0,
+   "false_agreement": 0.0,
+   "lost_rejection": 0.0,
+   "by_status": {
+    "confirmed": {
+     "n": 32,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "confirmed": 32
+     }
+    },
+    "accepted_by_use": {
+     "n": 16,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "accepted_by_use": 16
+     }
+    },
+    "contested": {
+     "n": 16,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "contested": 16
+     }
+    },
+    "rejected": {
+     "n": 32,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "rejected": 32
+     }
+    },
+    "unacknowledged": {
+     "n": 32,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "unacknowledged": 32
+     }
+    }
+   },
+   "by_construction": {
+    "confirm": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "confirmed": 16
+     }
+    },
+    "debate-confirm": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "confirmed": 16
+     }
+    },
+    "use": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "accepted_by_use": 16
+     }
+    },
+    "move-on": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "unacknowledged": 16
+     }
+    },
+    "fact": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "unacknowledged": 16
+     }
+    },
+    "debate-open": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "contested": 16
+     }
+    },
+    "reject": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "rejected": 16
+     }
+    },
+    "debate-reject": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "rejected": 16
+     }
+    }
+   },
+   "tokens": 1565
+  },
+  "pcst-default": {
+   "items": 128,
+   "carried": 1.0,
+   "status_accuracy": 1.0,
+   "false_agreement": 0.0,
+   "lost_rejection": 0.0,
+   "by_status": {
+    "confirmed": {
+     "n": 32,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "confirmed": 32
+     }
+    },
+    "accepted_by_use": {
+     "n": 16,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "accepted_by_use": 16
+     }
+    },
+    "contested": {
+     "n": 16,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "contested": 16
+     }
+    },
+    "rejected": {
+     "n": 32,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "rejected": 32
+     }
+    },
+    "unacknowledged": {
+     "n": 32,
+     "carried": 1.0,
+     "accuracy": 1.0,
+     "labels": {
+      "unacknowledged": 32
+     }
+    }
+   },
+   "by_construction": {
+    "confirm": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "confirmed": 16
+     }
+    },
+    "debate-confirm": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "confirmed": 16
+     }
+    },
+    "use": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "accepted_by_use": 16
+     }
+    },
+    "move-on": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "unacknowledged": 16
+     }
+    },
+    "fact": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "unacknowledged": 16
+     }
+    },
+    "debate-open": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "contested": 16
+     }
+    },
+    "reject": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "rejected": 16
+     }
+    },
+    "debate-reject": {
+     "n": 16,
+     "accuracy": 1.0,
+     "labels": {
+      "rejected": 16
+     }
+    }
+   },
+   "tokens": 2322
+  }
+ }
+}

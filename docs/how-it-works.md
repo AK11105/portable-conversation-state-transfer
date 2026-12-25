@@ -87,6 +87,16 @@ twice is a no-op). `pcst history` and `pcst diff` show the trail.
 
 A model call that fails falls back to rules, and says so.
 
+### Facts, attempts and code versions (rules-v5)
+
+Three kinds came out of the [schema audit](schema-audit.md). **Facts** are names, numbers, dates and limits the work
+depends on, mostly read from a note you pasted. **Attempts** are things that were tried and failed ("I tried it and
+it crashed with ...", or an error you pasted right after the assistant's answer), so the next model doesn't repeat
+them. **Code versions**: every code block in the chat becomes an artifact keyed by its file or function name; a
+later block for the same name supersedes the earlier one, and the latest version travels in full. rules-v5 also
+reads requirements said without a rule word ("No regular expressions in this one") and changes of mind ("Move it to
+June instead"), which supersede what they replace.
+
 ### Agreement
 
 After either extractor, PCST reads the chat once more to say how settled each item is (schema 0.3.0 fields

@@ -149,6 +149,10 @@ Its agreement track checks whether a handover says what you agreed to: each item
 use, contested, rejected or unconfirmed, and the next model is told to check the unconfirmed ones with you. On chats
 PCST was never tuned on it labels 95% of items correctly (0% before), carries every item, including facts only the
 assistant stated, and presents nothing as agreed that you didn't agree to ([agreement](docs/benchmark/agreement.md)).
+An outcome track compares model A continuing the chat with model B taking over, scored by hidden tests rather than
+by A, with the cost of each ([model A vs model B](docs/benchmark/outcome.md)); its success rates wait on a model
+run. What the schema can and can't hold is in the [schema audit](docs/schema-audit.md), and the benchmark's weak
+spots are in a [critique](docs/benchmark/critique.md).
 
 ## Commands
 

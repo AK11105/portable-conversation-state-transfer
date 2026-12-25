@@ -473,7 +473,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 603,
+  "tokens": 604,
   "failed_items": [
    {
     "id": "d3",
@@ -547,7 +547,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 603,
+  "tokens": 604,
   "failed_items": [
    {
     "id": "d3",
@@ -621,7 +621,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 603,
+  "tokens": 604,
   "failed_items": [
    {
     "id": "d3",
@@ -695,7 +695,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 674,
+  "tokens": 675,
   "failed_items": [
    {
     "id": "d3",
@@ -1227,7 +1227,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 731,
+  "tokens": 732,
   "failed_items": [
    {
     "id": "d3",
@@ -1301,7 +1301,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 731,
+  "tokens": 732,
   "failed_items": [
    {
     "id": "d3",
@@ -1375,7 +1375,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 731,
+  "tokens": 732,
   "failed_items": [
    {
     "id": "d3",
@@ -1449,7 +1449,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 801,
+  "tokens": 802,
   "failed_items": [
    {
     "id": "d3",
@@ -1798,7 +1798,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1254,
+  "tokens": 1247,
   "failed_items": [
    {
     "id": "d3",
@@ -1837,7 +1837,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1257,
+  "tokens": 1255,
   "failed_items": [
    {
     "id": "d3",
@@ -1876,7 +1876,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1254,
+  "tokens": 1247,
   "failed_items": [
    {
     "id": "d3",
@@ -1915,7 +1915,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1320,
+  "tokens": 1312,
   "failed_items": [
    {
     "id": "d3",
@@ -2214,7 +2214,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1365,
+  "tokens": 1439,
   "failed_items": [
    {
     "id": "d3",
@@ -2253,7 +2253,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1637,
+  "tokens": 1711,
   "failed_items": [
    {
     "id": "d3",
@@ -2292,7 +2292,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2531,
+  "tokens": 2605,
   "failed_items": []
  },
  {
@@ -2325,7 +2325,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2368,
+  "tokens": 2372,
   "failed_items": []
  },
  {
@@ -4213,9 +4213,9 @@
   "noise": 12,
   "transcript_tokens": 2396,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.9298,
-  "content_composite": 0.9216,
-  "raw_composite": 0.9298,
+  "composite": 0.9123,
+  "content_composite": 0.902,
+  "raw_composite": 0.9123,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
@@ -4223,22 +4223,27 @@
    "decision": 0.6667,
    "progress": 1.0,
    "dependency": 1.0,
-   "artifact": 1.0,
+   "artifact": 0.6667,
    "preference": 1.0,
    "trust": 1.0
   },
   "protected": "5/5",
   "drift": {
-   "omitted": 1,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1258,
+  "tokens": 1257,
   "failed_items": [
    {
     "id": "d3",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "a1",
     "outcome": "omitted",
     "protected": false
    }
@@ -4274,7 +4279,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1264,
+  "tokens": 1261,
   "failed_items": [
    {
     "id": "d3",
@@ -4301,9 +4306,9 @@
   "noise": 12,
   "transcript_tokens": 2396,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.9298,
-  "content_composite": 0.9216,
-  "raw_composite": 0.9298,
+  "composite": 0.9123,
+  "content_composite": 0.902,
+  "raw_composite": 0.9123,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
@@ -4311,22 +4316,27 @@
    "decision": 0.6667,
    "progress": 1.0,
    "dependency": 1.0,
-   "artifact": 1.0,
+   "artifact": 0.6667,
    "preference": 1.0,
    "trust": 1.0
   },
   "protected": "5/5",
   "drift": {
-   "omitted": 1,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1258,
+  "tokens": 1257,
   "failed_items": [
    {
     "id": "d3",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "a1",
     "outcome": "omitted",
     "protected": false
    }
@@ -4340,9 +4350,9 @@
   "noise": 12,
   "transcript_tokens": 2396,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.9298,
-  "content_composite": 0.9216,
-  "raw_composite": 0.9298,
+  "composite": 0.9123,
+  "content_composite": 0.902,
+  "raw_composite": 0.9123,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
@@ -4350,22 +4360,27 @@
    "decision": 0.6667,
    "progress": 1.0,
    "dependency": 1.0,
-   "artifact": 1.0,
+   "artifact": 0.6667,
    "preference": 1.0,
    "trust": 1.0
   },
   "protected": "5/5",
   "drift": {
-   "omitted": 1,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1343,
+  "tokens": 1340,
   "failed_items": [
    {
     "id": "d3",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "a1",
     "outcome": "omitted",
     "protected": false
    }
@@ -4661,7 +4676,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1765,
+  "tokens": 1843,
   "failed_items": [
    {
     "id": "d3",
@@ -4700,7 +4715,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2037,
+  "tokens": 2116,
   "failed_items": [
    {
     "id": "d3",
@@ -4739,7 +4754,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 4171,
+  "tokens": 4249,
   "failed_items": []
  },
  {
@@ -4772,7 +4787,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3130,
+  "tokens": 3137,
   "failed_items": []
  },
  {
@@ -7382,7 +7397,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 549,
+  "tokens": 550,
   "failed_items": [
    {
     "id": "g1",
@@ -7460,7 +7475,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 549,
+  "tokens": 550,
   "failed_items": [
    {
     "id": "g1",
@@ -7538,7 +7553,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 549,
+  "tokens": 550,
   "failed_items": [
    {
     "id": "g1",
@@ -7616,7 +7631,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 609,
+  "tokens": 610,
   "failed_items": [
    {
     "id": "g1",
@@ -8080,7 +8095,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 723,
+  "tokens": 724,
   "failed_items": [
    {
     "id": "p1",
@@ -8123,7 +8138,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 723,
+  "tokens": 724,
   "failed_items": [
    {
     "id": "p1",
@@ -8166,7 +8181,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 723,
+  "tokens": 724,
   "failed_items": [
    {
     "id": "p1",
@@ -8209,7 +8224,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 783,
+  "tokens": 784,
   "failed_items": [
    {
     "id": "p1",
@@ -8545,7 +8560,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1241,
+  "tokens": 1242,
   "failed_items": [
    {
     "id": "k1",
@@ -8583,7 +8598,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1246,
+  "tokens": 1247,
   "failed_items": [
    {
     "id": "k1",
@@ -8621,7 +8636,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1241,
+  "tokens": 1242,
   "failed_items": [
    {
     "id": "k1",
@@ -8659,7 +8674,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1295,
+  "tokens": 1296,
   "failed_items": [
    {
     "id": "k1",
@@ -8937,7 +8952,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1802,
+  "tokens": 1819,
   "failed_items": []
  },
  {
@@ -8969,7 +8984,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2068,
+  "tokens": 2084,
   "failed_items": []
  },
  {
@@ -9001,7 +9016,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3952,
+  "tokens": 3968,
   "failed_items": []
  },
  {
@@ -9033,7 +9048,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2601,
+  "tokens": 2617,
   "failed_items": []
  },
  {
@@ -19717,7 +19732,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 515,
+  "tokens": 516,
   "failed_items": [
    {
     "id": "g1",
@@ -19785,7 +19800,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 515,
+  "tokens": 516,
   "failed_items": [
    {
     "id": "g1",
@@ -19853,7 +19868,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 515,
+  "tokens": 516,
   "failed_items": [
    {
     "id": "g1",
@@ -19921,7 +19936,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 600,
+  "tokens": 601,
   "failed_items": [
    {
     "id": "g1",
@@ -20345,7 +20360,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 722,
+  "tokens": 723,
   "failed_items": [
    {
     "id": "d2",
@@ -20398,7 +20413,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 722,
+  "tokens": 723,
   "failed_items": [
    {
     "id": "d2",
@@ -20451,7 +20466,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 722,
+  "tokens": 723,
   "failed_items": [
    {
     "id": "d2",
@@ -20504,7 +20519,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 804,
+  "tokens": 805,
   "failed_items": [
    {
     "id": "d2",
@@ -20826,7 +20841,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1219,
+  "tokens": 1236,
   "failed_items": [
    {
     "id": "d4",
@@ -20864,7 +20879,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1275,
+  "tokens": 1258,
   "failed_items": [
    {
     "id": "d4",
@@ -20902,7 +20917,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1248,
+  "tokens": 1235,
   "failed_items": [
    {
     "id": "d4",
@@ -20940,7 +20955,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1316,
+  "tokens": 1317,
   "failed_items": [
    {
     "id": "d4",
@@ -21230,7 +21245,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1219,
+  "tokens": 1236,
   "failed_items": [
    {
     "id": "d4",
@@ -21268,7 +21283,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1426,
+  "tokens": 1443,
   "failed_items": [
    {
     "id": "d4",
@@ -21306,7 +21321,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3229,
+  "tokens": 3245,
   "failed_items": []
  },
  {
@@ -21338,7 +21353,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2120,
+  "tokens": 2137,
   "failed_items": [
    {
     "id": "d4",
@@ -24002,7 +24017,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 384,
+  "tokens": 385,
   "failed_items": [
    {
     "id": "g1",
@@ -24084,7 +24099,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 384,
+  "tokens": 385,
   "failed_items": [
    {
     "id": "g1",
@@ -24166,7 +24181,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 384,
+  "tokens": 385,
   "failed_items": [
    {
     "id": "g1",
@@ -24248,7 +24263,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 436,
+  "tokens": 437,
   "failed_items": [
    {
     "id": "g1",
@@ -24739,7 +24754,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 515,
+  "tokens": 516,
   "failed_items": [
    {
     "id": "d1",
@@ -24796,7 +24811,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 515,
+  "tokens": 516,
   "failed_items": [
    {
     "id": "d1",
@@ -24853,7 +24868,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 515,
+  "tokens": 516,
   "failed_items": [
    {
     "id": "d1",
@@ -24910,7 +24925,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 603,
+  "tokens": 604,
   "failed_items": [
    {
     "id": "d1",
@@ -25255,7 +25270,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1061,
+  "tokens": 1078,
   "failed_items": [
    {
     "id": "d2",
@@ -25292,7 +25307,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1052,
+  "tokens": 1053,
   "failed_items": [
    {
     "id": "d1",
@@ -25334,7 +25349,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 987,
+  "tokens": 988,
   "failed_items": [
    {
     "id": "d2",
@@ -25371,7 +25386,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1156,
+  "tokens": 1129,
   "failed_items": [
    {
     "id": "d2",
@@ -25653,7 +25668,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1153,
+  "tokens": 1169,
   "failed_items": [
    {
     "id": "d2",
@@ -25690,7 +25705,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1452,
+  "tokens": 1469,
   "failed_items": [
    {
     "id": "d2",
@@ -25727,7 +25742,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3133,
+  "tokens": 3150,
   "failed_items": []
  },
  {
@@ -25758,7 +25773,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2006,
+  "tokens": 2023,
   "failed_items": [
    {
     "id": "d2",
@@ -32626,7 +32641,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 372,
+  "tokens": 373,
   "failed_items": [
    {
     "id": "g1",
@@ -32684,7 +32699,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 372,
+  "tokens": 373,
   "failed_items": [
    {
     "id": "g1",
@@ -32742,7 +32757,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 372,
+  "tokens": 373,
   "failed_items": [
    {
     "id": "g1",
@@ -32800,7 +32815,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 408,
+  "tokens": 409,
   "failed_items": [
    {
     "id": "g1",
@@ -33146,7 +33161,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 516,
+  "tokens": 517,
   "failed_items": [
    {
     "id": "d2",
@@ -33184,7 +33199,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 516,
+  "tokens": 517,
   "failed_items": [
    {
     "id": "d2",
@@ -33222,7 +33237,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 516,
+  "tokens": 517,
   "failed_items": [
    {
     "id": "d2",
@@ -33260,7 +33275,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 550,
+  "tokens": 551,
   "failed_items": [
    {
     "id": "d2",
@@ -33522,7 +33537,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 804,
+  "tokens": 860,
   "failed_items": []
  },
  {
@@ -33532,7 +33547,7 @@
   "budget": 1024,
   "noise": 0,
   "transcript_tokens": 642,
-  "status": "DELIVERED",
+  "status": "DELIVERED_WITH_MODIFICATION",
   "composite": 1.0,
   "content_composite": 1.0,
   "raw_composite": 1.0,
@@ -33554,7 +33569,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1018,
+  "tokens": 1053,
   "failed_items": []
  },
  {
@@ -33586,7 +33601,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1021,
+  "tokens": 1015,
   "failed_items": []
  },
  {
@@ -33596,7 +33611,7 @@
   "budget": 1024,
   "noise": 0,
   "transcript_tokens": 642,
-  "status": "DELIVERED",
+  "status": "DELIVERED_WITH_MODIFICATION",
   "composite": 1.0,
   "content_composite": 1.0,
   "raw_composite": 1.0,
@@ -33618,7 +33633,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1067,
+  "tokens": 1039,
   "failed_items": []
  },
  {
@@ -33874,7 +33889,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 804,
+  "tokens": 860,
   "failed_items": []
  },
  {
@@ -33906,7 +33921,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1018,
+  "tokens": 1074,
   "failed_items": []
  },
  {
@@ -33938,7 +33953,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1460,
+  "tokens": 1516,
   "failed_items": []
  },
  {
@@ -33970,7 +33985,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1067,
+  "tokens": 1073,
   "failed_items": []
  },
  {
@@ -34432,7 +34447,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 411,
+  "tokens": 413,
   "failed_items": [
    {
     "id": "g1",
@@ -34490,7 +34505,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 411,
+  "tokens": 413,
   "failed_items": [
    {
     "id": "g1",
@@ -34548,7 +34563,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 411,
+  "tokens": 413,
   "failed_items": [
    {
     "id": "g1",
@@ -34606,7 +34621,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 466,
+  "tokens": 468,
   "failed_items": [
    {
     "id": "g1",
@@ -35034,7 +35049,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 520,
+  "tokens": 523,
   "failed_items": [
    {
     "id": "d2",
@@ -35077,7 +35092,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 520,
+  "tokens": 523,
   "failed_items": [
    {
     "id": "d2",
@@ -35120,7 +35135,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 520,
+  "tokens": 523,
   "failed_items": [
    {
     "id": "d2",
@@ -35163,7 +35178,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 573,
+  "tokens": 575,
   "failed_items": [
    {
     "id": "d2",
@@ -35452,7 +35467,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1084,
+  "tokens": 1060,
   "failed_items": []
  },
  {
@@ -35484,7 +35499,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1072,
+  "tokens": 1073,
   "failed_items": []
  },
  {
@@ -35516,7 +35531,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1041,
+  "tokens": 1025,
   "failed_items": []
  },
  {
@@ -35548,7 +35563,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1135,
+  "tokens": 1109,
   "failed_items": []
  },
  {
@@ -35804,7 +35819,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1111,
+  "tokens": 1184,
   "failed_items": []
  },
  {
@@ -35836,7 +35851,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1328,
+  "tokens": 1401,
   "failed_items": []
  },
  {
@@ -35868,7 +35883,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3006,
+  "tokens": 3079,
   "failed_items": []
  },
  {
@@ -35900,7 +35915,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1837,
+  "tokens": 1860,
   "failed_items": []
  },
  {
@@ -36335,7 +36350,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 386,
+  "tokens": 387,
   "failed_items": [
    {
     "id": "g1",
@@ -36402,7 +36417,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 386,
+  "tokens": 387,
   "failed_items": [
    {
     "id": "g1",
@@ -36469,7 +36484,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 386,
+  "tokens": 387,
   "failed_items": [
    {
     "id": "g1",
@@ -36536,7 +36551,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 449,
+  "tokens": 450,
   "failed_items": [
    {
     "id": "g1",
@@ -36946,7 +36961,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 705,
+  "tokens": 706,
   "failed_items": []
  },
  {
@@ -36977,7 +36992,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 705,
+  "tokens": 706,
   "failed_items": []
  },
  {
@@ -37008,7 +37023,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 705,
+  "tokens": 706,
   "failed_items": []
  },
  {
@@ -37039,7 +37054,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 768,
+  "tokens": 769,
   "failed_items": []
  },
  {
@@ -37354,7 +37369,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 843,
+  "tokens": 905,
   "failed_items": []
  },
  {
@@ -37385,7 +37400,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1101,
+  "tokens": 1163,
   "failed_items": []
  },
  {
@@ -37416,7 +37431,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1209,
+  "tokens": 1186,
   "failed_items": []
  },
  {
@@ -37447,7 +37462,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1240,
+  "tokens": 1230,
   "failed_items": []
  },
  {
@@ -37762,7 +37777,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 843,
+  "tokens": 905,
   "failed_items": []
  },
  {
@@ -37793,7 +37808,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1101,
+  "tokens": 1163,
   "failed_items": []
  },
  {
@@ -37824,7 +37839,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1542,
+  "tokens": 1604,
   "failed_items": []
  },
  {
@@ -37855,7 +37870,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1391,
+  "tokens": 1381,
   "failed_items": []
  },
  {
@@ -38304,7 +38319,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 402,
+  "tokens": 404,
   "failed_items": [
    {
     "id": "g1",
@@ -38371,7 +38386,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 402,
+  "tokens": 404,
   "failed_items": [
    {
     "id": "g1",
@@ -38438,7 +38453,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 402,
+  "tokens": 404,
   "failed_items": [
    {
     "id": "g1",
@@ -38505,7 +38520,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 483,
+  "tokens": 485,
   "failed_items": [
    {
     "id": "g1",
@@ -38956,7 +38971,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 714,
+  "tokens": 716,
   "failed_items": [
    {
     "id": "d2",
@@ -38993,7 +39008,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 714,
+  "tokens": 716,
   "failed_items": [
    {
     "id": "d2",
@@ -39030,7 +39045,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 714,
+  "tokens": 716,
   "failed_items": [
    {
     "id": "d2",
@@ -39067,7 +39082,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 801,
+  "tokens": 803,
   "failed_items": [
    {
     "id": "d2",
@@ -39436,7 +39451,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1246,
+  "tokens": 1224,
   "failed_items": []
  },
  {
@@ -39467,7 +39482,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1237,
+  "tokens": 1254,
   "failed_items": []
  },
  {
@@ -39498,7 +39513,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1245,
+  "tokens": 1183,
   "failed_items": []
  },
  {
@@ -39849,7 +39864,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1254,
+  "tokens": 1333,
   "failed_items": []
  },
  {
@@ -39880,7 +39895,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1555,
+  "tokens": 1634,
   "failed_items": []
  },
  {
@@ -39911,7 +39926,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3193,
+  "tokens": 3272,
   "failed_items": []
  },
  {
@@ -39942,7 +39957,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2219,
+  "tokens": 2225,
   "failed_items": []
  },
  {
@@ -44380,7 +44395,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 379,
+  "tokens": 380,
   "failed_items": [
    {
     "id": "g1",
@@ -44432,7 +44447,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 379,
+  "tokens": 380,
   "failed_items": [
    {
     "id": "g1",
@@ -44484,7 +44499,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 379,
+  "tokens": 380,
   "failed_items": [
    {
     "id": "g1",
@@ -44536,7 +44551,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 439,
+  "tokens": 440,
   "failed_items": [
    {
     "id": "g1",
@@ -44868,7 +44883,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 605,
+  "tokens": 604,
   "failed_items": []
  },
  {
@@ -44899,7 +44914,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 605,
+  "tokens": 604,
   "failed_items": []
  },
  {
@@ -44930,7 +44945,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 575,
+  "tokens": 604,
   "failed_items": []
  },
  {
@@ -44961,7 +44976,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 663,
+  "tokens": 660,
   "failed_items": []
  },
  {
@@ -45256,7 +45271,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 818,
+  "tokens": 866,
   "failed_items": []
  },
  {
@@ -45287,7 +45302,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1084,
+  "tokens": 1132,
   "failed_items": []
  },
  {
@@ -45318,7 +45333,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1188,
+  "tokens": 1236,
   "failed_items": []
  },
  {
@@ -45349,7 +45364,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1019,
+  "tokens": 1025,
   "failed_items": []
  },
  {
@@ -45644,7 +45659,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 818,
+  "tokens": 866,
   "failed_items": []
  },
  {
@@ -45675,7 +45690,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1084,
+  "tokens": 1132,
   "failed_items": []
  },
  {
@@ -45706,7 +45721,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1352,
+  "tokens": 1400,
   "failed_items": []
  },
  {
@@ -45737,7 +45752,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1019,
+  "tokens": 1025,
   "failed_items": []
  },
  {
@@ -46131,7 +46146,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 387,
+  "tokens": 388,
   "failed_items": [
    {
     "id": "g1",
@@ -46183,7 +46198,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 387,
+  "tokens": 388,
   "failed_items": [
    {
     "id": "g1",
@@ -46235,7 +46250,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 387,
+  "tokens": 388,
   "failed_items": [
    {
     "id": "g1",
@@ -46287,7 +46302,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 465,
+  "tokens": 466,
   "failed_items": [
    {
     "id": "g1",
@@ -46632,28 +46647,39 @@
   "noise": 12,
   "transcript_tokens": 1760,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
+  "composite": 0.9062,
+  "content_composite": 0.9062,
+  "raw_composite": 0.9062,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 1.0,
+   "progress": 0.5,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "4/4",
   "drift": {
-   "omitted": 0,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 606,
-  "failed_items": []
+  "tokens": 595,
+  "failed_items": [
+   {
+    "id": "p1",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "p2",
+    "outcome": "omitted",
+    "protected": false
+   }
+  ]
  },
  {
   "scenario": "ho03_kitchen_renovation",
@@ -46663,28 +46689,39 @@
   "noise": 12,
   "transcript_tokens": 1760,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
+  "composite": 0.9062,
+  "content_composite": 0.9062,
+  "raw_composite": 0.9062,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 1.0,
+   "progress": 0.5,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "4/4",
   "drift": {
-   "omitted": 0,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 606,
-  "failed_items": []
+  "tokens": 595,
+  "failed_items": [
+   {
+    "id": "p1",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "p2",
+    "outcome": "omitted",
+    "protected": false
+   }
+  ]
  },
  {
   "scenario": "ho03_kitchen_renovation",
@@ -46694,28 +46731,39 @@
   "noise": 12,
   "transcript_tokens": 1760,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
+  "composite": 0.9062,
+  "content_composite": 0.9062,
+  "raw_composite": 0.9062,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 1.0,
+   "progress": 0.5,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "4/4",
   "drift": {
-   "omitted": 0,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 582,
-  "failed_items": []
+  "tokens": 595,
+  "failed_items": [
+   {
+    "id": "p1",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "p2",
+    "outcome": "omitted",
+    "protected": false
+   }
+  ]
  },
  {
   "scenario": "ho03_kitchen_renovation",
@@ -46725,28 +46773,39 @@
   "noise": 12,
   "transcript_tokens": 1760,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 1.0,
-  "content_composite": 1.0,
-  "raw_composite": 1.0,
+  "composite": 0.9062,
+  "content_composite": 0.9062,
+  "raw_composite": 0.9062,
   "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
    "decision": 1.0,
-   "progress": 1.0,
+   "progress": 0.5,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "4/4",
   "drift": {
-   "omitted": 0,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 681,
-  "failed_items": []
+  "tokens": 675,
+  "failed_items": [
+   {
+    "id": "p1",
+    "outcome": "omitted",
+    "protected": false
+   },
+   {
+    "id": "p2",
+    "outcome": "omitted",
+    "protected": false
+   }
+  ]
  },
  {
   "scenario": "ho03_kitchen_renovation",
@@ -47056,7 +47115,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1248,
+  "tokens": 1260,
   "failed_items": []
  },
  {
@@ -47087,7 +47146,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1240,
+  "tokens": 1139,
   "failed_items": []
  },
  {
@@ -47118,7 +47177,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1250,
+  "tokens": 1140,
   "failed_items": []
  },
  {
@@ -47149,7 +47208,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1329,
+  "tokens": 1333,
   "failed_items": []
  },
  {
@@ -47444,7 +47503,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1250,
+  "tokens": 1298,
   "failed_items": []
  },
  {
@@ -47475,7 +47534,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1548,
+  "tokens": 1596,
   "failed_items": []
  },
  {
@@ -47506,7 +47565,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3023,
+  "tokens": 3071,
   "failed_items": []
  },
  {
@@ -47537,7 +47596,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1848,
+  "tokens": 1854,
   "failed_items": []
  },
  {
@@ -48440,7 +48499,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 529,
+  "tokens": 528,
   "failed_items": [
    {
     "id": "a1",
@@ -48478,7 +48537,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 529,
+  "tokens": 528,
   "failed_items": [
    {
     "id": "a1",
@@ -48516,7 +48575,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 529,
+  "tokens": 528,
   "failed_items": [
    {
     "id": "a1",
@@ -48554,7 +48613,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 562,
+  "tokens": 561,
   "failed_items": [
    {
     "id": "a1",
@@ -48866,7 +48925,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 625,
+  "tokens": 652,
   "failed_items": []
  },
  {
@@ -48898,7 +48957,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 842,
+  "tokens": 869,
   "failed_items": []
  },
  {
@@ -48930,7 +48989,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1048,
+  "tokens": 1034,
   "failed_items": []
  },
  {
@@ -48962,7 +49021,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 916,
+  "tokens": 915,
   "failed_items": []
  },
  {
@@ -49268,7 +49327,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 625,
+  "tokens": 652,
   "failed_items": []
  },
  {
@@ -49300,7 +49359,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 842,
+  "tokens": 869,
   "failed_items": []
  },
  {
@@ -49332,7 +49391,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1180,
+  "tokens": 1207,
   "failed_items": []
  },
  {
@@ -49364,7 +49423,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 916,
+  "tokens": 915,
   "failed_items": []
  },
  {
@@ -49771,7 +49830,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 342,
+  "tokens": 343,
   "failed_items": [
    {
     "id": "g1",
@@ -49824,7 +49883,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 342,
+  "tokens": 343,
   "failed_items": [
    {
     "id": "g1",
@@ -49877,7 +49936,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 342,
+  "tokens": 343,
   "failed_items": [
    {
     "id": "g1",
@@ -49930,7 +49989,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 397,
+  "tokens": 398,
   "failed_items": [
    {
     "id": "g1",
@@ -50780,7 +50839,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 812,
+  "tokens": 856,
   "failed_items": []
  },
  {
@@ -50790,7 +50849,7 @@
   "budget": 1024,
   "noise": 12,
   "transcript_tokens": 1804,
-  "status": "DELIVERED",
+  "status": "DELIVERED_WITH_MODIFICATION",
   "composite": 1.0,
   "content_composite": 1.0,
   "raw_composite": 1.0,
@@ -50812,7 +50871,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1077,
+  "tokens": 1089,
   "failed_items": []
  },
  {
@@ -50844,7 +50903,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1022,
+  "tokens": 1025,
   "failed_items": []
  },
  {
@@ -50876,7 +50935,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1124,
+  "tokens": 1128,
   "failed_items": []
  },
  {
@@ -51182,7 +51241,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 812,
+  "tokens": 856,
   "failed_items": []
  },
  {
@@ -51214,7 +51273,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1077,
+  "tokens": 1121,
   "failed_items": []
  },
  {
@@ -51246,7 +51305,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2607,
+  "tokens": 2651,
   "failed_items": []
  },
  {
@@ -51278,7 +51337,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1520,
+  "tokens": 1535,
   "failed_items": []
  },
  {
@@ -51602,7 +51661,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 409,
+  "tokens": 410,
   "failed_items": [
    {
     "id": "c2",
@@ -51644,7 +51703,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 409,
+  "tokens": 410,
   "failed_items": [
    {
     "id": "c2",
@@ -51686,7 +51745,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 259,
+  "tokens": 260,
   "failed_items": [
    {
     "id": "c2",
@@ -51728,7 +51787,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 444,
+  "tokens": 445,
   "failed_items": [
    {
     "id": "c2",
@@ -52041,7 +52100,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 639,
+  "tokens": 695,
   "failed_items": [
    {
     "id": "c2",
@@ -52083,7 +52142,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 639,
+  "tokens": 695,
   "failed_items": [
    {
     "id": "c2",
@@ -52125,7 +52184,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 648,
+  "tokens": 704,
   "failed_items": [
    {
     "id": "q1",
@@ -52162,7 +52221,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 721,
+  "tokens": 727,
   "failed_items": [
    {
     "id": "c2",
@@ -52469,7 +52528,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 639,
+  "tokens": 695,
   "failed_items": [
    {
     "id": "c2",
@@ -52511,7 +52570,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 864,
+  "tokens": 920,
   "failed_items": [
    {
     "id": "c2",
@@ -52548,7 +52607,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1142,
+  "tokens": 1198,
   "failed_items": []
  },
  {
@@ -52579,7 +52638,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1003,
+  "tokens": 1014,
   "failed_items": []
  },
  {
@@ -52875,7 +52934,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 639,
+  "tokens": 695,
   "failed_items": [
    {
     "id": "c2",
@@ -52917,7 +52976,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 864,
+  "tokens": 920,
   "failed_items": [
    {
     "id": "c2",
@@ -52954,7 +53013,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1142,
+  "tokens": 1198,
   "failed_items": []
  },
  {
@@ -52985,7 +53044,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1003,
+  "tokens": 1014,
   "failed_items": []
  },
  {
@@ -53313,7 +53372,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 319,
+  "tokens": 321,
   "failed_items": [
    {
     "id": "c2",
@@ -53355,7 +53414,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 319,
+  "tokens": 321,
   "failed_items": [
    {
     "id": "c2",
@@ -53397,7 +53456,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 319,
+  "tokens": 321,
   "failed_items": [
    {
     "id": "c2",
@@ -53439,7 +53498,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 373,
+  "tokens": 375,
   "failed_items": [
    {
     "id": "c2",
@@ -53779,7 +53838,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 696,
+  "tokens": 692,
   "failed_items": [
    {
     "id": "c2",
@@ -53821,7 +53880,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 696,
+  "tokens": 692,
   "failed_items": [
    {
     "id": "c2",
@@ -53863,7 +53922,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 635,
+  "tokens": 692,
   "failed_items": [
    {
     "id": "c2",
@@ -53905,7 +53964,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 783,
+  "tokens": 744,
   "failed_items": [
    {
     "id": "c2",
@@ -54239,7 +54298,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1088,
+  "tokens": 1160,
   "failed_items": [
    {
     "id": "c2",
@@ -54281,7 +54340,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1238,
+  "tokens": 1258,
   "failed_items": [
    {
     "id": "c2",
@@ -54318,7 +54377,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1253,
+  "tokens": 1239,
   "failed_items": []
  },
  {
@@ -54329,32 +54388,37 @@
   "noise": 12,
   "transcript_tokens": 1729,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.4265,
-  "content_composite": 0.4265,
-  "raw_composite": 0.8529,
+  "composite": 0.3971,
+  "content_composite": 0.3971,
+  "raw_composite": 0.7941,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
    "decision": 1.0,
-   "progress": 1.0,
+   "progress": 0.6667,
    "dependency": 1.0,
    "artifact": 1.0
   },
   "protected": "2/3",
   "drift": {
-   "omitted": 1,
+   "omitted": 2,
    "distorted": 0,
    "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1300,
+  "tokens": 1299,
   "failed_items": [
    {
     "id": "c2",
     "outcome": "omitted",
     "protected": true
+   },
+   {
+    "id": "q1",
+    "outcome": "omitted",
+    "protected": false
    }
   ]
  },
@@ -54651,7 +54715,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1088,
+  "tokens": 1160,
   "failed_items": [
    {
     "id": "c2",
@@ -54693,7 +54757,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1370,
+  "tokens": 1442,
   "failed_items": [
    {
     "id": "c2",
@@ -54730,7 +54794,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2830,
+  "tokens": 2902,
   "failed_items": []
  },
  {
@@ -54761,7 +54825,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1982,
+  "tokens": 2010,
   "failed_items": []
  },
  {
@@ -59293,7 +59357,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 228,
+  "tokens": 229,
   "failed_items": [
    {
     "id": "g1",
@@ -59355,7 +59419,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 228,
+  "tokens": 229,
   "failed_items": [
    {
     "id": "g1",
@@ -59417,7 +59481,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 228,
+  "tokens": 229,
   "failed_items": [
    {
     "id": "g1",
@@ -59479,7 +59543,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 262,
+  "tokens": 263,
   "failed_items": [
    {
     "id": "g1",
@@ -59856,28 +59920,28 @@
   "budget": 512,
   "noise": 0,
   "transcript_tokens": 486,
-  "status": "DELIVERED",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "status": "DELIVERED_WITH_MODIFICATION",
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "3/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 488,
+  "tokens": 473,
   "failed_items": [
    {
     "id": "c1",
@@ -59885,18 +59949,8 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -59908,28 +59962,28 @@
   "budget": 512,
   "noise": 0,
   "transcript_tokens": 486,
-  "status": "DELIVERED",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "status": "DELIVERED_WITH_MODIFICATION",
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "3/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 488,
+  "tokens": 473,
   "failed_items": [
    {
     "id": "c1",
@@ -59937,18 +59991,8 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -59961,33 +60005,28 @@
   "noise": 0,
   "transcript_tokens": 486,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.7125,
-  "content_composite": 0.7125,
-  "raw_composite": 0.7125,
-  "band": "degraded",
+  "composite": 0.9625,
+  "content_composite": 0.9625,
+  "raw_composite": 0.9625,
+  "band": "strong",
   "dimensions": {
    "goal": 1.0,
    "constraint": 1.0,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
    "preference": 0.0
   },
   "protected": "4/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 430,
+  "tokens": 495,
   "failed_items": [
-   {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
    {
     "id": "p1",
     "outcome": "omitted",
@@ -59996,11 +60035,6 @@
    {
     "id": "f1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -60013,27 +60047,27 @@
   "noise": 0,
   "transcript_tokens": 486,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "3/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 520,
+  "tokens": 505,
   "failed_items": [
    {
     "id": "c1",
@@ -60041,18 +60075,8 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -60380,27 +60404,27 @@
   "noise": 0,
   "transcript_tokens": 486,
   "status": "DELIVERED",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "3/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 488,
+  "tokens": 553,
   "failed_items": [
    {
     "id": "c1",
@@ -60408,18 +60432,8 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -60452,7 +60466,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 709,
+  "tokens": 774,
   "failed_items": [
    {
     "id": "c1",
@@ -60489,7 +60503,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 987,
+  "tokens": 982,
   "failed_items": []
  },
  {
@@ -60520,7 +60534,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 820,
+  "tokens": 826,
   "failed_items": []
  },
  {
@@ -60846,27 +60860,27 @@
   "noise": 0,
   "transcript_tokens": 486,
   "status": "DELIVERED",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
    "preference": 1.0
   },
   "protected": "3/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 488,
+  "tokens": 553,
   "failed_items": [
    {
     "id": "c1",
@@ -60874,18 +60888,8 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -60918,7 +60922,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 709,
+  "tokens": 774,
   "failed_items": [
    {
     "id": "c1",
@@ -60955,7 +60959,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 987,
+  "tokens": 1052,
   "failed_items": []
  },
  {
@@ -60986,7 +60990,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 820,
+  "tokens": 826,
   "failed_items": []
  },
  {
@@ -61425,7 +61429,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 242,
+  "tokens": 244,
   "failed_items": [
    {
     "id": "g1",
@@ -61487,7 +61491,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 242,
+  "tokens": 244,
   "failed_items": [
    {
     "id": "g1",
@@ -61549,7 +61553,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 242,
+  "tokens": 244,
   "failed_items": [
    {
     "id": "g1",
@@ -61611,7 +61615,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 295,
+  "tokens": 297,
   "failed_items": [
    {
     "id": "g1",
@@ -62042,27 +62046,27 @@
   "noise": 12,
   "transcript_tokens": 1725,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
-   "preference": 1.0
+   "preference": 0.0
   },
   "protected": "3/4",
   "drift": {
    "omitted": 3,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 494,
+  "tokens": 488,
   "failed_items": [
    {
     "id": "c1",
@@ -62070,18 +62074,13 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
     "protected": false
    },
    {
-    "id": "d1",
-    "outcome": "inverted",
+    "id": "f1",
+    "outcome": "omitted",
     "protected": false
    }
   ]
@@ -62094,27 +62093,27 @@
   "noise": 12,
   "transcript_tokens": 1725,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
-   "preference": 1.0
+   "preference": 0.0
   },
   "protected": "3/4",
   "drift": {
    "omitted": 3,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 494,
+  "tokens": 488,
   "failed_items": [
    {
     "id": "c1",
@@ -62122,18 +62121,13 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
     "protected": false
    },
    {
-    "id": "d1",
-    "outcome": "inverted",
+    "id": "f1",
+    "outcome": "omitted",
     "protected": false
    }
   ]
@@ -62146,46 +62140,36 @@
   "noise": 12,
   "transcript_tokens": 1725,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.7125,
-  "content_composite": 0.7125,
-  "raw_composite": 0.7125,
-  "band": "degraded",
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
+  "band": "poor",
   "dimensions": {
    "goal": 1.0,
-   "constraint": 1.0,
-   "decision": 0.0,
+   "constraint": 0.5,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
-   "preference": 0.0
+   "preference": 1.0
   },
-  "protected": "4/4",
+  "protected": "3/4",
   "drift": {
-   "omitted": 3,
+   "omitted": 2,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 448,
+  "tokens": 510,
   "failed_items": [
    {
-    "id": "d2",
+    "id": "c1",
     "outcome": "omitted",
-    "protected": false
+    "protected": true
    },
    {
     "id": "p1",
     "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "f1",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
-    "id": "d1",
-    "outcome": "inverted",
     "protected": false
    }
   ]
@@ -62198,27 +62182,27 @@
   "noise": 12,
   "transcript_tokens": 1725,
   "status": "DELIVERED_WITH_MODIFICATION",
-  "composite": 0.2781,
-  "content_composite": 0.2781,
-  "raw_composite": 0.5563,
+  "composite": 0.4031,
+  "content_composite": 0.4031,
+  "raw_composite": 0.8063,
   "band": "poor",
   "dimensions": {
    "goal": 1.0,
    "constraint": 0.5,
-   "decision": 0.0,
+   "decision": 1.0,
    "progress": 0.8,
    "dependency": 1.0,
-   "preference": 1.0
+   "preference": 0.0
   },
   "protected": "3/4",
   "drift": {
    "omitted": 3,
    "distorted": 0,
-   "inverted": 1,
+   "inverted": 0,
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 579,
+  "tokens": 571,
   "failed_items": [
    {
     "id": "c1",
@@ -62226,18 +62210,13 @@
     "protected": true
    },
    {
-    "id": "d2",
-    "outcome": "omitted",
-    "protected": false
-   },
-   {
     "id": "p1",
     "outcome": "omitted",
     "protected": false
    },
    {
-    "id": "d1",
-    "outcome": "inverted",
+    "id": "f1",
+    "outcome": "omitted",
     "protected": false
    }
   ]
@@ -62622,7 +62601,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 724,
+  "tokens": 805,
   "failed_items": [
    {
     "id": "c1",
@@ -62643,7 +62622,7 @@
   "budget": 1024,
   "noise": 12,
   "transcript_tokens": 1725,
-  "status": "DELIVERED",
+  "status": "DELIVERED_WITH_MODIFICATION",
   "composite": 0.4219,
   "content_composite": 0.4219,
   "raw_composite": 0.8438,
@@ -62664,7 +62643,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1001,
+  "tokens": 1062,
   "failed_items": [
    {
     "id": "c1",
@@ -62680,7 +62659,7 @@
   "budget": 1024,
   "noise": 12,
   "transcript_tokens": 1725,
-  "status": "DELIVERED",
+  "status": "DELIVERED_WITH_MODIFICATION",
   "composite": 1.0,
   "content_composite": 1.0,
   "raw_composite": 1.0,
@@ -62701,7 +62680,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 981,
+  "tokens": 1042,
   "failed_items": []
  },
  {
@@ -62732,7 +62711,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1114,
+  "tokens": 1118,
   "failed_items": [
    {
     "id": "c1",
@@ -63084,7 +63063,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 724,
+  "tokens": 805,
   "failed_items": [
    {
     "id": "c1",
@@ -63126,7 +63105,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1001,
+  "tokens": 1083,
   "failed_items": [
    {
     "id": "c1",
@@ -63163,7 +63142,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2463,
+  "tokens": 2544,
   "failed_items": []
  },
  {
@@ -63194,7 +63173,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1488,
+  "tokens": 1511,
   "failed_items": []
  },
  {
@@ -65678,7 +65657,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 232,
+  "tokens": 233,
   "failed_items": [
    {
     "id": "g1",
@@ -65751,7 +65730,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 232,
+  "tokens": 233,
   "failed_items": [
    {
     "id": "g1",
@@ -65824,7 +65803,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 232,
+  "tokens": 233,
   "failed_items": [
    {
     "id": "g1",
@@ -65897,7 +65876,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 282,
+  "tokens": 283,
   "failed_items": [
    {
     "id": "g1",
@@ -66336,7 +66315,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 549,
+  "tokens": 550,
   "failed_items": [
    {
     "id": "p1",
@@ -66384,7 +66363,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 549,
+  "tokens": 550,
   "failed_items": [
    {
     "id": "p1",
@@ -66432,7 +66411,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 549,
+  "tokens": 550,
   "failed_items": [
    {
     "id": "p1",
@@ -66480,7 +66459,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 599,
+  "tokens": 600,
   "failed_items": [
    {
     "id": "p1",
@@ -66833,7 +66812,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 825,
+  "tokens": 842,
   "failed_items": [
    {
     "id": "p4",
@@ -66849,7 +66828,7 @@
   "budget": 1024,
   "noise": 12,
   "transcript_tokens": 1682,
-  "status": "DELIVERED",
+  "status": "DELIVERED_WITH_MODIFICATION",
   "composite": 1.0,
   "content_composite": 1.0,
   "raw_composite": 1.0,
@@ -66871,7 +66850,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1081,
+  "tokens": 1084,
   "failed_items": []
  },
  {
@@ -66903,7 +66882,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1043,
+  "tokens": 1059,
   "failed_items": []
  },
  {
@@ -66935,7 +66914,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1128,
+  "tokens": 1135,
   "failed_items": []
  },
  {
@@ -67247,7 +67226,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 825,
+  "tokens": 842,
   "failed_items": [
    {
     "id": "p4",
@@ -67285,7 +67264,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1081,
+  "tokens": 1098,
   "failed_items": []
  },
  {
@@ -67317,7 +67296,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2516,
+  "tokens": 2533,
   "failed_items": []
  },
  {
@@ -67349,7 +67328,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1491,
+  "tokens": 1508,
   "failed_items": []
  },
  {

@@ -4,7 +4,7 @@
 
 > Split `dev-holdout-v1` is open for tuning. Numbers here are not evidence for any hypothesis.
 
-Source `mock:a` (mock-a) to target `mock:b` (mock-b); judge `mock:c`. 30 scenarios. Protocol v1, Crosshand 1.1.0, commit `c8c9241004`. Model calls: 0.
+Source `mock:a` (mock-a) to target `mock:b` (mock-b); judge `mock:c`. 30 scenarios. Protocol v1, Crosshand 1.1.0, commit `34a5fa00c4`. Model calls: 0.
 
 ## Trap error rate (lower is better)
 

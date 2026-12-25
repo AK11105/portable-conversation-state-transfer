@@ -207,3 +207,11 @@ exactly was tried and cost 10 to 20 points at 512 tokens here, which shows how m
 came from the overshoot; it is not in this release. The agreement track itself is on
 [its own page](benchmark/agreement.md): on chats PCST was never tuned on, 95% of items labelled correctly, up from 0%.
 
+## 12. rules-v5 and the schema audit (25 Dec 2026)
+
+rules-v5 (schema 0.4.0) adds facts from pasted text, failed attempts, versioned code, plain requirements and changes
+of mind; rules-v4 is kept frozen. On this benchmark extraction F is unchanged on dev (0.959) and heldout_v1 (0.990)
+and up on heldout_v2 (0.349 to 0.381); heldout_v2's state-only payload goes from 0.527 to 0.558 and its 512-token
+recent-turns fill from 0.759 to 0.821. Nothing else moved. The [schema audit](schema-audit.md) has the reasons and
+what the schema still can't hold.
+

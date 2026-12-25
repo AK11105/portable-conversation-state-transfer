@@ -1,0 +1,181 @@
+{
+ "meta": {
+  "outcome_version": "1",
+  "pack": "crosshand/packs/outcome-holdout-v1.yaml",
+  "price_source": "Anthropic price list cached 2026-12-10 (claude-api reference); cache read/write ratios from its prompt-caching page",
+  "checker_problems": [],
+  "tasks": 4,
+  "chats": 16,
+  "token_counts": "PCST estimator, about 4 characters per token"
+ },
+ "A-continue": {
+  "coverage": 1.0,
+  "coverage_by_kind": {
+   "assistant": 1.0,
+   "attachment": 1.0,
+   "attempt": 1.0,
+   "default": 1.0,
+   "rejected": 1.0,
+   "reversed": 1.0,
+   "stated": 1.0
+  },
+  "tokens_by_length": {
+   "short": 1934,
+   "long": 22515
+  }
+ },
+ "B-full": {
+  "coverage": 1.0,
+  "coverage_by_kind": {
+   "assistant": 1.0,
+   "attachment": 1.0,
+   "attempt": 1.0,
+   "default": 1.0,
+   "rejected": 1.0,
+   "reversed": 1.0,
+   "stated": 1.0
+  },
+  "tokens_by_length": {
+   "short": 1934,
+   "long": 22515
+  }
+ },
+ "B-recent": {
+  "coverage": 0.6111111111111112,
+  "coverage_by_kind": {
+   "assistant": 0.5,
+   "attachment": 0.5,
+   "attempt": 0.5,
+   "default": 0.5,
+   "rejected": 0.5,
+   "reversed": 0.875,
+   "stated": 0.8
+  },
+  "tokens_by_length": {
+   "short": 2093,
+   "long": 4053
+  }
+ },
+ "B-pcst": {
+  "coverage": 1.0,
+  "coverage_by_kind": {
+   "assistant": 1.0,
+   "attachment": 1.0,
+   "attempt": 1.0,
+   "default": 1.0,
+   "rejected": 1.0,
+   "reversed": 1.0,
+   "stated": 1.0
+  },
+  "tokens_by_length": {
+   "short": 1130,
+   "long": 1413
+  }
+ },
+ "B-pcst-state": {
+  "coverage": 0.9259259259259259,
+  "coverage_by_kind": {
+   "assistant": 1.0,
+   "attachment": 1.0,
+   "attempt": 1.0,
+   "default": 1.0,
+   "rejected": 0.75,
+   "reversed": 1.0,
+   "stated": 0.8
+  },
+  "tokens_by_length": {
+   "short": 808,
+   "long": 980
+  }
+ },
+ "cost": {
+  "short": {
+   "claude-opus-5-6": {
+    "A_warm": 0.00257,
+    "A_cold": 0.01024,
+    "A_cold_cache_on": 0.01226,
+    "B": 0.00655,
+    "B_extraction": 0.0,
+    "A_warm_plus_5": 0.0161,
+    "B_plus_5": 0.01916
+   },
+   "claude-sonnet-5-6": {
+    "A_warm": 0.00128,
+    "A_cold": 0.00512,
+    "A_cold_cache_on": 0.00613,
+    "B": 0.00327,
+    "B_extraction": 0.0,
+    "A_warm_plus_5": 0.00805,
+    "B_plus_5": 0.00958
+   },
+   "claude-haiku-5-5": {
+    "A_warm": 7e-05,
+    "A_cold": 0.00026,
+    "A_cold_cache_on": 0.00031,
+    "B": 0.00016,
+    "B_extraction": 0.0,
+    "A_warm_plus_5": 0.00048,
+    "B_plus_5": 0.00052
+   }
+  },
+  "long": {
+   "claude-opus-5-6": {
+    "A_warm": 0.0069,
+    "A_cold": 0.097,
+    "A_cold_cache_on": 0.12071,
+    "B": 0.00768,
+    "B_extraction": 0.0,
+    "A_warm_plus_5": 0.04213,
+    "B_plus_5": 0.02057
+   },
+   "claude-sonnet-5-6": {
+    "A_warm": 0.00345,
+    "A_cold": 0.0485,
+    "A_cold_cache_on": 0.06035,
+    "B": 0.00384,
+    "B_extraction": 0.0,
+    "A_warm_plus_5": 0.02106,
+    "B_plus_5": 0.01029
+   },
+   "claude-haiku-5-5": {
+    "A_warm": 0.00029,
+    "A_cold": 0.00242,
+    "A_cold_cache_on": 0.00302,
+    "B": 0.00019,
+    "B_extraction": 0.0,
+    "A_warm_plus_5": 0.00178,
+    "B_plus_5": 0.00056
+   }
+  }
+ },
+ "cost_llm_extraction": {
+  "short": {
+   "claude-opus-5-6": {
+    "B": 0.02953,
+    "B_extraction": 0.02298
+   },
+   "claude-sonnet-5-6": {
+    "B": 0.01476,
+    "B_extraction": 0.01149
+   },
+   "claude-haiku-5-5": {
+    "B": 0.00074,
+    "B_extraction": 0.00057
+   }
+  },
+  "long": {
+   "claude-opus-5-6": {
+    "B": 0.12087,
+    "B_extraction": 0.11319
+   },
+   "claude-sonnet-5-6": {
+    "B": 0.06043,
+    "B_extraction": 0.05659
+   },
+   "claude-haiku-5-5": {
+    "B": 0.00302,
+    "B_extraction": 0.00283
+   }
+  }
+ }
+}

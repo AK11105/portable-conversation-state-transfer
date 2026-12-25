@@ -28,6 +28,7 @@ framing and the same graders.
 | level 1-2 checks (is each fact in the handover, missing, or reversed) | `crosshand/transfer.py` |
 | scaling suite: chats from 500 to 128k tokens, 1 to 16 key facts, model-free checks and charts | `crosshand scale`, `crosshand/packs/scale.yaml` (tuned on), `crosshand/packs/scale-holdout-v1.yaml` (unseen, hash in `sealed/`), [docs](../docs/benchmark/scaling.md) |
 | agreement track: does the handover say what the user agreed to, acted on, argued about, turned down or never answered? Model-free | `crosshand agree`, `crosshand/agree.py`, `crosshand/packs/agree-dev-v1.yaml` (tuned on), `crosshand/packs/agree-holdout-v1.yaml` (unseen, hash in `sealed/`), [protocol](../docs/benchmark/PROTOCOL-agreement.md), [results](../docs/benchmark/agreement.md) |
+| outcome track: model A continues vs model B on a handover, same final ask, scored by hidden tests and rules; with token and dollar costs | `crosshand outcome`, `crosshand/outcome.py`, `crosshand/packs/outcome-dev-v1.yaml` (tuned on), `crosshand/packs/outcome-holdout-v1.yaml` (unseen, hash in `sealed/`), [protocol](../docs/benchmark/PROTOCOL-outcome.md), [results](../docs/benchmark/outcome.md) |
 | Wilson intervals, stratified paired bootstrap | `crosshand/stats.py` |
 | daily-use diary | `crosshand diary` |
 

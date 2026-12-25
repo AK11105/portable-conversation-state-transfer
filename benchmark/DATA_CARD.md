@@ -34,6 +34,18 @@ thesis, a home lab) with different phrasings and filler, 12 chats, 96 items; wri
 committed by hash (`sealed/AGREE_HOLDOUT_SEAL.json`) before PCST had agreement tracking. Same author as everything
 else. Replies are templated: a yes, a no or a debate always sits in its own turn right after the suggestion.
 
+**Outcome packs** (public, not scored splits; [protocol](../docs/benchmark/PROTOCOL-outcome.md)): each task is a chat
+that builds a spec over many turns (requirements one at a time, a reversal, a rejected suggestion, a failed attempt,
+a pasted note) and ends with a final ask, scored by hidden tests (code) or one rule per requirement (JSON plans).
+Every task has a reference solution and one decoy per requirement. `outcome-dev-v1`: 4 tasks, tuned on.
+`outcome-holdout-v1`: 4 tasks written separately and committed by hash (`sealed/OUTCOME_HOLDOUT_SEAL.json`) before
+any run. Each at about 2,000 and 24,000 tokens, 2 seeds.
+
+**A private real-world check** (not part of the benchmark, never published): the owner's own ChatGPT export, 57
+chats, split by creation date at 2026-09-01 before anything was read (hashes in `sealed/PRIVATE_EXPORT_SPLIT.json`).
+The earlier 33 were used for the schema audit; the later 24 were run once, unread. Only aggregate counts and sizes
+are published.
+
 ## How it was made
 
 - **Authors.** v1 was written by Claude (Anthropic), the same model family that wrote PCST, one of the methods it

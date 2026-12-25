@@ -16,6 +16,15 @@ How the methods hold up as chats grow from 500 to 128,000 tokens is on its own p
 [scaling with chat length](scaling.md). Whether a handover says what the user agreed to is on another:
 [did the user agree?](agreement.md)
 
+## rules-v5, the outcome track and a real-chat check (25 Dec 2026)
+
+rules-v5 adds facts from pasted text, failed attempts, current code versions, plain requirements and changes of
+mind to the state ([schema audit](../schema-audit.md)). On the main splits nothing changed: the default keeps every
+key fact (dev 772 tokens, dev holdout 680), and the state-only and budgeted cells are as below. On the new
+[outcome track](outcome.md) the state alone now carries 93% of the requirements on unseen tasks (67% before). On the
+owner's real chats a no-limit handover lost two sentences in 1 of 24 unseen chats under rules-v5; a last-step check
+now carries any missed turn verbatim. Read [where Crosshand is weak](critique.md) before leaning on any of this.
+
 ## Agreement status (25 Dec 2026)
 
 PCST now tags each item with how settled it is and carries the assistant's suggestions and answers as items

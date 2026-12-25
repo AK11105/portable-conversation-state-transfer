@@ -74,6 +74,7 @@ nav:
       - Review and fix the state: guides/editing.md
       - Images, voice notes and PDFs: MULTIMODAL.md
   - How it works: how-it-works.md
+  - Is the schema enough?: schema-audit.md
   - Does it work?: results.md
   - Crosshand benchmark:
       - Overview: benchmark/index.md
@@ -82,6 +83,9 @@ nav:
       - Scaling with chat length: benchmark/scaling.md
       - Did the user agree?: benchmark/agreement.md
       - Agreement protocol (frozen): benchmark/PROTOCOL-agreement.md
+      - Model A vs model B: benchmark/outcome.md
+      - Outcome protocol (frozen): benchmark/PROTOCOL-outcome.md
+      - Where Crosshand is weak: benchmark/critique.md
       - Similar benchmarks: benchmark/related.md
   - Reference:
       - Commands: cli.md

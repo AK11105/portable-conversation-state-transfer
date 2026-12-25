@@ -116,7 +116,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Add one item to a session, e.g. a new decision or constraint the user just stated.",
         "inputSchema": {"type": "object", "properties": {
             "session": {"type": "string"},
-            "kind": {"enum": ["goal", "constraint", "decision", "question", "progress", "artifact", "capability", "preference"]},
+            "kind": {"enum": ["goal", "constraint", "decision", "question", "progress", "artifact", "capability", "preference", "fact", "attempt"]},
             "text": {"type": "string"}, "strength": {"enum": ["hard", "soft"]}, "status": {"type": "string"},
             "blocking": {"type": "boolean"}, "supersedes": {"type": "string", "description": "id of the item this replaces"},
         }, "required": ["session", "kind", "text"]},
