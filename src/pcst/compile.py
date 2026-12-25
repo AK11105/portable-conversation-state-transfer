@@ -27,10 +27,10 @@ INTENTS = ("SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_
 
 # section order and per-kind priority by transfer intent (RFC 12.4 / 17.4)
 INTENT_ORDER: dict[str, list[str]] = {
-    "SESSION_RESUME": ["goal", "constraint", "progress", "question", "decision", "contested", "rejected", "dependency", "artifact", "capability", "preference", "unconfirmed"],
-    "PROVIDER_MIGRATION": ["goal", "constraint", "decision", "contested", "rejected", "capability", "progress", "question", "dependency", "artifact", "preference", "unconfirmed"],
-    "AGENT_HANDOFF": ["goal", "constraint", "progress", "dependency", "question", "decision", "contested", "rejected", "artifact", "capability", "preference", "unconfirmed"],
-    "COMPLIANCE_ESCALATION": ["constraint", "goal", "decision", "contested", "rejected", "progress", "question", "dependency", "capability", "artifact", "preference", "unconfirmed"],
+    "SESSION_RESUME": ["goal", "constraint", "progress", "question", "decision", "attempt", "contested", "rejected", "dependency", "fact", "artifact", "capability", "preference", "unconfirmed"],
+    "PROVIDER_MIGRATION": ["goal", "constraint", "decision", "attempt", "contested", "rejected", "capability", "progress", "question", "dependency", "fact", "artifact", "preference", "unconfirmed"],
+    "AGENT_HANDOFF": ["goal", "constraint", "progress", "dependency", "question", "decision", "attempt", "contested", "rejected", "fact", "artifact", "capability", "preference", "unconfirmed"],
+    "COMPLIANCE_ESCALATION": ["constraint", "goal", "decision", "attempt", "contested", "rejected", "progress", "question", "dependency", "capability", "fact", "artifact", "preference", "unconfirmed"],
 }
 
 SECTION_TITLES = {
@@ -46,6 +46,8 @@ SECTION_TITLES = {
     "artifact": "Artifacts (references)",
     "capability": "Capability assumptions",
     "preference": "User preferences",
+    "fact": "Facts (names, numbers, dates and limits the work depends on)",
+    "attempt": "Tried and failed (do not repeat without a change)",
 }
 
 
@@ -122,7 +124,7 @@ def _status(e: Entity) -> str:
 def section_of(e: Entity) -> str:
     """Decisions the user never agreed to get their own sections, so nothing unconfirmed sits under 'settled'."""
     a = getattr(e, "agreement", None)
-    if e.kind == "decision" and a in ("contested", "unacknowledged", "rejected"):  # type: ignore[attr-defined]
+    if e.kind in ("decision", "fact") and a in ("contested", "unacknowledged", "rejected"):  # type: ignore[attr-defined]
         return {"contested": "contested", "unacknowledged": "unconfirmed", "rejected": "rejected"}[a]
     return e.kind  # type: ignore[attr-defined]
 
@@ -131,7 +133,7 @@ def entity_line(e: Entity, max_chars: Optional[int] = None, with_meta: bool = Tr
     from .agreement import tag
 
     kind = e.kind  # type: ignore[attr-defined]
-    text = e.text.strip().replace("\n", " ")
+    text = e.text.strip() if "in-chat-code" in e.tags else e.text.strip().replace("\n", " ")
     if getattr(e, "agreement", None) == "contested" and getattr(e, "stances", None):
         text += " (last stances: " + "; ".join(f"{k}: {v[:120]}" for k, v in e.stances.items()) + ")"
     t = tag(e)

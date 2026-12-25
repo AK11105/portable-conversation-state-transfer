@@ -24,6 +24,7 @@ from functools import lru_cache
 from typing import Optional
 
 from .events import Event
+from .extract.spec import FAILED, TRIED
 from .schema import ContinuityClass, Decision, Entity, Origin, PCSDocument, Provenance
 
 STATUSES = ("stated", "confirmed", "accepted_by_use", "contested", "rejected", "unacknowledged")
@@ -288,6 +289,8 @@ def annotate(doc: PCSDocument, events: list[Event], offtopic: Optional[set[str]]
             strong = len(shared) >= 2 or any(len(w) >= 5 for w in shared)
             t = u.content.strip()
             acted = ACTED.search(t) and not t.endswith("?")  # a question isn't a report of having done something
+            if FAILED.search(t) and (acted or TRIED.search(t)):
+                break  # they tried it and it failed: an attempt, not an acceptance
             if ((acted and strong) or (BUILDS_ON.match(t) and len(shared) >= 2)) and not NO.search(t) and not PUSH.search(t):
 
                 _tag(d, "accepted_by_use", _quote(u))

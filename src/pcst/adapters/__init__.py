@@ -153,6 +153,8 @@ def _sections_xml(plan: TransferPlan) -> str:
         "artifact": "artifacts",
         "capability": "capabilities",
         "preference": "preferences",
+        "fact": "facts",
+        "attempt": "tried_and_failed",
         "contested": "contested_items",
         "unconfirmed": "unconfirmed_items",
         "rejected": "rejected_by_user",

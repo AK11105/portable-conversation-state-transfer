@@ -60,7 +60,7 @@ from ..schema import (
     new_document,
 )
 
-EXTRACTOR_ID = "rules-v4"
+EXTRACTOR_ID = "rules-v5"
 
 # --------------------------------------------------------------------------- lexicons
 
@@ -460,7 +460,9 @@ class RuleExtractor:
         doc.session.event_count += len(events_in)
         self._link_dependencies(ctx)
         from ..agreement import annotate
+        from .spec import extend
 
+        extend(doc, events, offtopic=self._offtopic_ids)
         annotate(doc, events, offtopic=self._offtopic_ids)
         doc.log("extract", actor=self.name, events=len(events), entities=sum(1 for _ in doc.entities()))
         return doc

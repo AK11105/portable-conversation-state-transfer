@@ -25,7 +25,7 @@ from typing import Any, Iterator, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "0.3.0"  # 0.3.0: additive agreement fields; 0.2.0: multimodal fields (both backward compatible)
+SCHEMA_VERSION = "0.4.0"  # 0.4.0: fact and attempt kinds; 0.3.0: agreement fields; 0.2.0: multimodal (all additive)
 
 
 def utcnow() -> str:
@@ -202,7 +202,25 @@ class Preference(Entity):
     continuity_class: ContinuityClass = ContinuityClass.OPPORTUNISTIC
 
 
-AnyEntity = Union[Goal, Constraint, Decision, Question, ProgressItem, Dependency, Artifact, Capability, Preference]
+class Fact(Entity):
+    """Something true about the task's world that later work depends on: a name, a number, a date, a limit read from
+    a pasted file. Not a rule (nothing must be done) and not a decision (nobody chose it)."""
+
+    kind: Literal["fact"] = "fact"
+    subject: Optional[str] = Field(default=None, description="What the fact is about, e.g. 'RSVP confirmed'")
+    value: Optional[str] = Field(default=None, description="The value as written, e.g. '42'")
+    source: Literal["stated", "pasted", "assistant"] = "stated"
+
+
+class Attempt(Entity):
+    """Something that was tried and what came of it, so the next model doesn't repeat a failure."""
+
+    kind: Literal["attempt"] = "attempt"
+    outcome: Literal["failed", "worked", "partial"] = "failed"
+    result: Optional[str] = Field(default=None, description="What happened: the error, the measurement, the refusal")
+
+
+AnyEntity = Union[Goal, Constraint, Decision, Question, ProgressItem, Dependency, Artifact, Capability, Preference, Fact, Attempt]
 
 ENTITY_TYPES: dict[str, type[Entity]] = {
     "goal": Goal,
@@ -214,6 +232,8 @@ ENTITY_TYPES: dict[str, type[Entity]] = {
     "artifact": Artifact,
     "capability": Capability,
     "preference": Preference,
+    "fact": Fact,
+    "attempt": Attempt,
 }
 
 # Field name on ContinuityState for each kind
@@ -227,6 +247,8 @@ STATE_FIELDS: dict[str, str] = {
     "artifact": "artifacts",
     "capability": "capabilities",
     "preference": "preferences",
+    "fact": "facts",
+    "attempt": "attempts",
 }
 
 
@@ -242,6 +264,8 @@ class ContinuityState(BaseModel):
     artifacts: list[Artifact] = Field(default_factory=list)
     capabilities: list[Capability] = Field(default_factory=list)
     preferences: list[Preference] = Field(default_factory=list)
+    facts: list[Fact] = Field(default_factory=list)
+    attempts: list[Attempt] = Field(default_factory=list)
 
 
 class Redaction(BaseModel):

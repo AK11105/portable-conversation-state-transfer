@@ -67,7 +67,8 @@
 const TOKEN = "__PCST_TOKEN__";
 const KINDS = [["goals","goal","Goals"],["constraints","constraint","Hard constraints"],["decisions","decision","Settled decisions"],
   ["questions","question","Open questions & blockers"],["progress","progress","Progress"],["dependencies","dependency","Dependencies"],
-  ["artifacts","artifact","Files & media"],["capabilities","capability","Capability assumptions"],["preferences","preference","Preferences"]];
+  ["artifacts","artifact","Files & media"],["capabilities","capability","Capability assumptions"],["preferences","preference","Preferences"],
+  ["facts","fact","Facts"],["attempts","attempt","Tried and failed"]];
 const STATUSES = {goal:["active","completed","blocked","abandoned"], constraint:["active","superseded","expired"],
   decision:["accepted","superseded","deprecated"], question:["open","resolved","abandoned"], progress:["done","active","pending","blocked"]};
 let current = null, data = null, showOld = false, upload = null;

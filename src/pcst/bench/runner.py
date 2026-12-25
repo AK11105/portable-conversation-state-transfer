@@ -197,9 +197,10 @@ def run_extraction(
     from ..extract.rules_v1 import RuleExtractor as RuleExtractorV1
     from ..extract.rules_v2 import RuleExtractor as RuleExtractorV2
     from ..extract.rules_v3 import RuleExtractor as RuleExtractorV3
+    from ..extract.rules_v4 import RuleExtractor as RuleExtractorV4
 
     extractors = extractors or {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractorV3,
-                                "rules-v4": RuleExtractor}
+                                "rules-v4": RuleExtractorV4, "rules-v5": RuleExtractor}
     rows = []
     for s in scenarios:
         for noise in noise_levels:
@@ -311,8 +312,10 @@ def run_benchmark(
     ]
     agg = aggregate(records)
     from ..extract.rules_v3 import RuleExtractor as RuleExtractorV3
+    from ..extract.rules_v4 import RuleExtractor as RuleExtractorV4
 
-    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractorV3, "rules-v4": RuleExtractor,
+    extractors = {"rules-v1": RuleExtractorV1, "rules-v2": RuleExtractorV2, "rules-v3": RuleExtractorV3, "rules-v4": RuleExtractorV4,
+                  "rules-v5": RuleExtractor,
                   **(extra_extractors or {})}
     extraction = run_extraction(scenarios, noise_levels, extractors)
     out = Path(out_dir)

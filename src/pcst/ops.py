@@ -386,7 +386,7 @@ def add_item(store: Store, sid: str, kind: str, text: str, **fields: Any) -> dic
     if cls is None:
         raise ValueError(f"unknown kind {kind!r}; one of {', '.join(ENTITY_TYPES)}")
     prefix = {"goal": "g", "constraint": "c", "decision": "d", "question": "q", "progress": "p", "dependency": "x",
-              "artifact": "a", "capability": "k", "preference": "f"}[kind]
+              "artifact": "a", "capability": "k", "preference": "f", "fact": "n", "attempt": "t"}[kind]
     n = 1 + max([int(e.id[1:]) for e in doc.entities() if e.id[1:].isdigit() and e.id[0] == prefix] or [0])
     data = {k: v for k, v in fields.items() if v is not None}
     if kind == "dependency":
