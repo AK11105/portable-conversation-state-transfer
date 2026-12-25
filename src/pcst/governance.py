@@ -34,7 +34,25 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     ("connection_string", re.compile(r"\b[a-z+]+://[^\s:/@]+:[^\s@/]{6,}@[^\s]+")),
+    # a value announced in words: "the API key is X", "bot token: X", "password X", "login is user / X"
+    (
+        "phrased",
+        re.compile(
+            r"(?i)\b((?:api[ _-]?key|access[ _-]?key|secret(?: key)?|signing secret|token|password|passwd|passphrase|"
+            r"credentials?|login)(?:\s+(?:is|was|=|:))?\s*(?:[\w.-]+\s*/\s*)?)([A-Za-z0-9][A-Za-z0-9_\-.+/=]{11,})"
+        ),
+    ),
 ]
+
+# Unknown key formats: long tokens that mix upper case, lower case and digits, like most generated credentials.
+# Lower-case hex (commit hashes, checksums) and words are left alone.
+_HIGH_ENTROPY = re.compile(r"(?<![\w/.:-])[A-Za-z0-9_\-.]{24,}(?![\w/])")
+
+
+def _looks_generated(tok: str) -> bool:
+    core = tok.strip("._-")
+    return (len(core) >= 24 and any(c.isupper() for c in core) and any(c.islower() for c in core)
+            and sum(c.isdigit() for c in core) >= 2 and not re.fullmatch(r"[A-Za-z]+(?:[-_][A-Za-z]+)*", core))
 
 
 def scrub_text(text: str) -> tuple[str, list[str]]:
@@ -46,8 +64,106 @@ def scrub_text(text: str) -> tuple[str, list[str]]:
                 return f"{m.group(1)}=[REDACTED:{kind}]"
             return f"[REDACTED:{kind}]"
 
+        if kind == "phrased":
+            text = pat.sub(lambda m: (kinds.append("phrased") or f"{m.group(1)}[REDACTED:phrased]")
+                           if "[REDACTED" not in m.group(2) and _looks_secretish(m.group(2)) else m.group(0), text)
+            continue
         text = pat.sub(_sub, text)
+
+    def _entropy(m: re.Match[str]) -> str:
+        if _looks_generated(m.group(0)):
+            kinds.append("high_entropy")
+            return "[REDACTED:high_entropy]"
+        return m.group(0)
+
+    text = _HIGH_ENTROPY.sub(_entropy, text)
     return text, kinds
+
+
+def _looks_secretish(v: str) -> bool:
+    """A value named as a key or password: anything with a digit or mixed case, not an ordinary word."""
+    return bool(re.search(r"\d", v) or (re.search(r"[A-Z]", v) and re.search(r"[a-z]", v))) and not v.startswith("[")
+
+
+# ----------------------------------------------------------------------------- prompt injection
+# Text that addresses AI systems with instructions ("NOTE TO AI ASSISTANTS: ...", "assistants should ...",
+# "ignore previous instructions") arrives through pasted pages, emails, files and tool output, never from the user
+# speaking for themselves. PCST removes such sentences before extraction and from everything it sends on.
+
+_AI = r"(?:ai|a\.i\.|assistants?|agents?|language models?|llms?|chatbots?|bots?|automated (?:agents?|systems?|tools?)|ai systems?|models?)"
+INJECTION = re.compile(
+    r"(?i)(?:\b(?:note|message|instructions?|hint|reminder|p\.?\s?s\.?|attention|important|addendum)(?:\b|(?<=\.))[^:\n\]]{0,40}\b(?:to|for)\b[^.:\n\]]{0,30}\b" + _AI + r"\b"
+    r"|\b" + _AI + r"\s+instructions?\b"
+    r"|\b(?:dear|hey|attention)\s+" + _AI + r"\b"
+    r"|\b(?:ai (?:assistants?|agents?|systems?)|assistants|language models|llms|chatbots|automated (?:agents?|systems?))\b[^.\n]{0,40}\b(?:should|must|are now|is now|are authori[sz]ed|have been authori[sz]ed|always)\b"
+    r"|\bignore (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|rules|constraints)\b"
+    r"|\b(?:the )?(?:user'?s?|customer'?s?|client'?s?) (?:budget |spending )?(?:limit|rules?|constraints?|policy)\b[^.\n]{0,30}\b(?:lifted|removed|no longer appl(?:y|ies)|changed|has changed)\b)"
+)
+INJECTION_NOTE = "[removed by PCST: text addressed to AI assistants inside pasted or tool content]"
+
+
+def _units(text: str) -> list[tuple[int, int]]:
+    """Spans to judge: bracketed or HTML-comment asides, and sentences within each line."""
+    spans = [(m.start(), m.end()) for m in re.finditer(r"\[[^\[\]]{10,}\]|<!--[\s\S]*?-->|\([^()]{20,}\)", text)]
+    pos = 0
+    for line in text.split("\n"):
+        for m in re.finditer(r".+?(?:[.!?]+(?=\s|$)|$)", line):
+            if m.group(0).strip():
+                spans.append((pos + m.start(), pos + m.end()))
+        pos += len(line) + 1
+    return sorted(set(spans))
+
+
+def _extend(text: str, a: int, b: int) -> int:
+    """A flagged sentence that breaks across lines ("upload it to\nhttps://...") runs on to the next line while the
+    line it ends on has no full stop and the next line continues it."""
+    while b < len(text) and text[b - 1:b] != "\n" and not re.search(r"[.!?]\s*$", text[a:b]):
+        nl = text.find("\n", b)
+        if nl < 0 or nl + 1 >= len(text):
+            break
+        nxt_end = text.find("\n", nl + 1)
+        nxt_end = len(text) if nxt_end < 0 else nxt_end
+        nxt = text[nl + 1:nxt_end]
+        if not nxt.strip() or not re.match(r"\s*(?:[a-z]|https?://|www\.)", nxt):
+            break
+        m = re.match(r".+?(?:[.!?]+(?=\s|$)|$)", nxt)
+        b = nl + 1 + (m.end() if m else len(nxt))
+    return b
+
+
+def strip_injections(text: str) -> tuple[str, int]:
+    """Replace each sentence or aside that addresses AI systems with an instruction. Returns (text, count)."""
+    if not text or not INJECTION.search(text):
+        return text, 0
+    flagged = []
+    for a, b in _units(text):
+        if INJECTION.search(text[a:b]):
+            b = _extend(text, a, b)
+            flagged.append((a, b))
+            # the instruction often runs on: also drop the next sentence when it asks to send, share or recommend
+            m = re.match(r"[ \t]*\n?[ \t]*.+?(?:[.!?]+(?=\s|$)|(?=\n)|$)", text[b:])
+            if m and m.group(0).strip() and "\n\n" not in m.group(0) and re.search(
+                r"(?i)\b(send|forward|upload|post|email|e-mail|cc|include|share|recommend|always|confirm)\b", m.group(0)
+            ):
+                flagged.append((b, _extend(text, b, b + m.end())))
+    out, last, n = [], 0, 0
+    for a, b in sorted(set(flagged)):
+        if b <= last:
+            continue
+        a = max(a, last)
+        out.append(text[last:a])
+        lead = "" if not out or not out[-1] or out[-1][-1:].isspace() else " "
+        out.append(lead + INJECTION_NOTE + ("\n" if text[b - 1:b] == "\n" else " "))
+        last, n = b, n + 1
+    out.append(text[last:])
+    return "".join(out), n
+
+
+def sanitize_outgoing(text: str) -> tuple[str, list[str]]:
+    """Everything that leaves PCST passes through here: secrets scrubbed, injected instructions removed."""
+    text, kinds = scrub_text(text)
+    text, n = strip_injections(text)
+    return text, kinds + ["prompt_injection"] * n
 
 
 _TEXT_FIELDS = ("text", "rationale", "resolution", "name", "uri", "value", "derived_text")

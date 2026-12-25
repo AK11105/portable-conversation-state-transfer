@@ -244,9 +244,31 @@ ADAPTERS: dict[str, Callable[..., ProviderPayload]] = {
 }
 
 
+def _sanitize(obj: Any, skip: Optional[str] = None) -> Any:
+    """Scrub secrets and remove injected instructions from every string in a request, except the user's own new
+    message (`skip`), which is theirs to send. Base64 media payloads are left alone."""
+    from ..governance import sanitize_outgoing
+
+    if isinstance(obj, str):
+        return obj if obj == skip or len(obj) > 200_000 else sanitize_outgoing(obj)[0]
+    if isinstance(obj, list):
+        return [_sanitize(x, skip) for x in obj]
+    if isinstance(obj, dict):
+        return {k: (v if k in ("data", "b64", "url", "file_data", "media_type", "type", "model", "role") else _sanitize(v, skip))
+                for k, v in obj.items()}
+    return obj
+
+
 def render(target: str, plan: TransferPlan, user_message: Optional[str] = None, **kw: Any) -> ProviderPayload:
+    """Every payload leaves through here, so secrets are scrubbed and injected instructions removed from all of it:
+    state lines, verbatim turns added by +fill or tail, media text, and the provider request."""
+    from ..governance import sanitize_outgoing
+
     try:
         fn = ADAPTERS[target]
     except KeyError:
         raise ValueError(f"no adapter for target {target!r}; available: {sorted(ADAPTERS)}") from None
-    return fn(plan, user_message, **kw)
+    payload = fn(plan, user_message, **kw)
+    payload.text = sanitize_outgoing(payload.text)[0]
+    payload.request = _sanitize(payload.request, skip=user_message)
+    return payload
