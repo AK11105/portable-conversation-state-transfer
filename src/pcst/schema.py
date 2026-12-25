@@ -114,7 +114,7 @@ class Constraint(Entity):
         # unless the caller raised them explicitly.
         if self.strength == "hard":
             self.continuity_class = ContinuityClass.PROTECTED
-        elif self.continuity_class == ContinuityClass.PROTECTED:
+        elif "continuity_class" not in self.model_fields_set or self.continuity_class == ContinuityClass.PROTECTED:
             self.continuity_class = ContinuityClass.OPPORTUNISTIC
         return self
 

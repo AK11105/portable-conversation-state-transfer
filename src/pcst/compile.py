@@ -1,0 +1,210 @@
+"""Retrieval, ranking and budgeted compilation of a PCS into a transfer plan (RFC 17, 18).
+
+The planner decides *what* goes to the target; adapters (pcst.adapters) decide *how it looks*.
+
+Rules:
+  * protected continuity (Class I) is always included. If it alone exceeds the budget the plan is
+    marked `over_budget` and the transfer layer fails explicitly unless the caller allows overflow.
+  * high-value items are ranked by intent priority, then confidence, then recency
+  * opportunistic items fill remaining space
+  * superseded decisions are not carried as current state; their replacement carries a
+    "do not reopen" note with the rejected alternatives instead (decision-regression guard)
+  * everything dropped or truncated is listed in the degradation report (RFC 18.9)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Optional
+
+from .events import Event, estimate_tokens, render_transcript
+from .schema import ContinuityClass, Entity, PCSDocument
+
+INTENTS = ("SESSION_RESUME", "PROVIDER_MIGRATION", "AGENT_HANDOFF", "COMPLIANCE_ESCALATION")
+
+# section order and per-kind priority by transfer intent (RFC 12.4 / 17.4)
+INTENT_ORDER: dict[str, list[str]] = {
+    "SESSION_RESUME": ["goal", "constraint", "progress", "question", "decision", "dependency", "artifact", "capability", "preference"],
+    "PROVIDER_MIGRATION": ["goal", "constraint", "decision", "capability", "progress", "question", "dependency", "artifact", "preference"],
+    "AGENT_HANDOFF": ["goal", "constraint", "progress", "dependency", "question", "decision", "artifact", "capability", "preference"],
+    "COMPLIANCE_ESCALATION": ["constraint", "goal", "decision", "progress", "question", "dependency", "capability", "artifact", "preference"],
+}
+
+SECTION_TITLES = {
+    "goal": "Goals",
+    "constraint": "Hard constraints (must be followed)",
+    "decision": "Settled decisions (do not reopen unless the user does)",
+    "progress": "Progress",
+    "question": "Open questions and blockers",
+    "dependency": "Dependencies",
+    "artifact": "Artifacts (references)",
+    "capability": "Capability assumptions",
+    "preference": "User preferences",
+}
+
+
+@dataclass
+class PlanItem:
+    entity: Entity
+    text: str
+    tokens: int
+    truncated: bool = False
+
+
+@dataclass
+class TransferPlan:
+    intent: str
+    sections: dict[str, list[PlanItem]] = field(default_factory=dict)
+    restrictions: list[str] = field(default_factory=list)
+    conflicts: list[str] = field(default_factory=list)
+    tail: list[Event] = field(default_factory=list)
+    included: list[str] = field(default_factory=list)
+    dropped: list[str] = field(default_factory=list)
+    truncated: list[str] = field(default_factory=list)
+    withheld: list[str] = field(default_factory=list)
+    budget: Optional[int] = None
+    tokens: int = 0
+    over_budget: bool = False
+
+    def degradation_report(self) -> dict:
+        return {
+            "included": len(self.included),
+            "dropped": self.dropped,
+            "truncated": self.truncated,
+            "withheld_by_policy": self.withheld,
+            "over_budget": self.over_budget,
+            "budget": self.budget,
+            "tokens": self.tokens,
+        }
+
+
+def _status(e: Entity) -> str:
+    return str(getattr(e, "status", "") or "")
+
+
+def entity_line(e: Entity, max_chars: Optional[int] = None, with_meta: bool = True) -> tuple[str, bool]:
+    kind = e.kind  # type: ignore[attr-defined]
+    text = e.text.strip().replace("\n", " ")
+    extra = []
+    if kind == "constraint":
+        extra.append(getattr(e, "strength", ""))
+    if kind in ("progress", "question", "goal") and _status(e):
+        extra.append(_status(e))
+    if kind == "question" and getattr(e, "blocking", False):
+        extra.append("BLOCKING")
+    if kind == "capability":
+        extra.append("available" if getattr(e, "assumed", False) else "NOT available")
+    if kind == "artifact":
+        uri = getattr(e, "uri", None) or getattr(e, "name", "")
+        if uri and uri not in text:
+            text = f"{text} ({uri})"
+    if kind == "dependency":
+        text = f"{text} [{getattr(e, 'source', '?')} -> {getattr(e, 'relation', '')} -> {getattr(e, 'target', '?')}]"
+    rejected = getattr(e, "rejected_alternatives", None)
+    if rejected:
+        text = f"{text} Ruled out: {'; '.join(rejected)}."
+    truncated = False
+    if max_chars and len(text) > max_chars:
+        text = text[: max_chars - 3].rstrip() + "..."
+        truncated = True
+    if with_meta:
+        p = e.provenance
+        meta = f"{e.id}|{'/'.join(x for x in extra if x)}|conf {p.confidence:.2f}|from {p.origin.value} {','.join(p.source_refs[:3])}"
+        return f"- [{meta}] {text}", truncated
+    return f"- {text}", truncated
+
+
+def _priority(e: Entity, intent: str, order_idx: dict[str, int], recency: dict[str, int]) -> tuple:
+    kind = e.kind  # type: ignore[attr-defined]
+    boost = 0
+    if intent == "SESSION_RESUME" and kind == "progress" and _status(e) in ("active", "blocked"):
+        boost = -2
+    if intent == "AGENT_HANDOFF" and kind in ("progress", "dependency"):
+        boost = -1
+    return (order_idx.get(kind, 99) + boost, -e.provenance.confidence, -recency.get(e.id, 0))
+
+
+def build_plan(
+    doc: PCSDocument,
+    intent: str = "SESSION_RESUME",
+    budget: Optional[int] = None,
+    *,
+    withhold_ids: Optional[list[str]] = None,
+    with_meta: bool = True,
+    tail_events: Optional[list[Event]] = None,
+    tail_turns: int = 0,
+    overhead_tokens: int = 120,
+) -> TransferPlan:
+    if intent not in INTENT_ORDER:
+        raise ValueError(f"unknown intent {intent}; expected one of {INTENTS}")
+    plan = TransferPlan(intent=intent, budget=budget)
+    withhold = set(withhold_ids or [])
+    order = INTENT_ORDER[intent]
+    order_idx = {k: i for i, k in enumerate(order)}
+    recency = {e.id: i for i, e in enumerate(doc.entities())}
+
+    plan.restrictions = [f"{r.rule}: {r.reason}" for r in doc.governance.transfer_restrictions]
+    plan.conflicts = [
+        f"{c.get('a')} vs {c.get('b')} ({c.get('class')}): {c.get('resolution', 'unresolved')}" for c in doc.governance.conflicts
+    ]
+
+    current = [e for e in doc.entities() if e.is_current]
+    for e in current:
+        if e.id in withhold:
+            plan.withheld.append(e.id)
+    current = [e for e in current if e.id not in withhold]
+
+    protected = [e for e in current if e.continuity_class == ContinuityClass.PROTECTED]
+    high = sorted(
+        [e for e in current if e.continuity_class == ContinuityClass.HIGH_VALUE], key=lambda e: _priority(e, intent, order_idx, recency)
+    )
+    opp = sorted(
+        [e for e in current if e.continuity_class == ContinuityClass.OPPORTUNISTIC],
+        key=lambda e: _priority(e, intent, order_idx, recency),
+    )
+
+    used = overhead_tokens + sum(estimate_tokens(x) for x in plan.restrictions + plan.conflicts)
+
+    # optional verbatim tail of recent turns (safety net for extraction misses)
+    if tail_turns and tail_events:
+        tail = list(tail_events[-tail_turns:])
+        tail_tokens = estimate_tokens(render_transcript(tail))
+        if budget is None or used + tail_tokens <= budget * 0.5:
+            plan.tail = tail
+            used += tail_tokens
+
+    chosen: list[PlanItem] = []
+
+    def add(e: Entity, max_chars: Optional[int] = None) -> int:
+        line, trunc = entity_line(e, max_chars=max_chars, with_meta=with_meta)
+        t = estimate_tokens(line)
+        chosen.append(PlanItem(e, line, t, trunc))
+        if trunc:
+            plan.truncated.append(e.id)
+        return t
+
+    for e in protected:  # never dropped
+        used += add(e)
+    if budget is not None and used > budget:
+        plan.over_budget = True
+
+    for tier, max_chars in ((high, None), (opp, 220)):
+        for e in tier:
+            line, _ = entity_line(e, max_chars=max_chars, with_meta=with_meta)
+            t = estimate_tokens(line)
+            if budget is None or used + t <= budget:
+                used += add(e, max_chars)
+            elif budget is not None and used + 40 <= budget and tier is high:
+                # compress: truncate the text to fit what is left
+                room = max(60, (budget - used) * 4 - 60)
+                used += add(e, max_chars=int(room))
+            else:
+                plan.dropped.append(e.id)
+
+    for kind in order:
+        items = [pi for pi in chosen if pi.entity.kind == kind]  # type: ignore[attr-defined]
+        if items:
+            plan.sections[kind] = items
+    plan.included = [pi.entity.id for pi in chosen]
+    plan.tokens = used
+    return plan

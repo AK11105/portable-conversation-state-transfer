@@ -143,6 +143,7 @@ class FidelityReport:
     dimensions: dict[str, float] = field(default_factory=dict)
     raw_composite: float = 0.0
     composite: float = 0.0
+    content_composite: float = 0.0  # content dims only, penalised only for lost content-protected items
     protected_total: int = 0
     protected_kept: int = 0
     secret_leaks: int = 0
@@ -174,6 +175,7 @@ class FidelityReport:
     def to_dict(self) -> dict:
         return {
             "composite": round(self.composite, 4),
+            "content_composite": round(self.content_composite, 4),
             "raw_composite": round(self.raw_composite, 4),
             "band": self.band(),
             "dimensions": {k: round(v, 4) for k, v in self.dimensions.items()},
@@ -283,6 +285,12 @@ def score(
     total_w = sum(active.values()) or 1.0
     rep.raw_composite = sum(rep.dimensions[d] * w for d, w in active.items()) / total_w
     rep.composite = rep.raw_composite if rep.protected_ok else rep.raw_composite * 0.5
+
+    content = {d: w for d, w in active.items() if d != "trust"}
+    cw = sum(content.values()) or 1.0
+    content_raw = sum(rep.dimensions[d] * w for d, w in content.items()) / cw
+    content_protected_ok = all(it.outcome == "kept" for it in rep.items if it.protected and it.dimension != "trust")
+    rep.content_composite = content_raw if content_protected_ok else content_raw * 0.5
     return rep
 
 

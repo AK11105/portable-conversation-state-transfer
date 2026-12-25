@@ -13,11 +13,12 @@ benchmark uses. The LLM extractor (pcst.extract.llm) is the higher-recall path.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Iterable, Optional
 
 from ..events import Event
 from ..schema import (
+    ContinuityClass,
     Artifact,
     Capability,
     Constraint,
@@ -35,7 +36,7 @@ from ..schema import (
     new_document,
 )
 
-EXTRACTOR_ID = "rules-v1"
+EXTRACTOR_ID = "rules-v2"
 
 # --------------------------------------------------------------------------- lexicons
 
@@ -214,6 +215,7 @@ class _Ctx:
     doc: PCSDocument
     counters: dict[str, int]
     last_assistant: Optional[Event] = None
+    pending_rejected: list[str] = field(default_factory=list)
 
     def next_id(self, prefix: str) -> str:
         self.counters[prefix] = self.counters.get(prefix, 0) + 1
@@ -264,11 +266,15 @@ class RuleExtractor:
                 supersede_mode = True
             if ev.role == "user" and i == 0 and ACCEPT.match(sent.strip()):
                 self._accept_proposal(ctx, ev, sent)
+            if not DECISION_CUES.search(sent):
+                for pat in REJECT_PATTERNS:
+                    ctx.pending_rejected.extend(m.group(1).strip() for m in pat.finditer(sent))
             if self._sentence(ctx, ev, sent, carry=carry, supersede_mode=supersede_mode):
                 supersede_mode = False
             carry = bool(LABEL_CARRY.search(sent)) and ev.role in ("user", "system")
             self._dependencies_in(ctx, ev, sent)
         ctx.last_assistant = ev if ev.role == "assistant" else ctx.last_assistant
+        ctx.pending_rejected = []
 
     def _prov(self, ev: Event, sent: str, conf: float) -> Provenance:
         origin = {"user": Origin.USER, "assistant": Origin.ASSISTANT, "tool": Origin.TOOL, "system": Origin.SYSTEM}[ev.role]
@@ -315,6 +321,15 @@ class RuleExtractor:
 
             if UNCERTAIN_CUES.search(s):
                 self._question(ctx, ev, s)
+            elif BLOCKING_CUES.search(s):
+                # "Until we know, we can't finish X": the open question raised in this turn is blocking
+                for q in reversed(ctx.doc.state.questions):
+                    if ev.event_id in q.provenance.source_refs and q.status == "open":
+                        if not q.blocking:
+                            q.blocking = True
+                            q.continuity_class = ContinuityClass.PROTECTED
+                            q.text = f"{q.text} {s}"
+                        break
 
         # Progress: both roles; assistant recaps are often the clearest status source
         self._progress(ctx, ev, s)
@@ -424,7 +439,8 @@ class RuleExtractor:
         ):
             prev.text = f"{prev.text} {s}"  # continuation of the same decision
             return False
-        rejected = []
+        rejected = list(ctx.pending_rejected)
+        ctx.pending_rejected = []
         for pat in REJECT_PATTERNS:
             for m in pat.finditer(s):
                 rejected.append(m.group(1).strip())
