@@ -102,6 +102,7 @@ def _ingest(store: Store, sid: str, conv: Conversation, extractor: Optional[str]
 def update(store: Store, sid: str, new_events: list[Event], extractor: Optional[str] = None, provider: Optional[str] = None,
            model: Optional[str] = None, media_provider: Optional[str] = None) -> dict[str, Any]:
     doc = store.load(sid)
+    before = {(e.kind, e.text) for e in doc.entities()}  # type: ignore[attr-defined]
     known = {e.content for e in store.events(sid)}
     offset = doc.session.event_count
     fresh = []
@@ -121,10 +122,135 @@ def update(store: Store, sid: str, new_events: list[Event], extractor: Optional[
         doc = ex.extract(store.events(sid) + fresh, base=doc, session_id=sid)
     else:
         doc = ex.extract(fresh, base=doc, session_id=sid)
+    checked = check_self_report(doc, store.events(sid) + fresh)
+    checked["merged"] = _merge_confirmed_duplicates(doc)
+    checked["added_from_record"] = len({(e.kind, e.text) for e in doc.entities()} - before)  # type: ignore[attr-defined]
     govern(doc)
     v = store.save(doc, note=f"update +{len(fresh)} turns ({getattr(ex, 'used', ex.name)})")
     store.add_events(sid, fresh)
-    return {"session": sid, "version": v, "added_turns": len(fresh), "summary": counts(doc)}
+    out = {"session": sid, "version": v, "added_turns": len(fresh), "summary": counts(doc)}
+    if checked["checked"]:
+        out["self_report"] = checked
+    return out
+
+
+# ----------------------------------------------------------------------------- checking a self-report
+
+SELF_REPORT = "host-model"
+FOUND = "checked: found in the chat record"
+NOT_FOUND = "checked: not found in the chat record"
+CONTRADICTED = "checked: the chat record says otherwise"
+
+
+def check_self_report(doc: PCSDocument, events: list[Event]) -> dict[str, int]:
+    """Check what a model wrote about its own chat against the chat itself.
+
+    Every item that came from the host model (MCP pcst_save_state) is looked up in the stored turns: an item whose
+    words appear in one sentence is linked to that turn; one whose sentence has the opposite polarity ("never
+    deploy on Fridays" vs "deploy on Fridays") is marked as contradicted; one with no support is marked as not
+    found and its confidence is lowered. Nothing is deleted: the user decides.
+    """
+    from .extract.rules import sentences
+    from .governance import same_polarity, scrub_text
+
+    index = []
+    for ev in events:
+        if getattr(ev.role, "value", ev.role) == "tool":
+            continue
+        sents = sentences(ev.content)
+        # single sentences and neighbouring pairs, so a fact split over two sentences is still found
+        for chunk in sents + [f"{a} {b}" for a, b in zip(sents, sents[1:])]:
+            words = _terms(chunk)
+            if words:
+                index.append((ev.event_id, chunk, words))
+    counts = {"checked": 0, "found": 0, "not_found": 0, "contradicted": 0}
+    if not index:
+        return counts
+    for e in doc.entities():
+        p = e.provenance
+        if p.extractor != SELF_REPORT or p.origin.value == "human_edit":
+            continue
+        terms = _terms(e.text)
+        if not terms:
+            continue
+        counts["checked"] += 1
+        best = max(index, key=lambda r: len(terms & r[2]) / len(terms))
+        cover = len(terms & best[2]) / len(terms)
+        if cover >= 0.6 and not same_polarity(e.text, best[1]):
+            method, conf, refs, key = CONTRADICTED, min(p.confidence, 0.3), [best[0]], "contradicted"
+        elif cover >= 0.6:
+            method, conf, refs, key = FOUND, max(p.confidence, 0.85), [best[0]], "found"
+        else:
+            method, conf, refs, key = NOT_FOUND, min(p.confidence, 0.4), [], "not_found"
+        e.provenance = p.model_copy(update={"method": method, "confidence": conf, "source_refs": refs or p.source_refs,
+                                            "evidence": scrub_text(best[1][:240])[0] if refs else p.evidence})
+        counts[key] += 1
+    doc.log("check_self_report", actor="pcst", **counts)
+    return counts
+
+
+_STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "is", "are", "be", "can", "may",
+         "must", "should", "will", "we", "it", "this", "that", "our", "your", "use", "need", "into", "from", "at", "by",
+         "not", "never", "no", "don't", "do", "cannot", "can't", "without", "any", "all"}
+
+
+def _stem(w: str) -> str:
+    for suf in ("ing", "ed", "es", "s"):
+        if len(w) > len(suf) + 2 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+def _terms(text: str) -> set[str]:
+    import re
+
+    return {_stem(w) for w in re.findall(r"[a-z0-9][a-z0-9_.\-]*[a-z0-9]|[a-z0-9]", text.lower()) if w not in _STOP}
+
+
+def _merge_confirmed_duplicates(doc: PCSDocument) -> int:
+    """When the record's own extraction produced the same item a model reported, keep the record's version."""
+    from .extract.rules import overlap
+    from .governance import same_polarity
+
+    merged = 0
+    for e in list(doc.entities()):
+        p = e.provenance
+        if p.extractor != SELF_REPORT or p.method != FOUND or p.origin.value == "human_edit":
+            continue
+        field = STATE_FIELDS[e.kind]  # type: ignore[attr-defined]
+        items = getattr(doc.state, field)
+        twin = next((x for x in items if x is not e and x.provenance.extractor != SELF_REPORT and x.is_current
+                     and overlap(x.text, e.text) >= 0.5 and same_polarity(x.text, e.text)), None)
+        if twin is None:
+            continue
+        items.remove(e)
+        for other in doc.entities():
+            if other.superseded_by == e.id:
+                other.superseded_by = twin.id
+            other.supersedes = [twin.id if x == e.id else x for x in other.supersedes]
+        merged += 1
+    return merged
+
+
+def self_report_flag(e: Any) -> Optional[str]:
+    """A short label for handoffs and views, or None when there is nothing to say."""
+    m = e.provenance.method if e.provenance.extractor == SELF_REPORT else None
+    if m == NOT_FOUND:
+        return "not found in the chat record"
+    if m == CONTRADICTED:
+        return "the chat record says otherwise; check this"
+    return None
+
+
+def check(store: Store, sid: str) -> dict[str, Any]:
+    doc = store.load(sid)
+    events = store.events(sid)
+    if not events:
+        raise ValueError(f"{sid} has no chat record to check against yet: capture the app's export into it with "
+                         f"`pcst capture EXPORT --pick N --session {sid}`")
+    counts = check_self_report(doc, events)
+    v = store.save(doc, note="check self-report against the chat record")
+    return {"session": sid, "version": v, **counts}
 
 
 # ----------------------------------------------------------------------------- read
@@ -166,10 +292,20 @@ def state_markdown(doc: PCSDocument, include_superseded: bool = False) -> str:
                 flags.append("protected")
             if status and status not in ("active", "accepted"):
                 flags.append(status)
+            if getattr(e, "strength", None) == "soft":
+                flags.append("soft: a preference")
+            if getattr(e, "blocking", False):
+                flags.append("blocking" + (f", waiting on {e.owner}" if getattr(e, "owner", None) else ""))
             if e.provenance.validated:
                 flags.append("confirmed")
             if e.provenance.via_artifact:
                 flags.append(f"from {e.provenance.via_artifact}")
+            if self_report_flag(e):
+                flags.append(self_report_flag(e))
+            elif e.provenance.extractor == SELF_REPORT and e.provenance.method == FOUND:
+                flags.append(f"model's report, found in {', '.join(e.provenance.source_refs)}")
+            elif e.provenance.extractor == SELF_REPORT:
+                flags.append("model's report, not yet checked")
             if not e.is_current:
                 flags.append(f"superseded by {e.superseded_by}")
             meta = f" _({', '.join(flags)})_" if flags else ""
@@ -288,6 +424,24 @@ def remove_item(store: Store, sid: str, item_id: str) -> dict[str, Any]:
     return {"session": sid, "version": v, "removed": item_id}
 
 
+def resolve_conflict(store: Store, sid: str, keep: str, drop: str) -> dict[str, Any]:
+    """Settle a contradiction by hand: `keep` stays current and confirmed, `drop` is marked superseded by it."""
+    doc = store.load(sid)
+    k, d = doc.get(keep), doc.get(drop)
+    if k is None or d is None:
+        raise KeyError(f"no item {keep if k is None else drop!r} in {sid}")
+    d.superseded_by = k.id
+    if hasattr(d, "status") and k.kind in ("decision", "constraint"):  # type: ignore[attr-defined]
+        d.status = "superseded"  # type: ignore[attr-defined]
+    if d.id not in k.supersedes:
+        k.supersedes.append(d.id)
+    k.provenance = k.provenance.model_copy(update={"validated": True})
+    doc.log("resolve_conflict", actor="human", keep=keep, drop=drop)
+    govern(doc)
+    v = store.save(doc, note=f"keep {keep} over {drop}")
+    return {"session": sid, "version": v, "kept": keep, "superseded": drop}
+
+
 def save_structured(store: Store, sid: str, state: dict[str, Any], title: Optional[str] = None,
                     transcript: Optional[Any] = None, mode: str = "merge") -> dict[str, Any]:
     """Write state produced by a model (e.g. the host model over MCP), in the LLM extractor's JSON shape.
@@ -297,6 +451,7 @@ def save_structured(store: Store, sid: str, state: dict[str, Any], title: Option
     """
     from .extract.llm import to_document
     from .extract.rules import overlap
+    from .governance import same_polarity
 
     fresh, rejected = to_document(state, new_document(sid))
     for e in fresh.entities():
@@ -314,7 +469,8 @@ def save_structured(store: Store, sid: str, state: dict[str, Any], title: Option
         id_map: dict[str, str] = {}
         for e in fresh.entities():
             field = STATE_FIELDS[e.kind]  # type: ignore[attr-defined]
-            existing = [x for x in getattr(doc.state, field) if x.is_current and overlap(x.text, e.text) >= 0.9]
+            existing = [x for x in getattr(doc.state, field)
+                        if x.is_current and overlap(x.text, e.text) >= 0.9 and same_polarity(x.text, e.text)]
             if existing:
                 id_map[e.id] = existing[0].id
                 if not e.is_current:  # the model says this item is now superseded
@@ -342,9 +498,11 @@ def save_structured(store: Store, sid: str, state: dict[str, Any], title: Option
             store.save(doc, note="create")
         store.add_events(sid, evs)
         doc.session.event_count = max(doc.session.event_count, len(evs))
+    checked = check_self_report(doc, store.events(sid)) if store.exists(sid) else {"checked": 0}
     govern(doc)
     v = store.save(doc, note=f"save from host model ({mode})")
-    return {"session": sid, "version": v, "summary": counts(doc), "rejected_items": rejected}
+    return {"session": sid, "version": v, "summary": counts(doc), "rejected_items": rejected,
+            "has_record": bool(store.events(sid)), **({"self_report": checked} if checked.get("checked") else {})}
 
 
 # ----------------------------------------------------------------------------- handoff

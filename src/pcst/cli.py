@@ -373,6 +373,8 @@ def cmd_capture(a: argparse.Namespace) -> int:
             what = ", ".join(f"{n} {k}" for k, n in r["summary"].items())
             verb = "updated" if "added_turns" in r else "captured"
             print(f"{verb} {r['session']} v{r['version']}: {what}" + (f"  [{r.get('extractor')}]" if r.get("extractor") else ""))
+            if r.get("self_report"):
+                print(_self_report_line(r["self_report"]))
         if len(res) == 1 and not a.quiet:
             print()
             print(ops.state_markdown(st.load(res[0]["session"])))
@@ -477,6 +479,30 @@ def cmd_ui(a: argparse.Namespace) -> int:
     from .webui import serve
 
     serve(a.db, host=a.host, port=a.port, open_browser=not a.no_browser)
+    return 0
+
+
+def _self_report_line(c: dict) -> str:
+    parts = [f"{c['found']} found"]
+    if c.get("not_found"):
+        parts.append(f"{c['not_found']} not found")
+    if c.get("contradicted"):
+        parts.append(f"{c['contradicted']} contradicted")
+    line = f"checked {c['checked']} items the model saved against the chat record: {', '.join(parts)}"
+    if c.get("added_from_record"):
+        line += f"; {c['added_from_record']} items added from the record"
+    return line + (" (see pcst state)" if c.get("not_found") or c.get("contradicted") else "")
+
+
+def cmd_check(a: argparse.Namespace) -> int:
+    from . import ops
+
+    with _store(a) as st:
+        r = ops.check(st, a.session)
+        print(_self_report_line(r) if r["checked"] else f"{a.session} has nothing saved by a model to check.")
+        if r["checked"]:
+            print()
+            print(ops.state_markdown(st.load(a.session)))
     return 0
 
 
@@ -614,6 +640,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("mcp", help="run the MCP server on stdio (for Claude Desktop, Claude Code, Cursor, ...)")
     sp.set_defaults(fn=cmd_mcp)
+
+    sp = sub.add_parser("check", help="check what a model saved about its own chat against the chat record")
+    sp.add_argument("session")
+    sp.set_defaults(fn=cmd_check)
 
     sp = sub.add_parser("connect", help="show (or --write) the MCP config for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf")
     sp.add_argument("app", choices=["claude-desktop", "claude-code", "cursor", "vscode", "windsurf"])

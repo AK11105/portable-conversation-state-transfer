@@ -106,7 +106,14 @@ function renderMain() {
     <button class="small ghost" onclick="delSession()">Delete session</button></div>
     <div class="muted">${esc(s.session_id)} · version ${s.version} · ${data.turns} turns · from ${esc(s.source_provider || "?")}</div>`;
   for (const r of (g.transfer_restrictions || [])) h += `<div class="warnbox"><b>Restriction:</b> ${esc(r.rule)} — ${esc(r.reason)}</div>`;
-  for (const c of (g.conflicts || [])) h += `<div class="warnbox"><b>Conflict:</b> ${esc(c.a)} vs ${esc(c.b)} · ${esc(c.resolution || "")}</div>`;
+  const byId = {}; for (const [f] of KINDS) for (const e of (doc.state[f] || [])) byId[e.id] = e;
+  for (const c of (g.conflicts || [])) {
+    const a = byId[c.a], b = byId[c.b]; if (!a || !b) continue;
+    if (String(c.resolution || "").includes("wins")) continue;
+    h += `<div class="warnbox"><b>These two may contradict each other.</b> Which one holds?
+      <div class="row" style="margin-top:6px"><span style="flex:1">${esc(c.a)}: ${esc(a.text)}</span><button class="small" onclick="resolve('${c.a}','${c.b}')">Keep this</button></div>
+      <div class="row"><span style="flex:1">${esc(c.b)}: ${esc(b.text)}</span><button class="small" onclick="resolve('${c.b}','${c.a}')">Keep this</button></div></div>`;
+  }
   if ((g.redactions || []).length) h += `<div class="muted" style="margin-top:6px">🔒 ${g.redactions.reduce((a,r)=>a+r.count,0)} secret(s) redacted</div>`;
   for (const [field, kind, label] of KINDS) {
     const items = (doc.state[field] || []).filter(e => showOld || isCurrent(e));
@@ -121,7 +128,7 @@ function itemHtml(e, kind) {
   const badges = [prot ? '<span class="badge prot">protected</span>' : "", e.status ? `<span class="badge ${e.status==="blocked"?"blk":e.status==="done"?"ok":""}">${esc(e.status)}</span>` : "",
     e.blocking ? '<span class="badge blk">blocking</span>' : "", e.strength === "soft" ? '<span class="badge">soft</span>' : "",
     p.validated ? '<span class="badge ok">confirmed</span>' : "", p.via_artifact ? `<span class="badge">from ${esc(p.via_artifact)}</span>` : "",
-    e.modality ? `<span class="badge">${esc(e.modality)}</span>` : ""].join("");
+    e.modality ? `<span class="badge">${esc(e.modality)}</span>` : "", selfBadge(p)].join("");
   const extra = [e.rejected_alternatives && e.rejected_alternatives.length ? "Ruled out: " + e.rejected_alternatives.join("; ") : "",
     e.superseded_by ? "Superseded by " + e.superseded_by : "", e.derived_text ? "Read via " + e.derived_method + ": " + e.derived_text.slice(0, 300) : "",
     kind === "dependency" ? `${e.source} → ${e.relation} → ${e.target}` : ""].filter(Boolean).map(esc).join("<br>");
@@ -135,6 +142,13 @@ function itemHtml(e, kind) {
     <button class="small ghost" title="confirm" onclick="confirmItem('${e.id}')">✓</button>
     <button class="small ghost" title="where this came from" onclick="document.getElementById('it-${e.id}').classList.toggle('showprov')">ⓘ</button>
     <button class="small ghost" title="remove" onclick="removeItem('${e.id}')">✕</button></div></div>`;
+}
+function selfBadge(p) {
+  if (p.extractor !== "host-model" || p.origin === "human_edit") return "";
+  if (p.method === "checked: not found in the chat record") return '<span class="badge blk" title="A model saved this about its own chat, and it was not found in the chat export">not in chat record</span>';
+  if (p.method === "checked: the chat record says otherwise") return '<span class="badge prot" title="The chat export says the opposite">contradicted by chat</span>';
+  if (p.method === "checked: found in the chat record") return '<span class="badge ok" title="Found in the chat export">checked</span>';
+  return '<span class="badge" title="Saved by a model from memory of its own chat; capture the export to check it">model\'s report</span>';
 }
 function editText(id) {
   const t = document.querySelector(`#it-${id} .txt`); t.contentEditable = "true"; t.focus();
@@ -150,6 +164,7 @@ async function addItem(kind) {
   if (kind === "question") body.blocking = confirm("Is work blocked until this is answered?");
   await api("POST", `/sessions/${enc()}/items`, body); openSession(current); loadSessions();
 }
+async function resolve(keep, drop) { await api("POST", `/sessions/${enc()}/resolve`, {keep, drop}); toast(`Kept ${keep}; ${drop} is now superseded`); openSession(current); }
 async function delSession() { if (!confirm("Delete session " + current + " and all its versions?")) return; await api("DELETE", "/sessions/" + enc()); current = null;
   document.getElementById("main").innerHTML = '<div class="empty">Deleted.</div>'; document.getElementById("right").innerHTML = ""; loadSessions(); }
 function enc() { return encodeURIComponent(current); }

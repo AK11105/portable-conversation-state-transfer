@@ -213,6 +213,9 @@ STOP = set(
 )
 
 
+_PLACEHOLDER = re.compile(r"\s*\[(?:image|audio|video|document|file): [^\]]*\([^)]*\)\]")
+
+
 def content_words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9_][a-z0-9_\-./]*", text.lower()) if w not in STOP and len(w) > 2}
 
@@ -370,7 +373,7 @@ class RuleExtractor:
     def _sentence(self, ctx: _Ctx, ev: Event, sent: str, carry: bool = False, supersede_mode: bool = False) -> bool:
         """Classify one sentence. Returns True if it created a superseding decision."""
         user_like = ev.role in ("user", "system")
-        s = sent.strip()
+        s = _PLACEHOLDER.sub("", sent).strip()  # "[image: shot.png (e0.m0)]" marks where media sat; not part of the fact
         superseded = False
         if len(s) < 4 or s.endswith("?") and ev.role == "assistant":
             return False

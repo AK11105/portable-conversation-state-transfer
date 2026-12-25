@@ -435,3 +435,64 @@ def test_connect_snippets_and_write(tmp_path, monkeypatch):
     cfg.write_text("{broken")
     with pytest.raises(ValueError):
         connect.write("cursor")
+
+
+def test_llm_update_keeps_human_edits(store):
+    from pcst.events import parse_transcript
+    from pcst.extract.llm import LLMExtractor
+
+    reply = json.dumps({"goals": [{"text": "Ship the exporter"}], "constraints": [{"text": "Never export card numbers"}]})
+    ex = LLMExtractor("anthropic", client=lambda req: reply)
+    doc = ex.extract(parse_transcript("User: ship the exporter, never export card numbers\nAssistant: ok"), session_id="s")
+    store.save(doc)
+    ops.update_item(store, "s", doc.state.constraints[0].id, confirm=True, text="Never export full card numbers or CVVs")
+    ops.add_item(store, "s", "decision", "Use CSV with a UTF-8 BOM")
+    base = store.load("s")
+    again = ex.extract(parse_transcript("User: more\nAssistant: ok"), base=base, session_id="s")
+    texts = [e.text for e in again.entities()]
+    assert "Never export full card numbers or CVVs" in texts and "Never export card numbers" not in texts
+    assert "Use CSV with a UTF-8 BOM" in texts
+    assert len({e.id for e in again.entities()}) == len(texts)
+
+
+def test_resolve_conflict(store):
+    ops.save_structured(store, "cf", {"constraints": [{"text": "Deploy the billing service on Fridays"},
+                                                      {"text": "Never deploy the billing service on Fridays"}]})
+    doc = store.load("cf")
+    assert doc.governance.conflicts, "opposite rules should be flagged"
+    a, b = doc.governance.conflicts[0]["a"], doc.governance.conflicts[0]["b"]
+    ops.resolve_conflict(store, "cf", b, a)
+    doc = store.load("cf")
+    assert not doc.get(a).is_current and doc.get(b).is_current and doc.get(b).provenance.validated
+    assert not doc.governance.conflicts
+
+
+def test_self_report_checked_against_export(tmp_path, store):
+    """What a model says about its own chat is a claim; the export is the record."""
+    ops.save_structured(store, "inv", {
+        "constraints": [{"text": "Never include card numbers in the CSV export"},
+                        {"text": "Card numbers can be included in the CSV export"}],
+        "decisions": [{"text": "Write Parquet files to S3"}],
+    })
+    assert all(e.provenance.extractor == "host-model" for e in store.load("inv").entities())
+    with pytest.raises(ValueError):
+        ops.check(store, "inv")  # no record yet
+    (res,) = ops.capture(store, chatgpt_export(tmp_path), selector="1", session="inv", extractor="rules")
+    sr = res["self_report"]
+    assert sr["checked"] == 3 and sr["found"] == 1 and sr["contradicted"] == 1 and sr["not_found"] == 1
+    assert sr["added_from_record"] >= 1, "what the model left out is added from the record"
+    doc = store.load("inv")
+    by_text = {e.text: e for e in doc.entities()}
+    assert by_text["Write Parquet files to S3"].provenance.confidence <= 0.4
+    assert sr["merged"] == 1 and "Never include card numbers in the CSV export" not in by_text, \
+        "a reported item the record also yields is kept once, in the record's version"
+    assert any("never include card numbers" in t.lower() for t in by_text)
+    assert any("Waiting on finance" in t for t in by_text), "the blocker the model left out came from the export"
+    text = ops.handoff(store, "inv", "chatgpt", budget=0)["text"]
+    assert "Write Parquet files to S3 (not found in the chat record)" in text
+    assert "the chat record says otherwise" in text
+    assert "not found in the chat record" in ops.state_markdown(doc)
+    again = ops.check(store, "inv")
+    assert again["contradicted"] == 1 and again["not_found"] == 1
+    r = run_cli("check", "ghost", home=tmp_path / "chk")
+    assert r.returncode == 2 and "pcst list" in r.stderr

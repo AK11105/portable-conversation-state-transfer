@@ -85,6 +85,11 @@ def scrub_document(doc: PCSDocument) -> int:
 _NEGATION = re.compile(r"\b(not|never|no|don't|do not|must not|can't|cannot|without)\b", re.I)
 
 
+def same_polarity(a: str, b: str) -> bool:
+    """True when both texts are negated or neither is ("deploy on Fridays" vs "never deploy on Fridays")."""
+    return bool(_NEGATION.search(a)) == bool(_NEGATION.search(b))
+
+
 def _key_terms(text: str) -> set[str]:
     from .extract.rules import content_words
 

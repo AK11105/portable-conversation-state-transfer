@@ -8365,7 +8365,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 555,
+  "tokens": 545,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8412,7 +8412,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 944,
+  "tokens": 935,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8607,7 +8607,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 555,
+  "tokens": 545,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8654,7 +8654,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 944,
+  "tokens": 935,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8849,7 +8849,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 555,
+  "tokens": 545,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -8896,7 +8896,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 944,
+  "tokens": 935,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9087,7 +9087,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 642,
+  "tokens": 632,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9134,7 +9134,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1031,
+  "tokens": 1021,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9325,7 +9325,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1669,
+  "tokens": 1659,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9372,7 +9372,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2058,
+  "tokens": 2048,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9563,7 +9563,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1669,
+  "tokens": 1659,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9610,7 +9610,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2058,
+  "tokens": 2048,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9809,7 +9809,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 636,
+  "tokens": 626,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -9856,7 +9856,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1000,
+  "tokens": 990,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10051,7 +10051,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 636,
+  "tokens": 626,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10098,7 +10098,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2266,
+  "tokens": 2256,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10293,7 +10293,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 636,
+  "tokens": 626,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10340,7 +10340,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 2266,
+  "tokens": 2256,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10535,7 +10535,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 724,
+  "tokens": 714,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10582,7 +10582,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1087,
+  "tokens": 1077,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10773,7 +10773,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1751,
+  "tokens": 1741,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -10820,7 +10820,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3110,
+  "tokens": 3100,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -11011,7 +11011,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 1751,
+  "tokens": 1741,
   "media_delivery": [
    {
     "artifact": "a2",
@@ -11058,7 +11058,7 @@
    "trust": 0
   },
   "secret_leaks": 0,
-  "tokens": 3379,
+  "tokens": 3369,
   "media_delivery": [
    {
     "artifact": "a2",

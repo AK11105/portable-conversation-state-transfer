@@ -186,7 +186,11 @@ class Server:
                 r = ops.save_structured(st, a["session"], a.get("state") or {}, title=a.get("title"), mode=a.get("mode", "merge"))
                 what = ", ".join(f"{n} {k}" for k, n in r["summary"].items())
                 warn = f" ({r['rejected_items']} invalid items skipped)" if r["rejected_items"] else ""
-                return f"Saved {r['session']} v{r['version']}: {what}{warn}.\n\n" + ops.state_markdown(st.load(r["session"]))
+                note = "" if r.get("has_record") else (
+                    "\n\nThis is your own account of the conversation, so PCST marks it as a self-report. To check it "
+                    "against the actual chat, the user can download the app's chat export and run "
+                    f"`pcst capture <export> --pick <conversation> --session {r['session']}`.")
+                return f"Saved {r['session']} v{r['version']}: {what}{warn}.{note}\n\n" + ops.state_markdown(st.load(r["session"]))
             if name == "pcst_capture_transcript":
                 t = a["transcript"]
                 text = t if isinstance(t, str) else json.dumps({"messages": t})

@@ -62,6 +62,11 @@ def _line(e: Any) -> str:
         text += " (available)" if getattr(e, "assumed", False) else " (NOT available)"
     if e.provenance.validated and e.provenance.origin.value == "human_edit":
         text += " (confirmed by me)"
+    from .ops import self_report_flag
+
+    flag = self_report_flag(e)
+    if flag:
+        text += f" ({flag})"
     via = e.provenance.via_artifact
     if via:
         text += f" (read from {via} via {e.provenance.method})"

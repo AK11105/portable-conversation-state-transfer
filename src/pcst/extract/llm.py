@@ -15,7 +15,7 @@ import re
 from typing import Any, Callable, Iterable, Optional
 
 from ..events import Event, estimate_tokens
-from ..governance import scrub_text
+from ..governance import same_polarity, scrub_text
 from ..schema import (
     Artifact,
     Capability,
@@ -27,6 +27,7 @@ from ..schema import (
     PCSDocument,
     Preference,
     ProgressItem,
+    STATE_FIELDS,
     Provenance,
     Question,
     TransferRestriction,
@@ -89,6 +90,32 @@ def parse_json(text: str) -> dict[str, Any]:
     if start < 0 or end < 0:
         raise ValueError("no JSON object in model output")
     return json.loads(text[start : end + 1])
+
+
+def _keep_human_items(doc: PCSDocument, base: PCSDocument) -> None:
+    """A fresh extraction replaces the state, but what the user wrote or confirmed by hand outranks it, and what
+    a model reported about its own chat is kept (to be checked against the record) unless the record repeats it."""
+    from .rules import overlap
+
+    for old in base.entities():
+        prov = old.provenance
+        human = prov.validated or prov.origin == Origin.HUMAN_EDIT
+        self_report = prov.extractor == "host-model"  # what a model said about its own chat, saved over MCP
+        if not (human or self_report):
+            continue
+        field = STATE_FIELDS[old.kind]  # type: ignore[attr-defined]
+        items = getattr(doc.state, field)
+        twin = next((e for e in items if overlap(e.text, old.text) >= 0.6 and same_polarity(e.text, old.text)), None)
+        if twin is not None:
+            if not human:
+                continue  # the record says it too: keep the version extracted from the record
+            items.remove(twin)
+        keep = old.model_copy(deep=True)
+        if any(e.id == keep.id for e in doc.entities()):
+            prefix = keep.id.rstrip("0123456789")
+            n = 1 + max([int(e.id[len(prefix):]) for e in doc.entities() if e.id.startswith(prefix) and e.id[len(prefix):].isdigit()] or [0])
+            keep.id = f"{prefix}{n}"
+        items.append(keep)
 
 
 def to_document(data: dict[str, Any], doc: PCSDocument, origin_default: Origin = Origin.USER) -> tuple[PCSDocument, int]:
@@ -262,6 +289,8 @@ class LLMExtractor:
             # v0 merge policy for LLM extraction: replace state with the fresh full extraction
             doc.state = new_document(session_id).state
         doc, self.last_rejected = to_document(data, doc)
+        if base is not None:
+            _keep_human_items(doc, base)
         self._link_media(doc, events)
         doc.session.event_count = len(events)
         doc.log("extract", actor=self.name, events=len(events), rejected_items=self.last_rejected, provider=self.provider)
