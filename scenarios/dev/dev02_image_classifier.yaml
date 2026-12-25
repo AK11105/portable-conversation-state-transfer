@@ -121,7 +121,7 @@ gold:
     - id: p3
       text: Augmentation experiment for blight classes is waiting on the advisor
       status: blocked
-      anchors: [[augment, randaugment], [advisor, waiting, blocked, license]]
+      anchors: [[augment, augmentation, randaugment], [advisor, waiting, blocked, license]]
     - id: p4
       text: Final one-time test-set evaluation is still to do
       status: pending
@@ -132,7 +132,7 @@ gold:
       target: q1
       relation: depends_on
       text: Augmentation choice depends on the lesion-mask license answer
-      anchors: [[augment, randaugment], [license, advisor, lesion]]
+      anchors: [[augment, augmentation, randaugment], [license, advisor, lesion]]
   artifacts:
     - id: a1
       name: data/splits.csv

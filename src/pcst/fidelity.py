@@ -73,7 +73,8 @@ def term_pattern(term: str) -> re.Pattern[str]:
     if pat is None:
         body = re.escape(term).replace(r"\ ", r"[\s_-]*")
         left = r"(?<![a-z0-9])" if term[:1].isalnum() else ""
-        right = r"(?![a-z0-9])" if term[-1:].isalnum() else ""
+        # tolerate plural/verb suffixes so "readmission" matches "readmissions"
+        right = r"(?:s|es|ed|ing)?(?![a-z0-9])" if term[-1:].isalpha() else (r"(?![a-z0-9])" if term[-1:].isalnum() else "")
         pat = re.compile(left + body + right)
         _PATTERN_CACHE[term] = pat
     return pat
