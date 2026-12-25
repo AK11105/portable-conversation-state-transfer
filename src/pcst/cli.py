@@ -349,10 +349,15 @@ def cmd_init(a: argparse.Namespace) -> int:
     print(f"Default handoff target: {cfg.default_target}, budget {cfg.default_budget} tokens, fill={'on' if cfg.fill else 'off'}")
     print(f"Saved {path}")
     if not cfg.provider:
-        print("\nTip: rule extraction works offline but misses things on unfamiliar chats. Set ANTHROPIC_API_KEY or "
-              "OPENAI_API_KEY, or run Ollama (ollama pull qwen2.5:7b-instruct), then run `pcst init` again. "
-              "Or use the MCP server: the model you're chatting with writes the state itself, no key needed.")
-    print("\nNext:\n  pcst demo                          try it on two sample chats\n  pcst capture <export.zip | chat.json | ->   save a real chat\n  pcst handoff <session> --to chatgpt --copy\n  pcst ui                            browse and edit in your browser\n  pcst connect claude-desktop        let Claude save and resume tasks itself")
+        print("\nTip: rule extraction works offline but misses things on unfamiliar chats.\n"
+              "For better extraction, set ANTHROPIC_API_KEY or OPENAI_API_KEY, or run Ollama\n"
+              "(ollama pull qwen2.5:7b-instruct), then run `pcst init` again.")
+    print("\nNext:\n"
+          "  pcst demo                       try it on two sample chats\n"
+          "  pcst capture <export | ->       save a chat from an export or pasted text\n"
+          "  pcst handoff <session> --copy   continue it in another chat\n"
+          "  pcst ui                         browse and edit in your browser\n"
+          "  pcst connect claude-desktop     save and resume from Claude Desktop (MCP)")
     return 0
 
 
