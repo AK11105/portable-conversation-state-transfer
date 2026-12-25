@@ -18,6 +18,7 @@ from typing import Any, Callable, Optional
 
 from ..compile import SECTION_TITLES, TransferPlan
 from ..events import estimate_tokens, render_transcript
+from ..providers import DEFAULT_MODELS
 
 PREAMBLE = (
     "You are continuing a task that started in another session, possibly with a different model. "
@@ -163,7 +164,7 @@ def _openai_part(m: dict[str, Any]) -> Optional[dict[str, Any]]:
 
 
 def render_anthropic(
-    plan: TransferPlan, user_message: Optional[str] = None, model: str = "claude-sonnet-5-6", media_store: Any = None
+    plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["anthropic"], media_store: Any = None
 ) -> ProviderPayload:
     system = PREAMBLE + "\n\n" + _sections_xml(plan)
     native = _native(plan, media_store)
@@ -177,7 +178,8 @@ def render_anthropic(
         if user_message:
             content.append({"type": "text", "text": user_message})
         messages = [{"role": "user", "content": content if native else user_message}]
-    req = {"model": model, "max_tokens": 1024, "system": system, "messages": messages}
+    # thinking counts against max_tokens on current Claude models, so leave room beyond the visible reply
+    req = {"model": model, "max_tokens": 4096, "system": system, "messages": messages}
     tokens = estimate_tokens(system) + sum(m["tokens"] for m in native)
     return ProviderPayload("anthropic", req, system, tokens, plan.degradation_report(), native)
 
@@ -198,7 +200,7 @@ def _openai_messages(content: str, sys_role: str, plan_native: list[dict[str, An
     return messages
 
 
-def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model: str = "gpt-5", media_store: Any = None) -> ProviderPayload:
+def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["openai"], media_store: Any = None) -> ProviderPayload:
     content = PREAMBLE + "\n\n# Continuity state\n" + _sections_markdown(plan)
     native = _native(plan, media_store)
     req = {"model": model, "messages": _openai_messages(content, "developer", native, user_message)}
@@ -207,7 +209,7 @@ def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model:
 
 
 def render_local(
-    plan: TransferPlan, user_message: Optional[str] = None, model: str = "qwen2.5:7b-instruct", media_store: Any = None
+    plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["local"], media_store: Any = None
 ) -> ProviderPayload:
     short_preamble = (
         "Continue this task. Rules: obey HARD CONSTRAINTS; decisions are settled; do not reopen ruled-out options; "

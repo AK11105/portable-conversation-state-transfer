@@ -76,9 +76,14 @@ def _format_events(events: Iterable[Event]) -> str:
 
 def build_request(events: list[Event], provider: str, model: Optional[str] = None) -> dict[str, Any]:
     user = "Conversation:\n\n" + _format_events(events) + "\n\nReturn the JSON object now."
+    from ..providers import default_model
+
+    model = model or default_model(provider)
     if provider == "anthropic":
-        return {"model": model or "claude-sonnet-5-6", "max_tokens": 4096, "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
-    return {"model": model or "gpt-5", "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+        # thinking counts against max_tokens on current Claude models: leave room for it and for a long JSON object
+        return {"model": model, "max_tokens": 16000, "output_config": {"effort": "medium"}, "system": SYSTEM,
+                "messages": [{"role": "user", "content": user}]}
+    return {"model": model, "max_tokens": 16000, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
 
 
 def parse_json(text: str) -> dict[str, Any]:

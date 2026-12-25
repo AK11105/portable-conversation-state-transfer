@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Optional, Protocol
 
 from .events import Event, MediaPart
+from .providers import default_model
 
 # ----------------------------------------------------------------------------- store
 
@@ -201,15 +202,15 @@ class VisionDeriver:
         mime = part.mime or "image/png"
         if self.provider == "anthropic":
             req = {
-                "model": self.model or "claude-sonnet-5-6",
-                "max_tokens": 1024,
+                "model": self.model or default_model("anthropic"),
+                "max_tokens": 4096,
                 "messages": [{"role": "user", "content": [
                     {"type": "image", "source": {"type": "base64", "media_type": mime, "data": b64}},
                     {"type": "text", "text": VISION_PROMPT}]}],
             }
         else:
             req = {
-                "model": self.model or "gpt-5",
+                "model": self.model or default_model("openai"),
                 "messages": [{"role": "user", "content": [
                     {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
                     {"type": "text", "text": VISION_PROMPT}]}],
