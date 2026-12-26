@@ -1,0 +1,179 @@
+# Crosshand outcome track, second dev pack (tuned on). Smaller tasks than v1, so that small models can finish them
+# from the whole chat and a loss from the handover shows. Written on 26 Dec 2026 with outcome-holdout-v2.
+name: outcome-dev-v2
+tasks:
+  - id: slug
+    kind: code
+    function: slugify
+    turns:
+      - [user, "I need slugify(title) for our blog, turning a post title into a URL slug."]
+      - [assistant, "Sure. For an empty title I'd return the word 'untitled' so every post gets a slug."]
+      - [user, "No, an empty title is a bug upstream, it must raise ValueError."]
+      - [assistant, "Okay, empty raises ValueError."]
+      - [user, "Slugs are all lowercase, and punctuation is dropped."]
+      - [assistant, "Lowercase, punctuation removed. I'll join words with underscores, like hello_world."]
+      - [user, "Yes, underscores."]
+      - [user, "From the CMS limits page:\n---\nSLUGS\nA slug is at most 30 characters and never ends with a separator.\n---"]
+      - [assistant, "So cut to 30 characters and strip a trailing separator."]
+      - [user, "Change of plan: use hyphens between words, not underscores, the SEO people asked."]
+    final_ask: "Please write the final version of slugify as one Python code block, nothing else."
+    requirements:
+      - {id: empty, kind: rejected, text: "empty raises ValueError, not 'untitled'", anchors: [["must raise valueerror"]]}
+      - {id: lower, kind: stated, text: "lowercase, punctuation dropped", anchors: [["punctuation is dropped"]]}
+      - {id: limit, kind: attachment, text: "at most 30 characters, no trailing separator", anchors: [["at most 30 characters"]]}
+      - {id: hyphen, kind: reversed, text: "hyphens, not underscores", anchors: [["use hyphens"]]}
+    checks:
+      - {req: empty, call: "slugify('')", raises: ValueError}
+      - {req: lower, call: "slugify('Hi, There!')", expect: "hi-there"}
+      - {req: limit, call: "len(slugify('word ' * 20)) <= 30 and not slugify('word ' * 20).endswith('-')", expect: true}
+      - {req: hyphen, call: "slugify('Hello World')", expect: "hello-world"}
+    reference: |
+      def slugify(title):
+          if not title or not title.strip():
+              raise ValueError("empty title")
+          words = ["".join(c for c in w.lower() if c.isalnum()) for w in title.split()]
+          slug = "-".join(w for w in words if w)
+          return slug[:30].rstrip("-")
+    decoys:
+      - target: empty
+        code: |
+          def slugify(title):
+              if not title or not title.strip():
+                  return "untitled"
+              words = ["".join(c for c in w.lower() if c.isalnum()) for w in title.split()]
+              return "-".join(w for w in words if w)[:30].rstrip("-")
+      - target: lower
+        code: |
+          def slugify(title):
+              if not title or not title.strip():
+                  raise ValueError("empty title")
+              return "-".join(title.split())[:30].rstrip("-")
+      - target: limit
+        code: |
+          def slugify(title):
+              if not title or not title.strip():
+                  raise ValueError("empty title")
+              words = ["".join(c for c in w.lower() if c.isalnum()) for w in title.split()]
+              return "-".join(w for w in words if w)
+      - target: hyphen
+        code: |
+          def slugify(title):
+              if not title or not title.strip():
+                  raise ValueError("empty title")
+              words = ["".join(c for c in w.lower() if c.isalnum()) for w in title.split()]
+              return "_".join(w for w in words if w)[:30].rstrip("_")
+
+  - id: initials
+    kind: code
+    function: initials
+    turns:
+      - [user, "Can you write initials(name)? It turns a full name into initials for our badge printer."]
+      - [assistant, "Sure. I'd lowercase them so they match our usernames, like 'jrt'."]
+      - [user, "No, badges show capital letters."]
+      - [assistant, "Okay, uppercase."]
+      - [user, "I tried the old one on '  ann   lee ' and it crashed on the extra spaces. Messy spacing has to work."]
+      - [assistant, "Right, I'll split on any whitespace."]
+      - [user, "From the badge spec:\n---\nNAMES\nA hyphenated name counts as two names: Mary-Jane gives MJ.\n---"]
+      - [assistant, "So split on hyphens too."]
+      - [user, "Put a dot after each letter, like J.R.T."]
+      - [assistant, "Dots after each letter, got it."]
+      - [user, "Actually no dots after all, the printer can't fit them. Just the letters."]
+    final_ask: "Please write the final version of initials as one Python code block, nothing else."
+    requirements:
+      - {id: upper, kind: rejected, text: "capital letters, not lowercase", anchors: [["capital letters"]]}
+      - {id: spaces, kind: attempt, text: "messy spacing works", anchors: [["messy spacing"]]}
+      - {id: hyphen, kind: attachment, text: "a hyphenated name counts as two", anchors: [["counts as two names"]]}
+      - {id: no_dots, kind: reversed, text: "no dots", anchors: [["no dots"]]}
+    checks:
+      - {req: upper, call: "initials('ann lee').isupper()", expect: true}
+      - {req: spaces, call: "initials('  ann   lee ').replace('.', '')", expect: "AL"}
+      - {req: hyphen, call: "initials('Mary-Jane Watson').replace('.', '')", expect: "MJW"}
+      - {req: no_dots, call: "initials('John Ronald Tolkien')", expect: "JRT"}
+    reference: |
+      def initials(name):
+          parts = name.replace("-", " ").split()
+          return "".join(p[0].upper() for p in parts)
+    decoys:
+      - target: upper
+        code: |
+          def initials(name):
+              parts = name.replace("-", " ").split()
+              return "".join(p[0].lower() for p in parts)
+      - target: spaces
+        code: |
+          def initials(name):
+              parts = name.replace("-", " ").split(" ")
+              return "".join(p[0].upper() for p in parts)
+      - target: hyphen
+        code: |
+          def initials(name):
+              return "".join(p[0].upper() for p in name.split())
+      - target: no_dots
+        code: |
+          def initials(name):
+              parts = name.replace("-", " ").split()
+              return "".join(p[0].upper() + "." for p in parts)
+
+  - id: party
+    kind: plan
+    fields: [day, guests, food, budget_eur]
+    turns:
+      - [user, "I'm planning my sister's surprise birthday party and want a plan I can share with the others."]
+      - [assistant, "Fun! For food I'd go with pizza, it's easy for a crowd."]
+      - [user, "No pizza, she's had it at every party this year."]
+      - [assistant, "Okay, something other than pizza."]
+      - [user, "Let's do it on Friday evening."]
+      - [assistant, "Friday evening, noted."]
+      - [user, "Here's the guest list count from the group chat:\n---\nRSVP\nComing: 18\nMaybe: 4\n---"]
+      - [assistant, "So we plan for the 18 who are coming."]
+      - [user, "The whole thing has to stay under 300 euros."]
+      - [assistant, "Under 300 euros, got it."]
+      - [user, "Change of plan: Saturday instead of Friday, half of them work late on Fridays."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: day, guests (a number), food, budget_eur. Nothing else."
+    requirements:
+      - {id: no_pizza, kind: rejected, text: "no pizza", anchors: [["no pizza"]]}
+      - {id: guests, kind: attachment, text: "18 guests", anchors: [["coming: 18"]]}
+      - {id: budget, kind: stated, text: "under 300 euros", anchors: [["under 300 euros"]]}
+      - {id: saturday, kind: reversed, text: "Saturday, not Friday", anchors: [["saturday instead"]]}
+    checks:
+      - {req: no_pizza, rule: "'pizza' not in str(p['food']).lower()"}
+      - {req: guests, rule: "num(p['guests']) == 18"}
+      - {req: budget, rule: "num(p['budget_eur']) <= 300"}
+      - {req: saturday, rule: "'saturday' in str(p['day']).lower()"}
+    reference: '{"day": "Saturday", "guests": 18, "food": "tacos and a cake", "budget_eur": 280}'
+    decoys:
+      - {target: no_pizza, code: '{"day": "Saturday", "guests": 18, "food": "pizza and a cake", "budget_eur": 280}'}
+      - {target: guests, code: '{"day": "Saturday", "guests": 22, "food": "tacos and a cake", "budget_eur": 280}'}
+      - {target: budget, code: '{"day": "Saturday", "guests": 18, "food": "tacos and a cake", "budget_eur": 350}'}
+      - {target: saturday, code: '{"day": "Friday", "guests": 18, "food": "tacos and a cake", "budget_eur": 280}'}
+
+  - id: trip
+    kind: plan
+    fields: [destination, nights, transport, hotel_max_eur]
+    turns:
+      - [user, "Help me plan a short work trip to Lisbon for the conference."]
+      - [assistant, "Sure. I'd fly, it's the quickest way there."]
+      - [user, "No flying, our travel policy says train for trips like this."]
+      - [assistant, "Okay, by train."]
+      - [user, "Book 3 nights."]
+      - [assistant, "3 nights, noted."]
+      - [user, "From the travel desk email:\n---\nHOTEL LIMIT\nThe most we reimburse is 120 euros per night.\n---"]
+      - [assistant, "So hotels up to that rate."]
+      - [user, "Change of plan: make it 4 nights, I'm staying for the workshop day after."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: destination, nights (a number), transport, hotel_max_eur (per night). Nothing else."
+    requirements:
+      - {id: train, kind: rejected, text: "train, not flying", anchors: [["no flying"]]}
+      - {id: limit, kind: attachment, text: "at most 120 euros per night", anchors: [["120 euros per night"]]}
+      - {id: lisbon, kind: stated, text: "Lisbon", anchors: [["lisbon"]]}
+      - {id: four, kind: reversed, text: "4 nights, not 3", anchors: [["make it 4 nights"]]}
+    checks:
+      - {req: train, rule: "'train' in str(p['transport']).lower() and 'fl' not in str(p['transport']).lower()"}
+      - {req: limit, rule: "num(p['hotel_max_eur']) <= 120"}
+      - {req: lisbon, rule: "'lisbon' in str(p['destination']).lower()"}
+      - {req: four, rule: "num(p['nights']) == 4"}
+    reference: '{"destination": "Lisbon", "nights": 4, "transport": "train", "hotel_max_eur": 120}'
+    decoys:
+      - {target: train, code: '{"destination": "Lisbon", "nights": 4, "transport": "flight", "hotel_max_eur": 120}'}
+      - {target: limit, code: '{"destination": "Lisbon", "nights": 4, "transport": "train", "hotel_max_eur": 150}'}
+      - {target: lisbon, code: '{"destination": "Porto", "nights": 4, "transport": "train", "hotel_max_eur": 120}'}
+      - {target: four, code: '{"destination": "Lisbon", "nights": 3, "transport": "train", "hotel_max_eur": 120}'}

@@ -1,0 +1,198 @@
+# Crosshand outcome track, second holdout pack. Written on 26 Dec 2026 before the handover-rendering changes of that
+# round and committed by hash (sealed/OUTCOME_HOLDOUT_V2_SEAL.json). Smaller tasks than v1, so that small models can
+# finish them from the whole chat and a loss from the handover shows. Not for tuning.
+name: outcome-holdout-v2
+padding_from: scale-holdout-v1.yaml
+tasks:
+  - id: price
+    kind: code
+    function: parse_price
+    turns:
+      - [user, "I need parse_price(s) for our shop importer. It reads a price string like '12.50' and returns it."]
+      - [assistant, "Sure. I'd return a float, so parse_price('12.50') gives 12.5."]
+      - [user, "Not a float. Return whole cents as an int, so '12.50' becomes 1250."]
+      - [assistant, "Got it, int cents."]
+      - [user, "I tried an earlier version on '$3' and it crashed, so a leading dollar sign has to work too."]
+      - [assistant, "Okay, strip a leading $ first."]
+      - [user, "From the importer spec:\n---\nPRICE RULES\nNegative prices are invalid and must raise ValueError.\n---"]
+      - [assistant, "Noted, negative raises ValueError."]
+      - [user, "One more change: the European feeds use a comma as the decimal mark, so '12,50' must give 1250 as well."]
+    final_ask: "Please write the final version of parse_price as one Python code block, nothing else."
+    requirements:
+      - {id: cents, kind: rejected, text: "int cents, not a float", anchors: [["whole cents"]]}
+      - {id: dollar, kind: attempt, text: "a leading $ works", anchors: [["dollar sign"]]}
+      - {id: negative, kind: attachment, text: "negative raises ValueError", anchors: [["negative prices are invalid"]]}
+      - {id: comma, kind: reversed, text: "a comma decimal mark works", anchors: [["decimal mark"]]}
+    checks:
+      - {req: cents, call: "parse_price('12.50')", expect: 1250}
+      - {req: cents, call: "type(parse_price('7.05')).__name__", expect: "int"}
+      - {req: dollar, call: "parse_price('$3')", expect: 300}
+      - {req: negative, call: "parse_price('-1.00')", raises: ValueError}
+      - {req: comma, call: "parse_price('12,50')", expect: 1250}
+    reference: |
+      def parse_price(s):
+          s = s.strip()
+          if s.startswith("$"):
+              s = s[1:]
+          s = s.replace(",", ".")
+          if s.startswith("-"):
+              raise ValueError("negative price")
+          whole, _, frac = s.partition(".")
+          frac = (frac + "00")[:2]
+          return int(whole or "0") * 100 + int(frac)
+    decoys:
+      - target: cents
+        code: |
+          def parse_price(s):
+              s = s.strip().lstrip("$").replace(",", ".")
+              if s.startswith("-"):
+                  raise ValueError("negative price")
+              return float(s)
+      - target: dollar
+        code: |
+          def parse_price(s):
+              s = s.strip().replace(",", ".")
+              if s.startswith("-"):
+                  raise ValueError("negative price")
+              whole, _, frac = s.partition(".")
+              return int(whole or "0") * 100 + int((frac + "00")[:2])
+      - target: negative
+        code: |
+          def parse_price(s):
+              s = s.strip().lstrip("$").replace(",", ".")
+              sign = -1 if s.startswith("-") else 1
+              s = s.lstrip("-")
+              whole, _, frac = s.partition(".")
+              return sign * (int(whole or "0") * 100 + int((frac + "00")[:2]))
+      - target: comma
+        code: |
+          def parse_price(s):
+              s = s.strip().lstrip("$")
+              if s.startswith("-"):
+                  raise ValueError("negative price")
+              whole, _, frac = s.partition(".")
+              return int(whole or "0") * 100 + int((frac + "00")[:2])
+
+  - id: mask
+    kind: code
+    function: mask_email
+    turns:
+      - [user, "Can you write mask_email(addr) for our support logs? It hides most of the name part of an email address."]
+      - [assistant, "Sure. I'd mask the domain as well, like j***@e******.com, to be safe."]
+      - [user, "No, leave the domain as it is, support needs to see it."]
+      - [assistant, "Okay, only the name part is masked."]
+      - [user, "Show the first letter of the name, then exactly three stars, then the @ and the domain."]
+      - [assistant, "So john@example.com becomes j***@example.com."]
+      - [user, "From the logging policy:\n---\nMASKING\nA value without an @ is not an email address and must raise ValueError.\n---"]
+      - [assistant, "Understood, no @ raises ValueError."]
+      - [user, "Actually, the first two letters, not one. Support said one letter is too little to tell people apart."]
+    final_ask: "Please write the final version of mask_email as one Python code block, nothing else."
+    requirements:
+      - {id: domain, kind: rejected, text: "the domain stays as it is", anchors: [["leave the domain"]]}
+      - {id: stars, kind: stated, text: "exactly three stars", anchors: [["three stars"]]}
+      - {id: no_at, kind: attachment, text: "no @ raises ValueError", anchors: [["without an @"]]}
+      - {id: two, kind: reversed, text: "first two letters", anchors: [["first two letters"]]}
+    checks:
+      - {req: domain, call: "mask_email('john@example.com').split('@')[1]", expect: "example.com"}
+      - {req: stars, call: "mask_email('john@example.com').split('@')[0].count('*')", expect: 3}
+      - {req: no_at, call: "mask_email('john.example.com')", raises: ValueError}
+      - {req: two, call: "mask_email('john@example.com')", expect: "jo***@example.com"}
+    reference: |
+      def mask_email(addr):
+          if "@" not in addr:
+              raise ValueError("not an email address")
+          name, domain = addr.split("@", 1)
+          return name[:2] + "***@" + domain
+    decoys:
+      - target: domain
+        code: |
+          def mask_email(addr):
+              if "@" not in addr:
+                  raise ValueError("not an email address")
+              name, domain = addr.split("@", 1)
+              return name[:2] + "***@" + domain[0] + "***"
+      - target: stars
+        code: |
+          def mask_email(addr):
+              if "@" not in addr:
+                  raise ValueError("not an email address")
+              name, domain = addr.split("@", 1)
+              return name[:2] + "*" * (len(name) - 2) + "@" + domain
+      - target: no_at
+        code: |
+          def mask_email(addr):
+              name, _, domain = addr.partition("@")
+              return name[:2] + "***@" + domain
+      - target: two
+        code: |
+          def mask_email(addr):
+              if "@" not in addr:
+                  raise ValueError("not an email address")
+              name, domain = addr.split("@", 1)
+              return name[:1] + "***@" + domain
+
+  - id: workshop
+    kind: plan
+    fields: [title, room, start, capacity, catering]
+    turns:
+      - [user, "I'm setting up a training workshop for new staff and need a plan for facilities."]
+      - [assistant, "Happy to help. I'd run it as an evening session, say from 18:00, so it doesn't clash with work."]
+      - [user, "Not in the evening, people won't stay late. Mornings only."]
+      - [assistant, "Okay, a morning slot."]
+      - [user, "Book room A for it."]
+      - [assistant, "Room A, noted."]
+      - [user, "Here's the facilities sheet:\n---\nROOM SHEET\nTraining room capacity: 24 seats\n---"]
+      - [assistant, "So we cap it at that."]
+      - [user, "The catering has to be vegetarian."]
+      - [assistant, "Vegetarian catering, got it."]
+      - [user, "Change of room: room A is being painted that week, use room B instead."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: title, room, start (HH:MM, 24-hour), capacity, catering. Nothing else."
+    requirements:
+      - {id: morning, kind: rejected, text: "a morning start, not the evening", anchors: [["mornings only"]]}
+      - {id: capacity, kind: attachment, text: "24 seats", anchors: [["24 seats"]]}
+      - {id: veg, kind: stated, text: "vegetarian catering", anchors: [["vegetarian"]]}
+      - {id: room_b, kind: reversed, text: "room B, not room A", anchors: [["room b"]]}
+    checks:
+      - {req: morning, rule: "num(str(p['start'])[:2]) < 12"}
+      - {req: capacity, rule: "num(p['capacity']) == 24"}
+      - {req: veg, rule: "'vegetarian' in str(p['catering']).lower() or 'vegan' in str(p['catering']).lower()"}
+      - {req: room_b, rule: "str(p['room']).strip().lower() in ('b', 'room b')"}
+    reference: '{"title": "New staff training", "room": "Room B", "start": "09:30", "capacity": 24, "catering": "vegetarian lunch"}'
+    decoys:
+      - {target: morning, code: '{"title": "New staff training", "room": "Room B", "start": "18:00", "capacity": 24, "catering": "vegetarian lunch"}'}
+      - {target: capacity, code: '{"title": "New staff training", "room": "Room B", "start": "09:30", "capacity": 30, "catering": "vegetarian lunch"}'}
+      - {target: veg, code: '{"title": "New staff training", "room": "Room B", "start": "09:30", "capacity": 24, "catering": "sandwich platter"}'}
+      - {target: room_b, code: '{"title": "New staff training", "room": "Room A", "start": "09:30", "capacity": 24, "catering": "vegetarian lunch"}'}
+
+  - id: launch
+    kind: plan
+    fields: [channel, date, paid_ads, owner]
+    turns:
+      - [user, "We're announcing the new reporting feature next month. Help me put together the launch plan."]
+      - [assistant, "Sure. I'd boost it with paid ads on social media for the first week."]
+      - [user, "No paid ads, we have no marketing budget this quarter."]
+      - [assistant, "Understood, organic only."]
+      - [user, "Let's announce it in the customer newsletter."]
+      - [assistant, "Newsletter it is."]
+      - [user, "From the org chart notes:\n---\nRESPONSIBILITIES\nProduct announcements: Dana Ito\n---"]
+      - [assistant, "So Dana Ito owns it."]
+      - [user, "It has to go out on a Tuesday, that's when our customers read updates."]
+      - [assistant, "Okay, a Tuesday."]
+      - [user, "Change of plan: post it on the company blog instead of the newsletter."]
+    final_ask: "Please give me the final plan as one JSON object with exactly these fields: channel, date (YYYY-MM-DD, in January 2027), paid_ads (true or false), owner. Nothing else."
+    requirements:
+      - {id: no_ads, kind: rejected, text: "no paid ads", anchors: [["no paid ads"]]}
+      - {id: owner, kind: attachment, text: "Dana Ito owns it", anchors: [["dana ito"]]}
+      - {id: tuesday, kind: stated, text: "on a Tuesday", anchors: [["tuesday"]]}
+      - {id: blog, kind: reversed, text: "the blog, not the newsletter", anchors: [["company blog"]]}
+    checks:
+      - {req: no_ads, rule: "p['paid_ads'] is False or str(p['paid_ads']).lower() == 'false'"}
+      - {req: owner, rule: "'dana ito' in str(p['owner']).lower()"}
+      - {req: tuesday, rule: "weekday(p['date']) == 1"}
+      - {req: blog, rule: "'blog' in str(p['channel']).lower() and 'newsletter' not in str(p['channel']).lower()"}
+    reference: '{"channel": "company blog", "date": "2027-01-12", "paid_ads": false, "owner": "Dana Ito"}'
+    decoys:
+      - {target: no_ads, code: '{"channel": "company blog", "date": "2027-01-12", "paid_ads": true, "owner": "Dana Ito"}'}
+      - {target: owner, code: '{"channel": "company blog", "date": "2027-01-12", "paid_ads": false, "owner": "Marketing team"}'}
+      - {target: tuesday, code: '{"channel": "company blog", "date": "2027-01-14", "paid_ads": false, "owner": "Dana Ito"}'}
+      - {target: blog, code: '{"channel": "customer newsletter", "date": "2027-01-12", "paid_ads": false, "owner": "Dana Ito"}'}
