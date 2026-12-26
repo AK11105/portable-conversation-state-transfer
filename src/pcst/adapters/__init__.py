@@ -275,7 +275,8 @@ def render_openai(plan: TransferPlan, user_message: Optional[str] = None, model:
 
 
 def render_local(
-    plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["local"], media_store: Any = None
+    plan: TransferPlan, user_message: Optional[str] = None, model: str = DEFAULT_MODELS["local"], media_store: Any = None,
+    style: str = "sections", events: Any = None,
 ) -> ProviderPayload:
     short_preamble = (
         "Continue this task. Rules: obey HARD CONSTRAINTS; decisions are settled; do not reopen ruled-out options; "
@@ -283,7 +284,12 @@ def render_local(
     ) + (" Untagged items are the user's words. [unconfirmed] and [contested]: ask the user before relying on them. "
          "[rejected]: never propose again." if _has_tags(plan) else "")
 
-    content = short_preamble + "\n\n" + _sections_markdown(plan, heading="###")
+    if style.startswith(("brief", "chat")):
+        from ..brief import brief_text
+
+        content = brief_text(plan, style, events=events)
+    else:
+        content = short_preamble + "\n\n" + _sections_markdown(plan, heading="###")
     native = _native(plan, media_store)  # only if the local model was declared image-capable (e.g. a VLM)
     req = {"model": model, "messages": _openai_messages(content, "system", native, user_message), "stream": False}
     tokens = estimate_tokens(content) + sum(m["tokens"] for m in native)

@@ -103,3 +103,24 @@ def test_no_limit_handover_falls_back_to_verbatim_when_anything_is_missing(monke
     cov = res.payload.degradation["coverage"]
     assert cov["complete"] and cov.get("fallback_used")
     monkeypatch.setattr(coverage, "build_residue", real)
+
+
+def test_brief_style_carries_every_sentence_and_fences_off_what_was_turned_down():
+    from pcst.events import parse_transcript
+    from pcst.extract.rules import RuleExtractor
+    from pcst.transfer import TransferRequest, transfer
+
+    ev = parse_transcript([
+        {"role": "user", "content": "Help me plan the team offsite in June."},
+        {"role": "assistant", "content": "I'd suggest Hotel Aurora, it has a big meeting room."},
+        {"role": "user", "content": "Not Hotel Aurora, we had a bad experience there."},
+        {"role": "user", "content": "Catering must be vegetarian."},
+        {"role": "user", "content": "By the way, my cat likes the window seat."},
+    ])
+    doc = RuleExtractor().extract(ev, session_id="t")
+    res = transfer(doc, TransferRequest(target="local", style="brief"), events=ev)
+    text = res.payload.text
+    assert res.payload.degradation["coverage"]["complete"]
+    must = text.split("## The result must do all of this")[1].split("##")[0]
+    assert "vegetarian" in must
+    assert "Appendix" in text and text.index("Appendix") > text.index("vegetarian")

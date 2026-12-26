@@ -8,6 +8,50 @@ then reports what can be measured before any model runs.
 arithmetic, and one real run with two small open models on short chats (below). There are no mock numbers on this
 track.
 
+## Same model, more tasks: does B lose anything in the move? (26 Dec 2026)
+
+The fair question is not whether model B succeeds, but whether B on the handover does as well as the same model
+reading the whole chat. A model that can't do the task from the chat can't do it from a handover either; what PCST
+has to show is that the move costs nothing. So this round compares, on one model at a time, B on the whole chat with
+B on PCST's handover. Model A continuing is the same thing here, since it is the same model on the same chat.
+
+Changes before this run: 8 smaller tasks (4 tuned-on, 4 in a new unseen pack sealed before any PCST change), fixed
+sampling (temperature 0 through Sidecar, so one input gives one answer and reruns agree), and two handover layouts.
+The **sections** layout is PCST's default: the state by kind, with ids, provenance and agreement tags. The new
+**brief** layout writes the same items as instructions: the task, what the result must do, a do-not list for
+turned-down options and failed tries, the current code, what is unsettled, and then an appendix with the asides and
+the word-for-word rest. Both carry every sentence the user wrote, on all four packs and on the owner's export.
+
+Two more layouts were tried on the tuned-on tasks only and dropped: the brief with a closing checklist (no better)
+and a conversation-style handover of the task's own turns (worse than the whole chat).
+
+Unseen tasks (16 short scenarios per model, run once):
+
+| Model | Whole chat | PCST sections (default) | PCST brief | Tokens: chat, sections, brief |
+|---|---|---|---|---|
+| Llama 3.2 3B: success | 3 of 16 | 5 of 16 | 5 of 16 | 1,936, 1,008, 835 |
+| Llama 3.2 3B: requirements met | 55% | 60% | 59% | |
+| Qwen 2.5 3B: success | 4 of 16 | 6 of 16 | 6 of 16 | |
+| Qwen 2.5 3B: requirements met | 59% | 65% | 71% | |
+
+Tuned-on tasks (Llama 3.2 3B, 16 scenarios): whole chat 3 of 16 and 62%, sections 3 of 16 and 65%, brief 3 of 16
+and 70%.
+
+What this says:
+
+- **On these tasks the move costs nothing.** In the 32 unseen scenarios across both models, PCST's handover never
+  failed a task that the same model solved from the whole chat, and solved 4 that it didn't, in about half the
+  tokens. Every interval overlaps the whole chat's, so "no worse" is the claim this supports, not "better".
+- **Most of the earlier gap was noise and one bug.** The first run (below) sampled at the server's default
+  temperature, so each answer was one random draw, and it ran before the fix for a "no" that came after an aside.
+  With fixed sampling and the fix, the default layout matches or beats the whole chat.
+- **The brief is not clearly better than the default.** It met more requirements on Qwen and the same on Llama, and
+  it drops the agreement labels the agreement track checks (that track falls from 97% to about 65% right with it),
+  so the default stays the sectioned layout and the brief is an option (`style="brief"`).
+- **Still untested:** long chats, where a handover has something to save, and larger models.
+
+Results: `benchmark/results/outcome-styles/` (per scenario), made with `benchmark/sweep_styles.py`.
+
 ## First real run: two small open models, short chats (26 Dec 2026)
 
 Model A was Qwen 2.5 3B and model B was Llama 3.2 3B (Alibaba and Meta), both through Ollama behind Sidecar on a

@@ -52,6 +52,11 @@ class TransferRequest:
     media_store: Any = None  # pcst.media.MediaStore, to attach originals
     model: Optional[str] = None
     target_profile: Optional[str] = None  # override: hosted | local | same_environment
+    # how the text is written: "sections" (the state by kind, with ids, provenance and agreement tags) or, opt-in,
+    # "brief" (instructions first, turned-down options fenced off, word-for-word rest in an appendix; see pcst.brief).
+    # The brief measured about even with sections on small models' unseen tasks and loses agreement labels, so
+    # sections stays the default. Local target only for now
+    style: str = "sections"
 
 
 @dataclass
@@ -129,6 +134,10 @@ def transfer(doc: PCSDocument, req: TransferRequest, events: Optional[list[Event
         )
 
     kw: dict[str, Any] = {"model": req.model} if req.model else {}
+    style = req.style
+    if style != "sections" and req.target == "local":
+        kw["style"] = style
+        kw["events"] = events
     if req.media_store is not None:
         kw["media_store"] = req.media_store
     payload = render(req.target, plan, req.user_message, **kw)

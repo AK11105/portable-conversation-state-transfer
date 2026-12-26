@@ -60,6 +60,10 @@ elsewhere can be read for what they are. Each point says what was done about it,
 14. **"Every sentence travels" includes the noise.** With no limit the default handover adds back the user's
     off-topic asides word for word. Small models were distracted by them; whether strong ones are is untested.
 
+15. **Sampling noise can pass for a finding.** The first run sampled each answer once at the server's default
+    temperature; on 8 scenarios that alone moved results by one or two tasks. Runs on servers that take it now use
+    temperature 0, and the cache key records it. Claude Code and Codex can't take it, so plan runs stay single samples.
+
 ## A bug found while writing this
 
 The outcome generator put off-topic filler before every user turn, including short replies like "Yes, do that",

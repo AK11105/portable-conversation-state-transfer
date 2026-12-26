@@ -273,14 +273,14 @@ def _events(turns: list[Turn]):
     return parse_transcript([{"role": t.role, "content": t.text} for t in turns])
 
 
-def pcst_handover(turns: list[Turn], state_only: bool = False, target: str = "local") -> str:
+def pcst_handover(turns: list[Turn], state_only: bool = False, target: str = "local", style: str = "sections") -> str:
     from pcst.extract.rules import RuleExtractor
     from pcst.governance import govern
     from pcst.transfer import TransferRequest, transfer
 
     ev = _events(turns)
     doc = govern(RuleExtractor().extract(ev, session_id="outcome"))
-    res = transfer(doc, TransferRequest(target=target, safety_net=not state_only), events=ev)
+    res = transfer(doc, TransferRequest(target=target, safety_net=not state_only, style=style), events=ev)
     return res.payload.text if res.payload else ""
 
 

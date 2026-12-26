@@ -159,6 +159,7 @@ def _openai_compatible(m: Model, system: str, user: Msgs, max_tokens: int, base:
     return text, {"length": "max_tokens", "content_filter": "refusal"}.get(ch.get("finish_reason") or "", "ok")
 
 
+SIDECAR_TEMPERATURE = 0  # one fixed answer per input on servers that take it; Claude Code and Codex can't (x-sidecar-ignored)
 SIDECAR_WAIT_LIMIT = 900  # seconds; a longer pause stops the run, and a rerun picks up where it stopped
 
 
@@ -169,7 +170,7 @@ def _sidecar(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, s
         raise ProviderError("SIDECAR_TOKEN is not set (sidecar token prints it)")
     base = os.environ.get("SIDECAR_URL", "http://127.0.0.1:8788").rstrip("/")
     body: dict[str, Any] = {"model": m.name, "max_tokens": max_tokens, "messages": _messages(user),
-                            "sidecar": {"use_cache": False}}
+                            "sidecar": {"use_cache": False}, "temperature": SIDECAR_TEMPERATURE}
     if system:
         body["system"] = system
     data = json.dumps(body).encode()
@@ -246,7 +247,8 @@ class Client:
             if self.mock is None:
                 raise ProviderError("mock model without a mock responder")
             return Reply(self.mock(m, system, user, ctx or {}))
-        key = hashlib.sha256(json.dumps([m.id, m.effort, system, user, max_tokens], ensure_ascii=False).encode()).hexdigest()
+        parts = [m.id, m.effort, system, user, max_tokens] + ([f"temperature={SIDECAR_TEMPERATURE}"] if m.provider == "sidecar" else [])
+        key = hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
         path = self.cache / f"{key}.json" if self.cache else None
         if path and path.exists():
             d = json.loads(path.read_text())
