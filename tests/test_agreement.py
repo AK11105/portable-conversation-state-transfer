@@ -175,3 +175,28 @@ def test_mcp_lists_unsettled_items_read_only(tmp_path):
     tool = next(t for t in TOOLS if t["name"] == "pcst_unsettled")
     assert tool["annotations"]["readOnlyHint"] is True
     assert "can't mark something as agreed" in tool["description"]
+
+
+def test_a_no_after_an_aside_still_answers_and_the_next_idea_is_kept():
+    doc, _ = _doc(START + [
+        ("user", "How should we redo the patio?"),
+        ("assistant", "I'd suggest pouring a concrete slab over the whole patio in one weekend."),
+        ("user", "Why do onions make you cry?"),
+        ("assistant", "Cutting them releases a compound that irritates the eyes."),
+        ("user", "No concrete slab, the patio has to drain into the beds."),
+        ("assistant", "Then permeable gravel with stepping stones, so rain soaks through to the beds."),
+        ("user", "What plants go along the edge?"),
+    ])
+    assert _find(doc, "slab").agreement == "rejected"
+    assert _find(doc, "gravel").agreement == "unacknowledged"  # kept, though not worded as a suggestion
+
+
+def test_one_shared_word_much_later_is_not_an_answer():
+    doc, _ = _doc(START + [
+        ("user", "Where should the tomatoes go?"),
+        ("assistant", "I'd suggest the south bed, rotated every season."),
+        ("user", "What soil should we buy?"),
+        ("user", "How long should the season of watering last?"),
+        ("user", "I don't want a whole season of hand watering."),
+    ])
+    assert _find(doc, "south bed").agreement == "unacknowledged"

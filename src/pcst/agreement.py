@@ -196,6 +196,11 @@ def annotate(doc: PCSDocument, events: list[Event], offtopic: Optional[set[str]]
             continue
         prev_user = next((evs[j] for j in range(i - 1, -1, -1) if evs[j].role == "user"), None)
         answers_ask = prev_user is not None and prev_user.event_id not in off and (prev_user.content or "").strip().endswith("?")
+        # the assistant's next idea after the user turned its last one down is a suggestion, however it is worded
+        # ("Then dual writes with a backfill: ..."); asides in between don't count
+        on_topic_user = next((evs[j] for j in range(i - 1, -1, -1) if evs[j].role == "user" and evs[j].event_id not in off), None)
+        after_no = on_topic_user is not None and bool(NO.search(on_topic_user.content or "")) and any(
+            evs[j].role == "assistant" and evs[j].event_id not in off for j in range(evs.index(on_topic_user) - 1, -1, -1))
         # a question from the assistant is not an item, unless it is a suggestion put as one ("How about X?")
         sents = [s for s in sentences(ev.content) if (not s.endswith("?") or SUGGEST.search(s)) and len(words(s)) >= 2]
 
@@ -208,6 +213,8 @@ def annotate(doc: PCSDocument, events: list[Event], offtopic: Optional[set[str]]
                 picked.append(("claim", s))
             elif answers_ask and not answered and len(words(s)) >= 4:
                 picked.append(("answer", s))  # the first sentence with substance in a reply to the user's question
+            elif after_no and not answered and len(words(s)) >= 4:
+                picked.append(("suggestion", s))
             else:
                 continue
             answered = True
@@ -226,7 +233,8 @@ def annotate(doc: PCSDocument, events: list[Event], offtopic: Optional[set[str]]
             items.append((d, i))
 
     def next_user(i: int) -> Optional[int]:
-        return next((j for j in range(i + 1, len(evs)) if evs[j].role == "user"), None)
+        # the user's next turn on the task: an off-topic aside in between doesn't answer the suggestion
+        return next((j for j in range(i + 1, len(evs)) if evs[j].role == "user" and evs[j].event_id not in off), None)
 
     def next_assistant(i: int) -> Optional[int]:
         return next((j for j in range(i + 1, len(evs)) if evs[j].role == "assistant"), None)
@@ -238,9 +246,28 @@ def annotate(doc: PCSDocument, events: list[Event], offtopic: Optional[set[str]]
         # only the last suggestion in a turn is what the user's reply answers; earlier ones in the same turn stay open
         # unless the reply names them
         last_in_turn = d is [x for x, k in items if k == i][-1]
+
+        def shared(t: str) -> set:
+            return words(d.text) & words(t) - {w for w in words(t) if df.get(w, 0) > rare}
+
+        def names(t: str) -> bool:
+            return bool(shared(t))
+
         reply = evs[j]
         rtext = reply.content or ""
-        named = bool(words(d.text) & words(rtext) - {w for w in words(rtext) if df.get(w, 0) > rare})
+        named = names(rtext)
+        if not named and not NO.search(rtext) and not says_yes(rtext, False) and not PUSH.search(rtext):
+            # the next turn is about something else (an aside the off-topic check missed): the answer may come a few
+            # turns later, in a yes or a no that names the suggestion (two of its rarer words, not one)
+            k, seen = j, 0
+            while seen < 6:
+                k = next_user(k)
+                if k is None:
+                    break
+                seen += 1
+                if len(shared(evs[k].content or "")) >= 2 and (NO.search(evs[k].content or "") or says_yes(evs[k].content or "", True)):
+                    j, reply, rtext, named = k, evs[k], evs[k].content or "", True
+                    break
         if reply.event_id in off or not (last_in_turn or named):
             continue
         if NO.search(rtext):
