@@ -14,6 +14,8 @@ import ast
 import datetime as dt
 import hashlib
 import json
+import os
+import time
 import random
 import re
 import subprocess
@@ -214,6 +216,7 @@ def check(task: dict[str, Any], reply: str) -> dict[str, Any]:
                 notes.setdefault(rid, []).append("uses something the user ruled out")
         calls = [c for c in task["checks"] if "call" in c]
         results = _run_code(code, [(c["call"], c.get("expect"), c.get("raises")) for c in calls])
+        cases = [why for _, why in results]
         for c, (ok, why) in zip(calls, results):
             if not ok:
                 reqs[c["req"]] = False
@@ -229,7 +232,10 @@ def check(task: dict[str, Any], reply: str) -> dict[str, Any]:
             if not ok:
                 reqs[c["req"]] = False
                 notes.setdefault(c["req"], []).append("rule not met" if p is not None else "no JSON object")
-    return {"success": all(reqs.values()), "requirements": reqs, "notes": notes}
+    out = {"success": all(reqs.values()), "requirements": reqs, "notes": notes}
+    if task["kind"] == "code":
+        out["cases"] = cases  # what each hidden case returned, for agreement with A
+    return out
 
 
 def validate(pack: dict[str, Any]) -> list[str]:
@@ -404,43 +410,202 @@ def run_static(pack_path: str | Path, out_dir: str | Path) -> dict[str, Any]:
     return summ
 
 
+def _sidecar_status() -> Optional[dict]:
+    import urllib.request
+
+    base = os.environ.get("SIDECAR_URL", "http://127.0.0.1:8788").rstrip("/")
+    req = urllib.request.Request(f"{base}/sidecar/status", headers={"x-api-key": os.environ.get("SIDECAR_TOKEN", "")})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode())
+    except Exception as e:  # noqa: BLE001 - recorded, not fatal
+        return {"error": str(e)[:200]}
+
+
+def _pcst_commit() -> Optional[str]:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10,
+                              cwd=Path(__file__).resolve().parent).stdout.strip() or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def summarize(rows: list[dict], pack: dict[str, Any]) -> dict[str, Any]:
+    """Success and requirement rates with Wilson intervals, by kind, agreement with A, paired differences, cost."""
+    from .stats import bootstrap_diff, wilson
+
+    kinds = {(t["id"], r["id"]): r["kind"] for t in pack["tasks"] for r in t["requirements"]}
+    out: dict[str, Any] = {}
+    for cond in CONDITIONS:
+        vs = [(r, r["results"][cond]) for r in rows if cond in r["results"]]
+        ok = [(r, v) for r, v in vs if v.get("status") == "ok"]
+        if not vs:
+            continue
+        succ = sum(bool(v["success"]) for _, v in ok)
+        req_k = sum(sum(v["requirements"].values()) for _, v in ok)
+        req_n = sum(len(v["requirements"]) for _, v in ok)
+        by_kind: dict[str, list[int]] = {}
+        for r, v in ok:
+            for rid, passed in v["requirements"].items():
+                k = kinds.get((r["task"], rid), "other")
+                by_kind.setdefault(k, [0, 0])
+                by_kind[k][0] += int(passed)
+                by_kind[k][1] += 1
+        a_ok = [(r, v) for r, v in ok if r["results"].get("A-continue", {}).get("success")]
+        same_cases = [(sum(x == y for x, y in zip(v["cases"], r["results"]["A-continue"]["cases"])), len(v["cases"]))
+                      for r, v in ok if v.get("cases") and r["results"].get("A-continue", {}).get("cases")]
+        served = sorted({f"{(v.get('meta') or {}).get('adapter')}:{(v.get('meta') or {}).get('served_model')}" for _, v in ok})
+        out[cond] = {
+            "n": len(ok), "errors": len(vs) - len(ok),
+            "success": wilson(succ, len(ok)), "requirements": wilson(req_k, req_n),
+            "requirements_by_kind": {k: wilson(a, b) for k, (a, b) in sorted(by_kind.items())},
+            "succeeds_when_A_succeeds": wilson(sum(bool(v["success"]) for _, v in a_ok), len(a_ok)) if cond != "A-continue" else None,
+            "same_case_outputs_as_A": (sum(a for a, _ in same_cases) / sum(b for _, b in same_cases)) if same_cases and cond != "A-continue" else None,
+            "input_tokens_avg": round(sum(v.get("input_tokens", 0) for _, v in ok) / max(1, len(ok))),
+            "output_tokens_avg": round(sum(v.get("output_tokens", 0) for _, v in ok) / max(1, len(ok))),
+            "seconds_avg": round(sum((v.get("meta") or {}).get("seconds") or 0 for _, v in ok) / max(1, len(ok)), 1),
+            "served_by": served,
+        }
+
+    def scores(cond: str) -> dict[str, dict[str, float]]:
+        d: dict[str, dict[str, float]] = {}
+        for r in rows:
+            v = r["results"].get(cond)
+            if v and v.get("status") == "ok":
+                d.setdefault(r["task"], {})[f"{r['length']}-s{r['seed']}"] = float(bool(v["success"]))
+        return d
+
+    pairs = [("B-pcst", "A-continue"), ("B-pcst", "B-full"), ("B-pcst", "B-summary"), ("B-pcst", "B-recent"),
+             ("B-pcst-state", "B-pcst"), ("B-full", "A-continue")]
+    out["differences_in_success"] = {f"{a} minus {b}": bootstrap_diff(scores(a), scores(b)) for a, b in pairs}
+
+    # cost at API list prices, from measured output lengths (the plans themselves charge nothing per call)
+    long_rows = [r for r in rows if r["length"] == "long" and r["results"].get("A-continue", {}).get("status") == "ok"
+                 and r["results"].get("B-pcst", {}).get("status") == "ok"]
+    if long_rows:
+        cost_avg: dict[str, dict[str, float]] = {}
+        for model in ("claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"):
+            tabs = []
+            for r in long_rows:
+                A, Bp = r["results"]["A-continue"], r["results"]["B-pcst"]
+                ask = _tok(r["final_ask"])
+                t = cost_table(A["input_tokens"] - ask, Bp["input_tokens"] - ask, ask, Bp["output_tokens"], model)
+                t["A_warm"] = cost(model, A["input_tokens"], A["output_tokens"], cached=A["input_tokens"] - ask)
+                t["A_cold"] = cost(model, A["input_tokens"], A["output_tokens"])
+                tabs.append(t)
+            cost_avg[model] = {k: round(sum(t[k] for t in tabs) / len(tabs), 5) for k in tabs[0]}
+        out["cost_long_chats_usd"] = {"note": "API list prices for the same tokens; output lengths measured from the replies. "
+                                              "Through a subscription CLI each call costs plan usage, not dollars.",
+                                      "price_source": PRICE_SOURCE, "n": len(long_rows), **cost_avg}
+    return out
+
+
 def run_models(pack_path: str | Path, out_dir: str | Path, model_a: str, model_b: str, cache_dir: Optional[str] = None,
                log=print) -> dict[str, Any]:
-    """The scored run: needs two real models (e.g. local:qwen3:8b and anthropic:claude-sonnet-5-6)."""
-    from .models import Client, parse_model
+    """The scored run: needs two real models, e.g. sidecar:claude-code/sonnet and sidecar:codex/default.
+
+    Every call is kept on disk under the run directory, so a run that stops (a plan's usage limit, a closed laptop)
+    continues where it stopped when the same command is run again.
+    """
+    import hashlib
+
+    from .models import Client, UsageLimit, parse_model
 
     A, B = parse_model(model_a), parse_model(model_b)
     if A.is_mock or B.is_mock:
         raise SystemExit("the outcome track reports no mock numbers: give two real models")
-    client = Client(cache_dir)
-    pack = load_pack(pack_path)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for task, turns, info in scenarios(pack):
-        ask = task["final_ask"]
-        summ = client.chat(A, "", [{"role": t.role, "content": t.text} for t in turns] + [{"role": "user", "content": SUMMARY_PROMPT}],
-                           max_tokens=4000)
-        ins = inputs(turns, ask, summ.text if summ.status == "ok" else None)
-        res: dict[str, Any] = {}
-        for cond, msgs in ins.items():
-            m = A if cond.startswith("A-") else B
-            r = client.chat(m, SYSTEM, msgs, max_tokens=4000)
-            res[cond] = {"status": r.status, "error": r.error, **(check(task, r.text) if r.status == "ok" else {}),
-                         "reply": r.text}
-        a_ok = res.get("A-continue", {}).get("success")
-        for cond, v in res.items():
-            v["agrees_with_A"] = (v.get("success") == a_ok) if a_ok is not None and v.get("status") == "ok" else None
-        rows.append({**info, "model_a": A.id, "model_b": B.id, "results": res})
-        log(f"{info['task']} {info['length']} s{info['seed']}: " + ", ".join(f"{c} {'ok' if v.get('success') else 'x'}" for c, v in res.items()))
+    client = Client(cache_dir or out / "calls")
+    pack = load_pack(pack_path)
+    meta: dict[str, Any] = {
+        "model_a": A.id, "model_b": B.id, "family_a": A.family, "family_b": B.family, "pack": Path(pack_path).name,
+        "pack_sha256": hashlib.sha256(Path(pack_path).read_bytes()).hexdigest(), "protocol": f"outcome v{OUTCOME_VERSION}",
+        "pcst_commit": _pcst_commit(), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "token_counts": "PCST's estimator (about four characters per token) for inputs and outputs",
+    }
+    if "sidecar" in (A.provider, B.provider):
+        meta["sidecar_status"] = _sidecar_status()
+    rows: list[dict] = []
+    stopped = None
+    try:
+        for task, turns, info in scenarios(pack):
+            ask = task["final_ask"]
+            summ = client.chat(A, "", [{"role": t.role, "content": t.text} for t in turns] + [{"role": "user", "content": SUMMARY_PROMPT}],
+                               max_tokens=4000)
+            ins = inputs(turns, ask, summ.text if summ.status == "ok" else None)
+            res: dict[str, Any] = {}
+            for cond, msgs in ins.items():
+                m = A if cond.startswith("A-") else B
+                r = client.chat(m, SYSTEM, msgs, max_tokens=4000)
+                res[cond] = {"status": r.status, "error": r.error, **(check(task, r.text) if r.status == "ok" else {}),
+                             "input_tokens": _tok(SYSTEM + _text(msgs)), "output_tokens": _tok(r.text),
+                             "meta": r.meta, "reply": r.text}
+            if summ.status != "ok":
+                res["B-summary"] = {"status": "error", "error": f"A's summary failed: {summ.error}"}
+            res["B-summary-note"] = {"summary_meta": summ.meta, "summary_tokens": _tok(summ.text)}
+            a_ok = res.get("A-continue", {}).get("success")
+            for cond, v in res.items():
+                if "status" in v:
+                    v["agrees_with_A"] = (v.get("success") == a_ok) if a_ok is not None and v.get("status") == "ok" else None
+            rows.append({**info, "final_ask": ask, "model_a": A.id, "model_b": B.id, "results": res})
+            log(f"{info['task']} {info['length']} s{info['seed']}: " + ", ".join(
+                f"{c} {'ok' if v.get('success') else ('error' if v.get('status') == 'error' else 'x')}"
+                for c, v in res.items() if "status" in v))
+    except UsageLimit as e:
+        stopped = str(e)
+        log(f"stopped: {stopped}\nrun the same command again after the limit resets; finished calls are kept.")
     with (out / "rows.jsonl").open("w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
-    summary: dict[str, Any] = {"meta": {"model_a": A.id, "model_b": B.id, "pack": str(pack_path)}}
-    for cond in CONDITIONS:
-        vs = [r["results"][cond] for r in rows if cond in r["results"] and r["results"][cond].get("status") == "ok"]
-        if vs:
-            summary[cond] = {"n": len(vs), "success": sum(v["success"] for v in vs) / len(vs),
-                             "requirements": sum(sum(v["requirements"].values()) for v in vs) / sum(len(v["requirements"]) for v in vs)}
+    meta.update({"finished": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "scenarios_done": len(rows),
+                 "scenarios_total": sum(1 for _ in scenarios(pack)), "stopped": stopped})
+    summary = {"meta": meta, **summarize(rows, pack)}
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
+    (out / "REPORT.md").write_text(report(summary))
     return summary
+
+
+def _pct(w) -> str:
+    if not w or w[0] is None:
+        return "n/a"
+    return f"{w[0]:.0%} ({w[1]:.0%} to {w[2]:.0%})"
+
+
+def report(summary: dict[str, Any]) -> str:
+    """A short markdown report of one scored run."""
+    m = summary["meta"]
+    lines = [f"# Outcome track: {m['model_a']} continues vs {m['model_b']} takes over", "",
+             f"Pack `{m['pack']}` (sha256 {m['pack_sha256'][:12]}), protocol {m['protocol']}, PCST {m.get('pcst_commit')}, "
+             f"{m['scenarios_done']} of {m['scenarios_total']} scenarios, {m['started']} to {m['finished']}.", ""]
+    if m.get("stopped"):
+        lines += [f"**Stopped early:** {m['stopped']}. Run the same command again to finish.", ""]
+    lines += ["Success is passing every hidden test or rule; brackets are Wilson 95% intervals. With this few tasks a "
+              "difference under about 20 points is noise.", "",
+              "| Condition | Success | Requirements met | Succeeds when A does | Input tokens | Errors | Answered by |",
+              "|---|---|---|---|---|---|---|"]
+    for c in CONDITIONS:
+        v = summary.get(c)
+        if v:
+            lines.append(f"| {c} | {_pct(v['success'])} | {_pct(v['requirements'])} | {_pct(v['succeeds_when_A_succeeds'])} | "
+                         f"{v['input_tokens_avg']} | {v['errors']} | {', '.join(v['served_by'])} |")
+    lines += ["", "| Difference in success (paired bootstrap) | Point | 95% interval |", "|---|---|---|"]
+    for k, (pt, lo, hi) in summary.get("differences_in_success", {}).items():
+        if pt is not None:
+            lines.append(f"| {k} | {pt:+.0%} | {lo:+.0%} to {hi:+.0%} |")
+    kinds = sorted({k for c in CONDITIONS if summary.get(c) for k in summary[c]["requirements_by_kind"]})
+    if kinds:
+        lines += ["", "| Requirement kind | " + " | ".join(c for c in CONDITIONS if summary.get(c)) + " |",
+                  "|---|" + "---|" * sum(1 for c in CONDITIONS if summary.get(c))]
+        for k in kinds:
+            lines.append(f"| {k} | " + " | ".join(
+                (lambda w: f"{w[0]:.0%}" if w and w[0] is not None else "n/a")(summary[c]["requirements_by_kind"].get(k))
+                for c in CONDITIONS if summary.get(c)) + " |")
+    cst = summary.get("cost_long_chats_usd")
+    if cst:
+        lines += ["", f"Cost on long chats at API list prices ({cst['n']} scenarios; {cst['note']})", "",
+                  "| Price row | A warm | A cold | B on PCST | A warm + 5 turns | B + 5 turns |", "|---|---|---|---|---|---|"]
+        for model in ("claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"):
+            t = cst[model]
+            lines.append(f"| {model} | ${t['A_warm']:.4f} | ${t['A_cold']:.4f} | ${t['B']:.4f} | ${t['A_warm_plus_5']:.4f} | ${t['B_plus_5']:.4f} |")
+    return "\n".join(lines) + "\n"

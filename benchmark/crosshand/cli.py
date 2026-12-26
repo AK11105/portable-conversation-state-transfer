@@ -163,6 +163,10 @@ def main(argv: Optional[list[str]] = None) -> int:
             return 1 if probs else 0
         if a.model_a and a.model_b:
             res = outcome.run_models(a.pack, a.out, a.model_a, a.model_b, a.cache)
+            print(outcome.report(res))
+            if res["meta"].get("stopped"):
+                print(f"stopped early: {res['meta']['stopped']}\nrun the same command again to carry on")
+                return 3
         else:
             res = outcome.run_static(a.pack, a.out)
             for cond, v in res.items():

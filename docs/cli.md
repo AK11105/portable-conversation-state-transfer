@@ -66,7 +66,7 @@ Statuses: goals `active|completed|blocked|abandoned`; constraints `active|supers
 | `pcst bench` | Offline payload and extraction benchmark on the text scenarios; writes `results/REPORT.md`. `--split`, `--extractor llm --provider P` to add the LLM extractor. |
 | `pcst bench-multimodal` | Facts that live only in images, audio and PDFs. |
 | `pcst bench-behavior --provider P` | Sends each handoff to a real model with a tempting next message and grades the reply. Needs a key. |
-| `crosshand outcome --out DIR [--model-a M --model-b M]` | Outcome track: model A continues the chat vs model B on a handover, scored by hidden tests and rules, with token and dollar costs. Without models, only the model-free part runs. |
+| `crosshand outcome --out DIR [--model-a M --model-b M]` | Outcome track: model A continues the chat vs model B on a handover, scored by hidden tests and rules, with token and dollar costs. Without models, only the model-free part runs. Models can be `sidecar:claude-code/sonnet`, `sidecar:codex/default` and the like; `benchmark/run-outcome.ps1` (Windows) and `benchmark/run-outcome.sh` run everything in one go. |
 | `crosshand agree --out DIR` | Crosshand's agreement track: does a handover say what the user agreed to, acted on, argued about or turned down? Model-free. `--pack` for the holdout. |
 
 Errors print one line (`pcst: no state for session 'x'. Run pcst list to see your sessions.`) and exit with

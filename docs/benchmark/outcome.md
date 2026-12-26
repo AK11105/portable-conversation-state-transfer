@@ -99,7 +99,52 @@ What this says, without spin:
   continuation saves about 30%, not 90%. The state-only handover, about a quarter of the chat, saves more but
   drops what the state doesn't cover.
 
-## Run it
+## Run it on your own plans, through Sidecar
+
+[Sidecar](https://github.com/AK11105/sidecar) puts a Claude Messages API in front of Claude Code (your Claude plan),
+Codex (your ChatGPT plan), Ollama or any OpenAI-compatible server, on your own computer. Crosshand talks to it as
+the `sidecar:` provider. With Sidecar running (`sidecar setup`, then `sidecar serve`), one command runs the
+checker validation, the model-free part and the scored A vs B run on both packs, and zips the results:
+
+```powershell
+.\benchmark\run-outcome.ps1                                        # Windows: Claude plan as A, ChatGPT plan as B
+.\benchmark\run-outcome.ps1 -ModelA claude-code/sonnet -ModelB local/qwen3:8b
+```
+
+```sh
+sh benchmark/run-outcome.sh claude-code/sonnet codex/default       # macOS and Linux
+```
+
+That is 224 calls (2 packs, 16 scenarios, 7 calls each). Every call goes with Sidecar's answer cache off, and the
+run refuses a cached answer. Each reply records which backend and model answered. Finished calls are kept in the
+results folder, so when a plan's usage limit pauses the run it stops cleanly, and running the same command later
+carries on. The result is `crosshand-outcome-results.zip` with a `REPORT.md` per pack.
+
+**What going through a subscription CLI does to the comparison.** These runs are real, but they are not the same
+measurement as calling the APIs directly:
+
+- **The chat is not sent as real turns.** Claude Code and Codex read one prompt, so Sidecar writes the whole chat
+  into it with `<user>` and `<assistant>` tags. "A continues" is therefore model A reading its chat as a transcript,
+  not model A inside its own conversation. Its context is still the full chat, so the comparison with B holds, but
+  it understates how A behaves in a real long chat.
+- **Codex keeps its own built-in instructions.** Ours become its developer instructions. Claude Code's own system
+  prompt is replaced and its tools and MCP servers are off, but it may still add your own `CLAUDE.md`; the script
+  warns if one exists.
+- **No sampling or length settings.** `temperature` and `max_tokens` can't be passed to either CLI. Replies are
+  single samples; rerunning gives different ones.
+- **Model names are aliases.** `claude-code/sonnet` is whatever model Claude Code currently maps that alias to. The
+  report records the alias, the date and Sidecar's status, not a pinned model version.
+- **Tokens are estimated.** Token counts use PCST's estimator. The usage Sidecar reports is stored with each reply
+  but not used, because Claude Code's count leaves out cached input.
+- **Cost is plan usage, not dollars.** The dollar tables are what the same tokens would cost at API list prices.
+  On a plan the marginal cost of a call is zero dollars and some share of your usage limit.
+
+**Why these runs didn't happen in the cloud workspace.** The workspace that built this refuses Ollama's download
+and model hosts, so no open model can be fetched there. Claude Code's sign-in starts there and gives a link, but
+finishing it needs the code from Anthropic's page pasted back into that workspace, which would mean passing a
+sign-in code through chat, so it was not done.
+
+## Run it with API keys or a local server
 
 ```
 crosshand outcome                                   # validate the checkers
@@ -108,8 +153,8 @@ crosshand outcome --pack benchmark/crosshand/packs/outcome-holdout-v1.yaml \
   --out results/outcome-holdout --model-a local:qwen3:8b --model-b anthropic:claude-sonnet-5-6
 ```
 
-Model A and B take any `local:` (Ollama or another OpenAI-compatible server), `anthropic:`, `openai:` or `gemini:`
-model. A gets the chat as real alternating messages; B gets the handover in one message with the same final ask.
+Model A and B take any `sidecar:`, `local:` (Ollama or another OpenAI-compatible server), `anthropic:`, `openai:`
+or `gemini:` model. A gets the chat as real alternating messages; B gets the handover in one message with the same final ask.
 
 ## Limits
 
@@ -117,3 +162,6 @@ model. A gets the chat as real alternating messages; B gets the handover in one 
 - 8 tasks per pack is small: a 20-point difference in success is noise.
 - The tasks are single functions and single plans. Real coding chats are multi-file projects.
 - Token counts come from PCST's estimator (about four characters per token), not a provider's tokenizer.
+- PCST drops the off-topic filler, so a task's short and long chats can give the same PCST handover. The runner
+  then asks the model once and uses that reply for both, which makes the two scenarios less independent than the
+  other conditions' are.

@@ -4,6 +4,9 @@
   openai:<model>       OPENAI_API_KEY (OPENAI_BASE_URL to override)
   gemini:<model>       GEMINI_API_KEY, through Google's OpenAI-compatible endpoint
   local:<model>        any OpenAI-compatible server: CROSSHAND_LOCAL_BASE_URL (default http://localhost:11434/v1, Ollama)
+  sidecar:<model>      a Sidecar gateway on this computer (SIDECAR_URL, default http://127.0.0.1:8788; SIDECAR_TOKEN),
+                       e.g. sidecar:claude-code/sonnet, sidecar:codex/default, sidecar:local/qwen3. Sidecar's own answer
+                       cache is always off; the backend and model that answered are recorded with every reply.
   mock:<a|b|c>         deterministic stand-ins for CI and dry runs; every number they produce is labelled mock
 
 Replies that stop at the token cap, come back empty or are refusals are retried once, then returned with
@@ -35,6 +38,7 @@ class Reply:
     status: str = "ok"  # ok | error
     error: Optional[str] = None
     cached: bool = False
+    meta: Optional[dict] = None  # who answered, measured time and usage, when the provider reports them
 
 
 @dataclass
@@ -57,7 +61,7 @@ def parse_model(spec: str, family: Optional[str] = None) -> Model:
     if ":" not in spec:
         raise ValueError(f"model must be provider:name, got {spec!r}")
     provider, name = spec.split(":", 1)
-    if provider not in ("anthropic", "openai", "gemini", "local", "mock"):
+    if provider not in ("anthropic", "openai", "gemini", "local", "sidecar", "mock"):
         raise ValueError(f"unknown provider {provider!r}")
     if family is None:
         if provider in ("anthropic", "openai"):
@@ -66,6 +70,10 @@ def parse_model(spec: str, family: Optional[str] = None) -> Model:
             family = "google"
         elif provider == "mock":
             family = f"mock-{name}"
+        elif provider == "sidecar":
+            route, _, rest = name.partition("/")
+            family = {"claude-code": "anthropic", "codex": "openai", "gemini": "google"}.get(route) or next(
+                (f for k, f in LOCAL_FAMILIES.items() if rest.lower().startswith(k)), f"sidecar-{route}")
         else:
             family = next((f for k, f in LOCAL_FAMILIES.items() if name.lower().startswith(k)), f"local-{name.split(':')[0]}")
     return Model(provider, name, family)
@@ -73,6 +81,10 @@ def parse_model(spec: str, family: Optional[str] = None) -> Model:
 
 class ProviderError(RuntimeError):
     pass
+
+
+class UsageLimit(ProviderError):
+    """The provider is paused at a plan's usage limit for longer than is worth waiting: stop the run, resume later."""
 
 
 def _post(url: str, body: dict[str, Any], headers: dict[str, str], timeout: float = 180.0) -> dict[str, Any]:
@@ -147,7 +159,60 @@ def _openai_compatible(m: Model, system: str, user: Msgs, max_tokens: int, base:
     return text, {"length": "max_tokens", "content_filter": "refusal"}.get(ch.get("finish_reason") or "", "ok")
 
 
-def _call(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, str]:
+SIDECAR_WAIT_LIMIT = 900  # seconds; a longer pause stops the run, and a rerun picks up where it stopped
+
+
+def _sidecar(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, str, dict]:
+    """Claude Messages format to Sidecar. Its answer cache is off; Claude Code runs with its own prompt and tools off."""
+    token = os.environ.get("SIDECAR_TOKEN")
+    if not token:
+        raise ProviderError("SIDECAR_TOKEN is not set (sidecar token prints it)")
+    base = os.environ.get("SIDECAR_URL", "http://127.0.0.1:8788").rstrip("/")
+    body: dict[str, Any] = {"model": m.name, "max_tokens": max_tokens, "messages": _messages(user),
+                            "sidecar": {"use_cache": False}}
+    if system:
+        body["system"] = system
+    data = json.dumps(body).encode()
+    hdrs = {"content-type": "application/json", "x-api-key": token, "anthropic-version": "2023-06-01"}
+    for attempt in range(6):
+        t0 = time.time()
+        req = urllib.request.Request(f"{base}/v1/messages", data=data, headers=hdrs, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=1800) as resp:
+                out = json.loads(resp.read().decode())
+                h = {k.lower(): v for k, v in resp.headers.items()}
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:400]
+            if e.code == 429:
+                wait = int(e.headers.get("retry-after") or 30)
+                if wait > SIDECAR_WAIT_LIMIT or attempt == 5:
+                    raise UsageLimit(f"{m.name} is paused for about {wait // 60} minutes: {detail}") from None
+                time.sleep(wait + 1)
+                continue
+            if e.code in (502, 500) and attempt < 2:
+                time.sleep(5)
+                continue
+            raise ProviderError(f"HTTP {e.code}: {detail}") from None
+        except urllib.error.URLError as e:
+            raise ProviderError(f"cannot reach Sidecar at {base}: {e.reason}; is it running (sidecar status)?") from None
+        if h.get("x-sidecar-cache") == "hit":
+            raise ProviderError("Sidecar answered from its cache, which this benchmark never asks for")
+        text = "".join(p.get("text", "") for p in out.get("content", []) if p.get("type") == "text")
+        meta = {"adapter": h.get("x-sidecar-adapter"), "served_model": h.get("x-sidecar-model") or out.get("model"),
+                "ignored": h.get("x-sidecar-ignored"), "usage": out.get("usage"), "seconds": round(time.time() - t0, 2)}
+        return text, {"max_tokens": "max_tokens", "refusal": "refusal"}.get(out.get("stop_reason") or "", "ok"), meta
+    raise ProviderError("request failed")
+
+
+def _call(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, str, dict]:
+    if m.provider == "sidecar":
+        return _sidecar(m, system, user, max_tokens)
+    t0 = time.time()
+    text, stop = _call_api(m, system, user, max_tokens)
+    return text, stop, {"adapter": m.provider, "served_model": m.name, "seconds": round(time.time() - t0, 2)}
+
+
+def _call_api(m: Model, system: str, user: Msgs, max_tokens: int) -> tuple[str, str]:
     if m.provider == "anthropic":
         return _anthropic(m, system, user, max_tokens)
     if m.provider == "openai":
@@ -185,19 +250,22 @@ class Client:
         path = self.cache / f"{key}.json" if self.cache else None
         if path and path.exists():
             d = json.loads(path.read_text())
-            return Reply(d["text"], d["status"], d.get("error"), cached=True)
+            return Reply(d["text"], d["status"], d.get("error"), cached=True, meta=d.get("meta"))
         reply = Reply("", "error", "not called")
         for _ in range(2):  # one retry for incomplete replies
             self.calls += 1
             try:
-                text, stop = _call(m, system, user, max_tokens)
+                text, stop, meta = _call(m, system, user, max_tokens)
+            except UsageLimit:
+                raise
             except ProviderError as e:
                 reply = Reply("", "error", str(e)[:300])
                 break
             if stop == "ok" and text.strip():
-                reply = Reply(text)
+                reply = Reply(text, meta=meta)
                 break
-            reply = Reply(text, "error", "empty" if stop == "ok" else stop)
+            reply = Reply(text, "error", "empty" if stop == "ok" else stop, meta=meta)
         if path and reply.status == "ok":  # errors are never cached, so a rerun retries them
-            path.write_text(json.dumps({"model": m.id, "text": reply.text, "status": reply.status, "error": reply.error}))
+            path.write_text(json.dumps({"model": m.id, "text": reply.text, "status": reply.status, "error": reply.error,
+                                        "meta": reply.meta}))
         return reply
