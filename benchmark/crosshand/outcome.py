@@ -501,7 +501,7 @@ def summarize(rows: list[dict], pack: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_models(pack_path: str | Path, out_dir: str | Path, model_a: str, model_b: str, cache_dir: Optional[str] = None,
-               log=print) -> dict[str, Any]:
+               log=print, lengths: Optional[list[str]] = None) -> dict[str, Any]:
     """The scored run: needs two real models, e.g. sidecar:claude-code/sonnet and sidecar:codex/default.
 
     Every call is kept on disk under the run directory, so a run that stops (a plan's usage limit, a closed laptop)
@@ -523,6 +523,7 @@ def run_models(pack_path: str | Path, out_dir: str | Path, model_a: str, model_b
         "pack_sha256": hashlib.sha256(Path(pack_path).read_bytes()).hexdigest(), "protocol": f"outcome v{OUTCOME_VERSION}",
         "pcst_commit": _pcst_commit(), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "token_counts": "PCST's estimator (about four characters per token) for inputs and outputs",
+        "lengths": lengths or list(LENGTHS),
     }
     if "sidecar" in (A.provider, B.provider):
         meta["sidecar_status"] = _sidecar_status()
@@ -530,6 +531,8 @@ def run_models(pack_path: str | Path, out_dir: str | Path, model_a: str, model_b
     stopped = None
     try:
         for task, turns, info in scenarios(pack):
+            if lengths and info["length"] not in lengths:
+                continue
             ask = task["final_ask"]
             summ = client.chat(A, "", [{"role": t.role, "content": t.text} for t in turns] + [{"role": "user", "content": SUMMARY_PROMPT}],
                                max_tokens=4000)
@@ -559,7 +562,8 @@ def run_models(pack_path: str | Path, out_dir: str | Path, model_a: str, model_b
         for r in rows:
             f.write(json.dumps(r) + "\n")
     meta.update({"finished": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "scenarios_done": len(rows),
-                 "scenarios_total": sum(1 for _ in scenarios(pack)), "stopped": stopped})
+                 "scenarios_total": sum(1 for _, _, i in scenarios(pack) if not lengths or i["length"] in lengths),
+                 "stopped": stopped})
     summary = {"meta": meta, **summarize(rows, pack)}
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     (out / "REPORT.md").write_text(report(summary))
@@ -577,7 +581,8 @@ def report(summary: dict[str, Any]) -> str:
     m = summary["meta"]
     lines = [f"# Outcome track: {m['model_a']} continues vs {m['model_b']} takes over", "",
              f"Pack `{m['pack']}` (sha256 {m['pack_sha256'][:12]}), protocol {m['protocol']}, PCST {m.get('pcst_commit')}, "
-             f"{m['scenarios_done']} of {m['scenarios_total']} scenarios, {m['started']} to {m['finished']}.", ""]
+             f"{m['scenarios_done']} of {m['scenarios_total']} scenarios ({', '.join(m.get('lengths', []))} chats), "
+             f"{m['started']} to {m['finished']}.", ""]
     if m.get("stopped"):
         lines += [f"**Stopped early:** {m['stopped']}. Run the same command again to finish.", ""]
     lines += ["Success is passing every hidden test or rule; brackets are Wilson 95% intervals. With this few tasks a "

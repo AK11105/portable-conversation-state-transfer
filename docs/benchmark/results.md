@@ -16,6 +16,13 @@ How the methods hold up as chats grow from 500 to 128,000 tokens is on its own p
 [scaling with chat length](scaling.md). Whether a handover says what the user agreed to is on another:
 [did the user agree?](agreement.md)
 
+## First real model run (26 Dec 2026)
+
+Two small open models (Qwen 2.5 3B as A, Llama 3.2 3B as B) ran the outcome track's short chats through Sidecar and
+Ollama. On the unseen tasks B succeeded on 2 of 8 with the whole chat and 0 of 8 with PCST's default handover, and
+PCST lost most on turned-down and reversed requirements. Details and what it does and doesn't show:
+[model A vs model B](outcome.md#first-real-run-two-small-open-models-short-chats-26-dec-2026).
+
 ## rules-v5, the outcome track and a real-chat check (25 Dec 2026)
 
 rules-v5 adds facts from pasted text, failed attempts, current code versions, plain requirements and changes of

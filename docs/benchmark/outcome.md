@@ -4,9 +4,46 @@ The question users actually care about: if I move a long chat from model A to mo
 the task as well as A would have, and what does it cost? This track sets that up so the answer can't be fudged,
 then reports what can be measured before any model runs.
 
-**What's real today:** the checkers (validated), which requirements reach each model's input, and the token and
-dollar arithmetic. **What isn't:** success rates. No model could run here, so none are reported; there are no mock
-numbers on this track.
+**What's real today:** the checkers (validated), which requirements reach each model's input, the token and dollar
+arithmetic, and one real run with two small open models on short chats (below). There are no mock numbers on this
+track.
+
+## First real run: two small open models, short chats (26 Dec 2026)
+
+Model A was Qwen 2.5 3B and model B was Llama 3.2 3B (Alibaba and Meta), both through Ollama behind Sidecar on a
+4-core machine with no GPU. Sidecar's answer cache was off, and every reply records the backend and model that
+answered. Only the short chats (about 2,000 tokens) ran: one long chat takes about 13 minutes per call there, and the
+full run needs 48 such calls.
+
+| Unseen tasks (holdout), 8 short scenarios | Success | Requirements met |
+|---|---|---|
+| A continues on the whole chat | 2 of 8 | 59% |
+| B on the whole chat | 2 of 8 | 61% |
+| B on the last 4,096 tokens (all of a short chat) | 2 of 8 | 61% |
+| B on A's own summary | 0 of 8 | 46% |
+| **B on PCST's default handover** | **0 of 8** | **52%** |
+| B on PCST's typed state alone | 2 of 8 | 48% |
+
+On the tuned-on tasks the picture is the same: B on the whole chat 2 of 8, B on PCST's handover 0 of 8, A 1 of 8.
+
+What this says, plainly:
+
+- **On short chats PCST did not help small models, and its default handover did a little worse than the chat.**
+  A 2,000-token chat fits easily, so a handover has nothing to save and only things to lose. The differences are
+  one or two scenarios and within noise, but they all point the same way.
+- **The default handover carries your asides too.** With no size limit, every sentence you wrote travels, so the
+  off-topic small talk the typed state leaves out is added back word for word. Small models picked details from it
+  ("a phone reminder") and the state-only handover scored as well or better on success.
+- **PCST lost most on things that were turned down or reversed** (25% and 12% on the unseen tasks, against 62% and
+  50% for the whole chat). On a tuned-on task the run showed why: the user's "no" came after an unrelated aside,
+  so PCST still marked the turned-down plan as an open suggestion, and it dropped the assistant's replacement plan.
+  Both are fixed (below). On a rerun of the same calls the fix changed none of the success counts: the small model
+  picked the turned-down plan even when it was marked as turned down.
+- **These models are near the floor.** Both wrote plausible code that failed hidden tests on most tasks, whatever
+  they were given. This run checks the plumbing and shows where PCST loses; it can't show what a strong model does
+  with a long chat, which is the case PCST is for.
+
+The results are in `benchmark/results/outcome-*-ollama-short` (and `-after` for the rerun), each with a `REPORT.md`.
 
 ## The setup
 

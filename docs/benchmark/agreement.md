@@ -15,7 +15,7 @@ hasn't happened yet.
 | On chats PCST was never tuned on (agreement holdout, 96 items in 12 chats) | Before | After |
 |---|---|---|
 | Items carried into the handover | 73% | **100%** |
-| Items labelled with the right status | 0% | **95%** |
+| Items labelled with the right status | 0% | **95%** (97% after the 26 Dec fix) |
 | Things the user never agreed to, presented as agreed | 0% | **0%** |
 | Rejections lost or not marked as rejected | 100% | **8%** |
 | Things nobody answered (suggestions and facts) carried | 17% | **100%** |
@@ -136,3 +136,11 @@ crosshand agree --pack benchmark/crosshand/packs/agree-holdout-v1.yaml --out res
 Results from this page are in
 [`benchmark/results/agree-*`](https://github.com/AK11105/portable-conversation-state-transfer/tree/main/benchmark/results):
 `-before` and `-after` for each pack, with every item's label in `rows.jsonl`.
+
+## A fix found by the outcome track (26 Dec 2026)
+
+A real model run showed two misses on a tuned-on task: a "no" that came after an unrelated aside wasn't matched to
+the suggestion it answered, and the assistant's next idea after a "no" was dropped because it wasn't worded as a
+suggestion. Now a later yes or no that names the suggestion (two of its rarer words) answers it, and the assistant's
+first idea after a "no" is kept as a suggestion. On the unseen agreement chats, run once after the fix: right status
+97% (95% before), false agreement 0%, lost rejection 0% (8% before). The tuned-on chats stay at 100%.

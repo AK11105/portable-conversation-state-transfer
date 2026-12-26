@@ -17,3 +17,6 @@ benchmark/*.egg-info/
 private-data/
 *chatgpt-export*
 conversations.json
+
+# per-call model caches of scored runs (replies are in rows.jsonl)
+benchmark/results/**/calls/

@@ -50,6 +50,16 @@ elsewhere can be read for what they are. Each point says what was done about it,
     over for a single follow-up, and PCST's LLM extractor costs more than it saves unless the conversation goes on
     for many more turns. The rule extractor is free, and a cold cache or a long continuation favours the handover.
 
+## Found by the first real run (26 Dec 2026)
+
+13. **A requirement could count as "reached" when only the wrong option was there.** A requirement's anchor
+    words are alternatives, and one requirement listed both the turned-down plan and its replacement. A handover that
+    kept the turned-down plan and lost the replacement still counted as carrying it. On the tuned-on pack 7 of 27
+    requirements use alternatives, most of them synonyms; on the unseen pack 2 of 27, not inspected. The coverage
+    numbers are an upper bound until those are split.
+14. **"Every sentence travels" includes the noise.** With no limit the default handover adds back the user's
+    off-topic asides word for word. Small models were distracted by them; whether strong ones are is untested.
+
 ## A bug found while writing this
 
 The outcome generator put off-topic filler before every user turn, including short replies like "Yes, do that",

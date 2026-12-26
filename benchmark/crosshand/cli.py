@@ -75,6 +75,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     oc.add_argument("--model-a", help="e.g. local:qwen3:8b or anthropic:claude-sonnet-5-6; leave out for the model-free part")
     oc.add_argument("--model-b")
     oc.add_argument("--cache", default=None)
+    oc.add_argument("--lengths", default=None, help="comma-separated subset of short,long (default both)")
 
     d = sub.add_parser("diary", help="daily-use log of model switches")
     dsub = d.add_subparsers(dest="dcmd", required=True)
@@ -162,7 +163,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             print("\n".join(probs) or "ok: every checker passes its reference and catches its decoys")
             return 1 if probs else 0
         if a.model_a and a.model_b:
-            res = outcome.run_models(a.pack, a.out, a.model_a, a.model_b, a.cache)
+            res = outcome.run_models(a.pack, a.out, a.model_a, a.model_b, a.cache,
+                                     lengths=a.lengths.split(",") if a.lengths else None)
             print(outcome.report(res))
             if res["meta"].get("stopped"):
                 print(f"stopped early: {res['meta']['stopped']}\nrun the same command again to carry on")
